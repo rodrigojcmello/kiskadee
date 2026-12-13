@@ -2102,7 +2102,7 @@ export function generateKiskadeeTonalSystem(input: unknown): KiskadeeTonalSystem
         catalog: undefined,
         functionalReferences: recipe.functionalReferences.filter((r) => !extraIds.has(r.id))
       };
-  const context: { baseRecipe?: MaterializedTonalSystemRecipe } = {};
+  const context: CatalogContext = {};
   const base = generateTonalSystemPass(baseInput, undefined, context);
   if (!base.valid) return base;
   const families = [...base.families];
@@ -2271,10 +2271,17 @@ export function generateKiskadeeTonalSystem(input: unknown): KiskadeeTonalSystem
   };
 }
 
+// Scoped to one catalog. Isolated additions share the base families and
+// tonal anchors. Their profile overrides only apply to the added family.
+type CatalogContext = {
+  baseRecipe?: MaterializedTonalSystemRecipe;
+  restProposals?: Record<KiskadeeTheme, FunctionalRestProposal>;
+};
+
 function generateTonalSystemPass(
   input: unknown,
   isolatedId?: TonalFamilyId,
-  context?: { baseRecipe?: MaterializedTonalSystemRecipe },
+  context?: CatalogContext,
   isolatedProfile?: KiskadeeTonalProfile
 ): KiskadeeTonalSystemResult {
   const authoring = resolveAuthoringRecipe(input);
@@ -2371,22 +2378,29 @@ function generateTonalSystemPass(
     ]);
   }
 
-  const lightRestProposal = resolveFunctionalRestProposal({
-    theme: 'light',
-    primaryScale: primaryExactLight,
-    primarySource,
-    recipe,
-    lockedTone:
-      recipe.tonalAnchors.rest.mode === 'locked' ? recipe.tonalAnchors.rest.light : undefined
-  });
-  const darkRestProposal = resolveFunctionalRestProposal({
-    theme: 'dark',
-    primaryScale: primaryExactDark,
-    primarySource,
-    recipe,
-    lockedTone:
-      recipe.tonalAnchors.rest.mode === 'locked' ? recipe.tonalAnchors.rest.dark : undefined
-  });
+  const lightRestProposal =
+    context?.restProposals?.light ??
+    resolveFunctionalRestProposal({
+      theme: 'light',
+      primaryScale: primaryExactLight,
+      primarySource,
+      recipe,
+      lockedTone:
+        recipe.tonalAnchors.rest.mode === 'locked' ? recipe.tonalAnchors.rest.light : undefined
+    });
+  const darkRestProposal =
+    context?.restProposals?.dark ??
+    resolveFunctionalRestProposal({
+      theme: 'dark',
+      primaryScale: primaryExactDark,
+      primarySource,
+      recipe,
+      lockedTone:
+        recipe.tonalAnchors.rest.mode === 'locked' ? recipe.tonalAnchors.rest.dark : undefined
+    });
+  if (context && !isolatedId) {
+    context.restProposals = { light: lightRestProposal, dark: darkRestProposal };
+  }
   const rest = {
     light: lightRestProposal.tone,
     dark: darkRestProposal.tone,

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import { BALANCED_V1_GOLDEN_SCALES, BALANCED_V1_MATRIX_HASHES } from './balanced-v1.golden';
-import { hexToOklch, oklchToSrgbHex } from './color-math';
+import { estimateMaxSrgbChroma, hexToOklch, maxSrgbChroma, oklchToSrgbHex } from './color-math';
 import {
   generateKiskadeeScale,
   KISKADEE_LIGHT_NOMINAL_LIGHTNESS,
@@ -280,6 +280,18 @@ describe('generateKiskadeeScale', () => {
     expect(findColor(light, 99)?.hex).toBe('#010101');
     expect(dark.anchorTone).toBe(1);
     expect(findColor(dark, 1)?.hex).toBe('#010101');
+  });
+
+  // Original 0.20.1 search results at the upper and lower sRGB channel limits.
+  it.each([
+    [55, 0.4, 264, '#205cff', 0.24838836453855043, 0.24838836444541812, 0.24838638305664062],
+    [92, 0.3, 120, '#d3f800', 0.21842333043459805, 0.2184233304578811, 0.21842193603515625]
+  ] as const)('preserves the exact gamut boundary at L=%s', (l, c, h, hex, fitted, limit, estimate) => {
+    const result = oklchToSrgbHex({ l, c, h });
+    expect(result.hex).toBe(hex);
+    expect(result.fitted.c).toBe(fitted);
+    expect(maxSrgbChroma(l, h)).toBe(limit);
+    expect(estimateMaxSrgbChroma(l, h)).toBe(estimate);
   });
 
   it('preserves target lightness and hue while fitting out-of-gamut OKLCH chroma', () => {

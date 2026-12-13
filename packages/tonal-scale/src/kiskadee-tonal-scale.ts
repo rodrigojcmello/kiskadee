@@ -972,57 +972,46 @@ function resolveAnchorIndex(params: {
 
   const seedPassesVividContrast = contrastRatio(normalizedSeed, foregroundHex) >= VIVID_CONTRAST;
   const vividStartIndex = KISKADEE_TONES.indexOf(VIVID_START_TONE);
-  const structuralPredecessorCapacity = countRenderedPredecessors({
-    normalizedSeed,
-    seedOklch,
-    foregroundHex,
-    lowerBound: 0,
-    chromaAtLightness,
-    theme,
-    requireVividContrast: false,
-    maximumNeeded: KISKADEE_TONES.length - 2
-  });
-  const structuralSuccessorCapacity = countRenderedSuccessors({
-    normalizedSeed,
-    seedOklch,
-    chromaAtLightness,
-    theme,
-    maximumNeeded: KISKADEE_TONES.length - 2
-  });
-  const vividPredecessorCapacity = seedPassesVividContrast
-    ? countRenderedPredecessors({
-        normalizedSeed,
-        seedOklch,
-        foregroundHex,
-        lowerBound: vividThreshold,
-        chromaAtLightness,
-        theme,
-        requireVividContrast: true,
-        maximumNeeded:
-          KISKADEE_TONES.indexOf(VIVID_END_TONE) - KISKADEE_TONES.indexOf(VIVID_START_TONE)
-      })
-    : 0;
-  const chromaticCandidates = KISKADEE_TONES.map((tone, index) => ({ tone, index })).filter(
-    ({ tone }) => tone !== 0 && tone !== 100
+  // The nearest eligible anchor wins. Stable sorting preserves the earlier
+  // tone on ties. Stop each 0.005-step walk as soon as this anchor fits.
+  const candidates = KISKADEE_TONES.map((tone, index) => ({
+    tone,
+    index,
+    distance: Math.abs(nominalLightnesses[index] - seedOklch.l)
+  }))
+    .filter(({ tone }) => tone !== 0 && tone !== 100)
+    .sort((a, b) => a.distance - b.distance);
+  const nominalNearestIndex = candidates[0]?.index ?? 1;
+  const common = { normalizedSeed, seedOklch, chromaAtLightness, theme };
+  const predecessors = capacityCheck((maximumNeeded) =>
+    countRenderedPredecessors({
+      ...common,
+      foregroundHex,
+      lowerBound: 0,
+      requireVividContrast: false,
+      maximumNeeded
+    })
   );
-  const nominalNearestIndex = chromaticCandidates.reduce((nearestIndex, candidate) => {
-    const nearestDistance = Math.abs(nominalLightnesses[nearestIndex] - seedOklch.l);
-    const candidateDistance = Math.abs(nominalLightnesses[candidate.index] - seedOklch.l);
-    return candidateDistance < nearestDistance ? candidate.index : nearestIndex;
-  }, chromaticCandidates[0]?.index ?? 1);
-  const candidateIndices = chromaticCandidates.filter(({ tone, index }) => {
-    if (index - 1 > structuralPredecessorCapacity) return false;
-    if (KISKADEE_TONES.length - index - 2 > structuralSuccessorCapacity) return false;
-    if (!isVividTone(tone)) return true;
-    if (!seedPassesVividContrast) return false;
-
-    return index - vividStartIndex <= vividPredecessorCapacity;
-  });
-  const index = candidateIndices.reduce((nearestIndex, candidate) => {
-    const nearestDistance = Math.abs(nominalLightnesses[nearestIndex] - seedOklch.l);
-    const candidateDistance = Math.abs(nominalLightnesses[candidate.index] - seedOklch.l);
-    return candidateDistance < nearestDistance ? candidate.index : nearestIndex;
-  }, candidateIndices[0]?.index ?? 1);
+  const successors = capacityCheck((maximumNeeded) =>
+    countRenderedSuccessors({ ...common, maximumNeeded })
+  );
+  const vividPredecessors = capacityCheck((maximumNeeded) =>
+    countRenderedPredecessors({
+      ...common,
+      foregroundHex,
+      lowerBound: vividThreshold,
+      requireVividContrast: true,
+      maximumNeeded
+    })
+  );
+  const index =
+    candidates.find(
+      ({ tone, index }) =>
+        (!isVividTone(tone) ||
+          (seedPassesVividContrast && vividPredecessors(index - vividStartIndex))) &&
+        predecessors(index - 1) &&
+        successors(KISKADEE_TONES.length - index - 2)
+    )?.index ?? 1;
   const nearestTone = KISKADEE_TONES[nominalNearestIndex];
   const relocationReason: AnchorSelection['relocationReason'] =
     index === nominalNearestIndex
@@ -1032,6 +1021,19 @@ function resolveAnchorIndex(params: {
         : 'emitted-spacing';
 
   return { index, nominalNearestIndex, relocationReason };
+}
+
+// A short count is definitive. A successful capped count is a lower bound.
+function capacityCheck(count: (limit: number) => number) {
+  let available = 0;
+  let exhausted = false;
+  return (needed: number) => {
+    if (!exhausted && needed > available) {
+      available = count(needed);
+      exhausted = available < needed;
+    }
+    return available >= needed;
+  };
 }
 
 function countRenderedSuccessors(params: {
@@ -1056,14 +1058,10 @@ function countRenderedSuccessors(params: {
       c: chromaAtLightness(lightness),
       h: seedOklch.h
     }).hex;
+    if (candidate === previousHex) continue;
     const actual = orientLightness(hexToOklch(candidate).l, theme);
 
-    if (
-      candidate !== previousHex &&
-      candidate !== capHex &&
-      actual > previousActual &&
-      actual < 100
-    ) {
+    if (candidate !== capHex && actual > previousActual && actual < 100) {
       count += 1;
       previousHex = candidate;
       previousActual = actual;
@@ -1109,10 +1107,10 @@ function countRenderedPredecessors(params: {
       c: chromaAtLightness(lightness),
       h: seedOklch.h
     }).hex;
+    if (candidate === previousHex) continue;
     const actual = orientLightness(hexToOklch(candidate).l, theme);
 
     if (
-      candidate !== previousHex &&
       candidate !== floorHex &&
       actual > 0 &&
       actual < previousActual &&
@@ -1207,7 +1205,8 @@ function stabilizeRenderedTargets(params: {
     for (let index = startIndex + 1; index < endIndex; index += 1) {
       const maximum = stabilized[endIndex] - NUMERIC_EPSILON * (endIndex - index);
       let candidate = Math.max(stabilized[index], stabilized[index - 1] + NUMERIC_EPSILON);
-      let rendered = renderAt(index, candidate);
+      const initial = renderAt(index, candidate);
+      let rendered = initial;
 
       if (!isValidSuccessor(rendered, previous, index - 1, index)) {
         let low = candidate;
@@ -1231,10 +1230,11 @@ function stabilizeRenderedTargets(params: {
             }
           }
           candidate = high;
+        } else {
+          rendered = initial;
         }
       }
 
-      rendered = renderAt(index, candidate);
       stabilized[index] = candidate;
       previous = rendered;
     }
@@ -1292,7 +1292,6 @@ function stabilizeRenderedTargets(params: {
           }
 
           candidate = bestCandidate;
-          rendered = renderAt(index, candidate);
         }
       }
 

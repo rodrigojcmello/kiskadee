@@ -37,6 +37,14 @@ function createRecipe(seedHex = '#0f6cbd'): TonalSystemRecipeV5 {
   return recipe;
 }
 
+// Reuse the unchanged input only for assertions on the default system.
+// Keep the determinism and replay tests on independent generator calls.
+let defaultSystem: KiskadeeTonalSystemResult | undefined;
+function defaultSystemFixture() {
+  defaultSystem ??= generateKiskadeeTonalSystem(createRecipe());
+  return structuredClone(defaultSystem);
+}
+
 function expectResolved(
   result: KiskadeeTonalSystemResult
 ): asserts result is ResolvedKiskadeeTonalSystem {
@@ -608,7 +616,7 @@ describe('generateKiskadeeTonalSystem v5', () => {
   });
 
   it('resolves the automatic Primary subtle reference at L4 and mirrors it against Dark surface', () => {
-    const result = generateKiskadeeTonalSystem(createRecipe());
+    const result = defaultSystemFixture();
     expectResolved(result);
 
     const primary = resolveFamily(result, result.primaryReference.familyId);
@@ -696,7 +704,7 @@ describe('generateKiskadeeTonalSystem v5', () => {
   });
 
   it('resolves support subtle references relative to the Primary surface relationship', () => {
-    const result = generateKiskadeeTonalSystem(createRecipe());
+    const result = defaultSystemFixture();
     expectResolved(result);
 
     for (const theme of THEMES) {
@@ -757,7 +765,7 @@ describe('generateKiskadeeTonalSystem v5', () => {
   });
 
   it('resolves explicit vivid and subtle rules without changing tonal scale bytes', () => {
-    const baseline = generateKiskadeeTonalSystem(createRecipe());
+    const baseline = defaultSystemFixture();
     expectResolved(baseline);
 
     const recipe = createRecipe();
@@ -980,7 +988,7 @@ describe('generateKiskadeeTonalSystem v5', () => {
   });
 
   it('materializes the complete canonical family set from only one primary', () => {
-    const result = generateKiskadeeTonalSystem(createRecipe());
+    const result = defaultSystemFixture();
     expectResolved(result);
 
     expect(result.primaryReference.familyId).toBe('b.blue.v1');
@@ -1048,7 +1056,7 @@ describe('generateKiskadeeTonalSystem v5', () => {
   });
 
   it('preserves every tonal invariant across all twelve canonical families and both themes', () => {
-    const result = generateKiskadeeTonalSystem(createRecipe());
+    const result = defaultSystemFixture();
     expectResolved(result);
 
     for (const family of result.families) {
@@ -1253,7 +1261,7 @@ describe('generateKiskadeeTonalSystem v5', () => {
   }, 15_000);
 
   it('keeps Brown in yellow-red with reduced chroma utilization and shared rest', () => {
-    const result = generateKiskadeeTonalSystem(createRecipe());
+    const result = defaultSystemFixture();
     expectResolved(result);
     const orange = resolveFamily(result, 'yr.orange.v1');
     const brown = resolveFamily(result, 'yr.brown.v1');
@@ -1340,7 +1348,7 @@ describe('generateKiskadeeTonalSystem v5', () => {
   });
 
   it('uses canonical black and enforces achromatic override guards', () => {
-    const canonical = generateKiskadeeTonalSystem(createRecipe());
+    const canonical = defaultSystemFixture();
     expectResolved(canonical);
     expect(resolveFamily(canonical, 'n.black.v1')).toMatchObject({
       sourceSeedHex: '#000000',
@@ -1561,7 +1569,7 @@ describe('generateKiskadeeTonalSystem v5', () => {
   }, 15_000);
 
   it('does not change canonical Black or any chromatic family when a tinted neutral is added', () => {
-    const baseline = generateKiskadeeTonalSystem(createRecipe());
+    const baseline = defaultSystemFixture();
     expectResolved(baseline);
     const recipe = createRecipe();
     recipe.overrides = [
@@ -1645,7 +1653,7 @@ describe('derived medium anchor', () => {
   });
 
   it('selects existing colors for every family and theme without mutating the system', () => {
-    const result = generateKiskadeeTonalSystem(createRecipe());
+    const result = defaultSystemFixture();
     if (!result.valid) throw new Error('Expected valid system');
     const before = JSON.stringify(result);
     for (const family of result.families)

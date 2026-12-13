@@ -92,11 +92,14 @@ export function oklchToSrgbHex(oklch: OklchColor): FittedOklchColor {
     c: Math.max(0, oklch.c),
     h: normalizeHue(oklch.h)
   };
-  const fitted = fitOklchToSrgb(requested);
-  const [r, g, b] = oklchToSrgbChannels(fitted);
+  const radians = (normalizeHue(requested.h) * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const fitted = fitOklchToSrgb(requested, 32, cos, sin);
+  const [r, g, b] = linearChannels(fitted.l / 100, fitted.c * cos, fitted.c * sin, false);
 
   return {
-    hex: `#${toHexChannel(r)}${toHexChannel(g)}${toHexChannel(b)}`,
+    hex: `#${linearToHexChannel(r)}${linearToHexChannel(g)}${linearToHexChannel(b)}`,
     fitted,
     chromaLoss: Math.max(0, requested.c - fitted.c)
   };
@@ -157,76 +160,82 @@ export function deltaEOk(left: OklchColor, right: OklchColor): number {
 }
 
 export function relativeLuminance(hex: string): number {
-  const [r, g, b] = hexToRgb(hex).map((channel) => srgbToLinear(channel / 255)) as [
-    number,
-    number,
-    number
-  ];
-
+  const [r, g, b] = hexToLinearRgb(hex);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 function hexToRgb(hex: string): [number, number, number] {
-  const normalized = normalizeHexColor(hex);
-
-  if (!normalized) {
-    throw new Error(`Invalid sRGB hex color: ${hex}`);
-  }
-
-  return [1, 3, 5].map((index) => parseInt(normalized.slice(index, index + 2), 16)) as [
-    number,
-    number,
-    number
-  ];
+  const normalized = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : normalizeHexColor(hex);
+  if (!normalized) throw new Error(`Invalid sRGB hex color: ${hex}`);
+  const rgb = Number.parseInt(normalized.slice(1), 16);
+  return [rgb >>> 16, (rgb >>> 8) & 255, rgb & 255];
 }
+
+// An 8-bit channel has only 256 possible inputs to the transfer function.
+const LINEAR_CHANNELS = Array.from({ length: 256 }, (_, byte) => srgbToLinear(byte / 255));
 
 function hexToLinearRgb(hex: string): [number, number, number] {
-  return hexToRgb(hex).map((channel) => srgbToLinear(channel / 255)) as [number, number, number];
+  const [r, g, b] = hexToRgb(hex);
+  return [LINEAR_CHANNELS[r]!, LINEAR_CHANNELS[g]!, LINEAR_CHANNELS[b]!];
 }
 
-function fitOklchToSrgb(oklch: OklchColor, iterations = 32): OklchColor {
-  if (isSrgbInGamut(oklchToSrgbChannels(oklch))) {
-    return oklch;
-  }
+// The transfer function is monotone. Compare linear channels during the search
+// and reserve gamma encoding for the emitted color and ambiguous boundary cases.
+const LINEAR_MIN = srgbToLinear(-GAMUT_EPSILON);
+const LINEAR_MAX = srgbToLinear(1 + GAMUT_EPSILON);
+
+function fitOklchToSrgb(
+  oklch: OklchColor,
+  iterations = 32,
+  cos = Math.cos((normalizeHue(oklch.h) * Math.PI) / 180),
+  sin = Math.sin((normalizeHue(oklch.h) * Math.PI) / 180)
+): OklchColor {
+  const l = oklch.l / 100;
+  if (inGamut(l, oklch.c * cos, oklch.c * sin)) return oklch;
 
   let low = 0;
   let high = oklch.c;
-
   for (let iteration = 0; iteration < iterations; iteration += 1) {
     const chroma = (low + high) / 2;
-    const candidate = { ...oklch, c: chroma };
-
-    if (isSrgbInGamut(oklchToSrgbChannels(candidate))) {
-      low = chroma;
-    } else {
-      high = chroma;
-    }
+    if (inGamut(l, chroma * cos, chroma * sin)) low = chroma;
+    else high = chroma;
   }
-
   return { ...oklch, c: low };
 }
 
-function oklchToSrgbChannels(oklch: OklchColor): [number, number, number] {
-  const hueRadians = (normalizeHue(oklch.h) * Math.PI) / 180;
-  const oklabL = clamp(oklch.l, 0, 100) / 100;
-  const oklabA = Math.max(0, oklch.c) * Math.cos(hueRadians);
-  const oklabB = Math.max(0, oklch.c) * Math.sin(hueRadians);
+function linearChannels(
+  oklabL: number,
+  oklabA: number,
+  oklabB: number,
+  fast: boolean
+): [number, number, number] {
   const lRoot = oklabL + 0.3963377774 * oklabA + 0.2158037573 * oklabB;
   const mRoot = oklabL - 0.1055613458 * oklabA - 0.0638541728 * oklabB;
   const sRoot = oklabL - 0.0894841775 * oklabA - 1.291485548 * oklabB;
-  const l = lRoot ** 3;
-  const m = mRoot ** 3;
-  const s = sRoot ** 3;
+  const l = fast ? lRoot * lRoot * lRoot : lRoot ** 3;
+  const m = fast ? mRoot * mRoot * mRoot : mRoot ** 3;
+  const s = fast ? sRoot * sRoot * sRoot : sRoot ** 3;
 
   return [
-    linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
   ];
 }
 
-function isSrgbInGamut(channels: [number, number, number]): boolean {
-  return channels.every((channel) => channel >= -GAMUT_EPSILON && channel <= 1 + GAMUT_EPSILON);
+function inGamut(l: number, a: number, b: number): boolean {
+  const [r, g, blue] = linearChannels(l, a, b, true);
+  const min = Math.min(r, g, blue);
+  const max = Math.max(r, g, blue);
+  // Cubing by multiplication and inverting the transfer function can round
+  // differently. Use the original arithmetic near either cutoff.
+  const guard = 1e-12;
+  if (min > LINEAR_MIN + guard && max < LINEAR_MAX - guard) return true;
+  if (min < LINEAR_MIN - guard || max > LINEAR_MAX + guard) return false;
+  return linearChannels(l, a, b, false).every((value) => {
+    const channel = linearToSrgb(value);
+    return channel >= -GAMUT_EPSILON && channel <= 1 + GAMUT_EPSILON;
+  });
 }
 
 function srgbToLinear(value: number): number {
@@ -237,8 +246,8 @@ function linearToSrgb(value: number): number {
   return value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055;
 }
 
-function toHexChannel(value: number): string {
-  return Math.round(clamp(value, 0, 1) * 255)
+function linearToHexChannel(value: number): string {
+  return Math.round(clamp(linearToSrgb(value), 0, 1) * 255)
     .toString(16)
     .padStart(2, '0');
 }
