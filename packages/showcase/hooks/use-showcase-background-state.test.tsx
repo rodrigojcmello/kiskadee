@@ -96,6 +96,35 @@ describe('shared background selection', () => {
       'blue'
     ]);
   });
+  it.each([
+    'dark',
+    'darker'
+  ])('replaces automatic vivid selection when %s only offers subtle surfaces', (theme) => {
+    const light = fixtures.tones;
+    render();
+    act(() => value.selectContext('onVivid'));
+    expect(value.surfaceContext).toBe('onVivid');
+    fixtures.theme = theme;
+    fixtures.tones = light.map((tone) => ({
+      ...tone,
+      contentSurfaceContext: 'onSubtle',
+      resolvedColor: `${theme}-${tone.resolvedColor}`
+    }));
+    render();
+    expect(value).toMatchObject({
+      surfaceContext: 'onSubtle',
+      key: 'neutral.medium',
+      color: `${theme}-medium-gray`,
+      defaultColor: `${theme}-medium-gray`,
+      cardSurface: { resolvedColor: `${theme}-gray` }
+    });
+    fixtures.theme = 'light';
+    fixtures.tones = light;
+    render();
+    expect(value.surfaceContext).toBe('onSubtle');
+    act(() => value.selectContext('onVivid'));
+    expect(value.color).toBe('blue');
+  });
   it('updates automatic defaults on theme changes and preserves explicit choices', () => {
     render();
     fixtures.tones = [
@@ -146,6 +175,7 @@ describe('shared background selection', () => {
       'dark-blue',
       'onSubtle'
     ]);
+    expect(value.defaultColor).toBe('dark-medium-gray');
     act(() => value.selectBackground(value.key!));
     fixtures.theme = 'light';
     fixtures.tones = lightSurfaces;

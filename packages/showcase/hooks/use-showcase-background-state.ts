@@ -31,19 +31,24 @@ export function useShowcaseBackgroundState(route: string) {
       : selection.designSystem !== designSystem
         ? { route, designSystem, context: selection.context }
         : selection;
-  if (current !== selection) setSelection(current);
+  const selected = scenarios.find((item) => item.key === current.key);
+  // A swatch can keep its identity but publish a different context in the new theme.
+  const compatible =
+    selected ?? scenarios.find((item) => item.canvas.contentSurfaceContext === current.context);
+  const surfaceContext = (compatible ?? scenarios[0])?.canvas.contentSurfaceContext ?? 'onSubtle';
+  if (scenarios.length && surfaceContext !== current.context) {
+    setSelection({ route, designSystem, key: selected?.key, context: surfaceContext });
+  } else if (current !== selection) {
+    setSelection(current);
+  }
   // The default uses the surface identity, never the index in the expanded swatch list.
-  const defaultScenario = scenarios.find(
-    (item) =>
-      item.key ===
-      resolveDefaultCanonicalCardSurface(
-        scenarios.map((entry) => entry.canvas),
-        current.context,
-        theme
-      )?.key
+  const defaultSurface = resolveDefaultCanonicalCardSurface(
+    scenarios.map((entry) => entry.canvas),
+    surfaceContext,
+    theme
   );
-  const scenario = scenarios.find((item) => item.key === current.key) ?? defaultScenario;
-  const surfaceContext = scenario?.canvas.contentSurfaceContext ?? current.context;
+  const defaultScenario = scenarios.find((item) => item.key === defaultSurface?.key);
+  const scenario = selected ?? defaultScenario;
   const cardSurface = scenario?.card;
 
   function selectContext(context: SurfaceContext) {

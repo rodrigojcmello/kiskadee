@@ -28,7 +28,10 @@ published companion surface; the ordinary
 Card inspection catalog continues to omit companion intents.
 The Showcase neither owns an intent/emphasis list nor sorts colors by luminance.
 
-The global **On vivid** control is available when the selected catalog has a vivid entry.
+The context switch is enabled only when both contexts have selectable scenarios.
+When a theme change removes the active context, the switch selects the available
+context and the canvas uses its default. A manual swatch that still exists keeps
+its identity and supplies its current context instead.
 Fluent's derived Dark and Darker catalogs currently contain only subtle entries.
 
 When two surface entries resolve to the same normalized color, only the first is retained in the

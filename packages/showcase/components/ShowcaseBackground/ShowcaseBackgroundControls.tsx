@@ -29,7 +29,9 @@ export function ShowcaseBackgroundControls() {
           value={background.surfaceContext}
           onValueChange={(value) => background.selectContext(value as SurfaceContext)}
           disabled={
-            !background.surfaces.some((surface) => surface.contentSurfaceContext === 'onVivid')
+            !background.scenarios.some(
+              (scenario) => scenario.canvas.contentSurfaceContext !== background.surfaceContext
+            )
           }
         />
         <hr className={styles.divider} />
