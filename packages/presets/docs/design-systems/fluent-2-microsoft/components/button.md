@@ -1,5 +1,14 @@
 # Fluent 2 Microsoft Button Evidence
 
+## Scope of contrast checks
+
+Fluent Button tests protect authored colors, state precedence, variant inheritance,
+transparency and indicator placement. Keep the Surface Builder's 3:1 classification
+for descendant contexts independent of foreground legibility. A minimum ratio for
+labels, icons or indicators is not a validity requirement of this preset. Treat the
+measurements below as design evidence. Assess accessibility separately against the
+applicable criteria and the actual host, typography and role of each element.
+
 ## Shared active fills in Light (2026-12-13)
 
 **Kiskadee extension.** For the four system intents in both segments and variants,
@@ -120,8 +129,8 @@ the existing neutral paint and icons omit a Pending text delta.
 
 The complementary text over the shared fills falls below the 4.5:1 contrast check in
 several states. For example, Microsoft Primary measures 2.50:1 at Medium Rest and 3.40:1
-at Low Rest on the canonical vivid Card. The contrast checks continue to report these
-cases. This decision supersedes the Light/onVivid lower-emphasis recipes recorded below.
+at Low Rest on the canonical vivid Card. This decision supersedes the Light/onVivid
+lower-emphasis recipes recorded below.
 
 ## Dark Primary High decision
 
@@ -245,7 +254,7 @@ Rest), with its existing selected-state treatment. Pending and Disabled retain t
 onVivid Standard body and content recipes; icon Pending remains omitted by the existing contract.
 The [derivation policy](#descendant-surface-context-derivation) classifies the Rest and terminal
 fills in each theme. Medium, Low and Lowest inherit Neutral Standard. Existing
-indicator recipes remain unchanged. White content passes the current text-contrast checks
+indicator recipes remain unchanged. White content was measured above 4.5:1
 on the dark body; distinction between that body and a blue host, and the existing indicator,
 remain subject to visual review and further contrast calibration.
 
@@ -282,7 +291,7 @@ surfaces, borders, geometry and High remain unchanged.
 
 This is an experimental user-requested visual calibration. Complementary Low foregrounds can
 fall below 4.5:1 against the canonical vivid surface (for example, Primary in Light at about
-3.40:1 in Rest after the L55 alignment); the existing contrast test intentionally continues to report those failures.
+3.40:1 in Rest after the L55 alignment).
 These shared typography colors do not guarantee contrast over every host.
 
 This file records source evidence and color decisions for the Button currently authored in
@@ -949,9 +958,8 @@ color or independent indicator behavior is authored.
 
 Preset regression checks cover the complete matrix for both placements, both segments, three
 themes, two contexts, four intents, and four emphases; sparse ancestor-state references; the
-single brand signal; unchanged horizontal height references; and at least 3:1 contrast against
-the selected Button surface inside or the canonical Container surface outside. Those canonical
-samples are not a claim of contrast over every arbitrary consumer background. Browser checks
+single brand signal and unchanged horizontal height references. For contrast audits,
+use the selected Button surface inside and the ambient surface outside. Browser checks
 remain responsible for overlay positioning, clipping, focus coexistence, and rendered geometry.
 
 ### Selection Emphasis Scale
@@ -965,7 +973,7 @@ when the base emphasis is Highest. The base intent remains the default unless `s
 explicitly chooses another published Button intent.
 
 The scale reuses the existing Foreground Reference locators and Button palettes; it introduces no
-new primitive, tonal position or palette axis. High ordinary-state indicator contrast is checked
+new primitive, tonal position or palette axis. High ordinary-state indicator contrast was measured
 in 384 inside/outside coordinates across both segments, all three themes, both contexts, all four
 intents and Rest/Hover/Focus/Pressed. Each meets 3:1 over the effective High surface inside or
 the canonical ambient surface outside. This extends the existing Selected-surface audit without

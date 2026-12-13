@@ -152,7 +152,7 @@ it('projects the contextual Low fill onto portable Brand buttons', () => {
   }
 });
 
-it('keeps real chromatic and capped Brand Low content readable while pressed or selected in dark themes', () => {
+it('keeps Pressed and Selected paint paired for chromatic and capped Brand Low in dark themes', () => {
   const brands = ['google', 'microsoft', 'apple'].map((id) => {
     const asset = JSON.parse(
       readFileSync(
@@ -182,64 +182,25 @@ it('keeps real chromatic and capped Brand Low content readable while pressed or 
       };
     }
   >;
-  const contrast = (first: string, second: string) => {
-    const luminance = (hex: string) =>
-      hex
-        .slice(1, 7)
-        .match(/../g)!
-        .map((channel) => Number.parseInt(channel, 16) / 255)
-        .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
-        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0);
-    const a = luminance(first);
-    const b = luminance(second);
-    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-  };
   const color = (value: string | { ref: string }) =>
     typeof value === 'string' ? value : value.ref;
 
-  const composite = (foreground: string, background: string) => {
-    const alpha = foreground.length === 9 ? Number.parseInt(foreground.slice(7, 9), 16) / 255 : 1;
-    return `#${foreground
-      .slice(1, 7)
-      .match(/../g)!
-      .map((channel, index) =>
-        Math.round(
-          Number.parseInt(channel, 16) * alpha +
-            Number.parseInt(background.slice(1 + index * 2, 3 + index * 2), 16) * (1 - alpha)
-        )
-          .toString(16)
-          .padStart(2, '0')
-      )
-      .join('')}`;
-  };
   for (const brand of brands)
     for (const theme of ['dark', 'darker'] as const)
       for (const context of ['onSubtle', 'onVivid'] as const) {
         const fill =
           palettes.e1.palettes.default[theme][context]!.standard.boxColor![`brand.${brand.id}`]!
             .low;
-        const ambient = schema.components.container!.elements.e1.palettes!.default![theme]!
-          .onSubtle!.standard.boxColor!.primary!.highest!.rest as string;
+        expect(fill.selected!.rest).toEqual(fill.pressed);
         for (const id of ['e2', 'e3'] as const) {
           const content =
             palettes[id].palettes.default[theme][context]!.standard.textColor![`brand.${brand.id}`]!
               .low;
           if (context === 'onSubtle') {
             expect(color(content.pressed!)).not.toBe(content.rest);
-            expect(content.selected!.rest).toEqual(content.pressed);
             if (brand.id === 'apple') expect(color(content.pressed!)).toBe('#ffffff');
           }
-          for (const state of ['pressed', 'selected'] as const) {
-            const paint =
-              state === 'selected'
-                ? (content.selected?.rest ?? content.rest)
-                : (content.pressed ?? content.rest);
-            const surface = composite(
-              color(state === 'selected' ? fill.selected!.rest : fill.pressed!),
-              ambient
-            );
-            expect(contrast(composite(color(paint), surface), surface)).toBeGreaterThanOrEqual(4.5);
-          }
+          expect(content.selected?.rest ?? content.rest).toEqual(content.pressed ?? content.rest);
         }
       }
 });

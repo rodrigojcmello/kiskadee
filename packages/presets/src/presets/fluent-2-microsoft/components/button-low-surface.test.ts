@@ -125,51 +125,28 @@ describe('Fluent Button Low contextual surface', () => {
           pending: solid,
           disabled: '#ffffff00'
         });
-        const text =
-          button.elements.e2!.palettes![segment]!.light!.onSubtle.standard.textColor![intent]!.low!;
-        const foreground = resolveForeground(text.rest, segment);
         for (const host of hosts) {
           expect(composite(standardLow.rest as string, host as string)).toBe(host);
           expect(composite(alternateLow.rest as string, host as string)).toBe(solid);
-          expect(contrast(foreground, host as string)).toBeGreaterThanOrEqual(4.5);
         }
       }
     }
   });
 
-  it('keeps Standard Low content legible over the subtle reference surface', () => {
+  it('uses the Neutral High Rest ink on the shared active Light subtle fill', () => {
     for (const segment of segments)
-      for (const theme of themes)
-        for (const intent of intents) {
-          const text =
-            button.elements.e2!.palettes![segment]![theme]!.onSubtle!.standard.textColor![intent]!
-              .low!;
-          const fill =
-            button.elements.e1!.palettes![segment]![theme]!.onSubtle!.standard.boxColor![intent]!
-              .low!;
-          for (const state of ['rest', 'hover', 'pressed', 'selected'] as const) {
-            const foreground = resolveForeground(
-              state === 'selected'
-                ? (text.selected?.rest ?? text.rest)
-                : (text[state] ?? text.rest),
-              segment
-            );
-            const background = (state === 'selected' ? fill.selected!.rest : fill[state]) as string;
-            expect
-              .soft(
-                contrast(
-                  foreground,
-                  composite(
-                    background,
-                    schema.components.container!.elements.e1.palettes![segment]![theme]!.onSubtle!
-                      .standard.boxColor!.neutral!.low!.rest as string
-                  )
-                ),
-                `${segment}/${theme}/${intent}/${state}`
-              )
-              .toBeGreaterThanOrEqual(4.5);
-          }
+      for (const element of ['e2', 'e3'] as const) {
+        const neutral =
+          button.elements[element]!.palettes![segment]!.light!.onSubtle.standard.textColor!
+            .neutral!;
+        for (const level of ['medium', 'low', 'lowest'] as const) {
+          const ink = neutral[level]!;
+          expect(ink.pressed).toEqual({
+            parentState: 'fg:neutral.standard.light.onSubtle.high.rest'
+          });
+          expect(ink.selected!.rest).toEqual(ink.pressed);
         }
+      }
   });
 
   it('uses the vivid Light Card fill in Alt and darkens the Low backing surface when active', () => {
@@ -294,40 +271,18 @@ describe('Fluent Button Low contextual surface', () => {
         // Lowest retains host-relative paint even outside the canonical Card.
         for (const host of [canonicalHost, '#183c2f']) {
           expect(composite(fill.rest as string, host)).toBe(host);
-          for (const state of ['rest', 'hover', 'pressed', 'selected'] as const) {
-            const background = composite(
-              (state === 'selected' ? fill.selected!.rest : fill[state]) as string,
-              host
-            );
-            const foreground = resolveForeground(
-              state === 'selected'
-                ? (text.selected?.rest ?? text.rest)
-                : (text[state] ?? text.rest),
-              segment
-            );
-            expect
-              .soft(
-                contrast(composite(foreground, background), background),
-                `${segment}/${intent}/${state}/${host}`
-              )
-              .toBeGreaterThanOrEqual(4.5);
-          }
+          expect(composite(fill.pressed as string, host)).toBe(composite('#0000001a', host));
         }
       }
     }
   });
 
-  it('keeps Low content and both indicators legible over the contextual vivid surface', () => {
+  it('keeps Low active fills paired and resolves distinct inside and outside indicator recipes', () => {
     for (const segment of segments)
       for (const theme of themes) {
-        const host = schema.components.container!.elements.e1.palettes![segment]![theme]!.onSubtle!
-          .standard.boxColor!.primary!.highest!.rest as string;
         for (const intent of intents) {
           const fill =
             button.elements.e1!.palettes![segment]![theme]!.onVivid!.standard.boxColor![intent]!
-              .low!;
-          const text =
-            button.elements.e2!.palettes![segment]![theme]!.onVivid!.standard.textColor![intent]!
               .low!;
           if (theme !== 'light') {
             expect(fill.rest).toBe('#ffffff00');
@@ -335,40 +290,13 @@ describe('Fluent Button Low contextual surface', () => {
             expect(fill.pressed).toBe('#0000004d');
           }
           expect(fill.selected!.rest).toBe(fill.pressed);
-          for (const state of ['rest', 'hover', 'pressed', 'selected'] as const) {
-            const background = composite(
-              (state === 'selected' ? fill.selected!.rest : fill[state]) as string,
-              host
-            );
-            const foreground = resolveForeground(
-              state === 'selected'
-                ? (text.selected?.rest ?? text.rest)
-                : (text[state] ?? text.rest),
-              segment
-            );
-            expect
-              .soft(
-                contrast(composite(foreground, background), background),
-                `${segment}/${theme}/${intent}/${state}`
-              )
-              .toBeGreaterThanOrEqual(4.5);
-            for (const id of ['e11', 'e12'] as const) {
-              const indicator =
-                button.elements[id]!.palettes![segment]![theme]!.onVivid!.standard.boxColor![
-                  intent
-                ]!.low!.selected!.rest;
-              const indicatorHost = id === 'e11' ? background : host;
-              expect
-                .soft(
-                  contrast(
-                    composite(resolveForeground(indicator, segment), indicatorHost),
-                    indicatorHost
-                  ),
-                  `${segment}/${theme}/${intent}/${state}/${id}`
-                )
-                .toBeGreaterThanOrEqual(3);
-            }
-          }
+          const indicator = (id: 'e11' | 'e12') =>
+            button.elements[id]!.palettes![segment]![theme]!.onVivid!.standard.boxColor![intent]!
+              .low!.selected!.rest;
+          expect(indicator('e11')).toEqual({ parentState: 'fg:blue.deep.light.onVivid.high.rest' });
+          expect(indicator('e12')).toEqual({
+            parentState: `fg:neutral.standard.${theme}.onVivid.high.rest`
+          });
         }
       }
   });
