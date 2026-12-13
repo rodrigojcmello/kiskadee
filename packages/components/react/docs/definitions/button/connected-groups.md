@@ -42,47 +42,43 @@ The preset options have separate responsibilities:
 
 `e6` owns the line thickness, height, and color. Its ordinary element classes provide token-only
 dimensions for a centered decorative overlay (`aria-hidden`), not a public `Separator` component.
-Connected Button seams do not divide semantic groups. The line reserves no empty inline track;
-neighboring surfaces overlap by the authored thickness so the short divider remains inside their
-Hover, Pressed, or Selected area without leaving gaps above and below it. The existing
-`e1.p.gd` projection exposes only that thickness utility to member roots for overlap and to frame
-pieces for clipping the shared strip before a High-painted member. No value is copied into React
-or structural Sass. Logical properties preserve the topology in RTL.
+The divider stays inside the logical end of the preceding grid column. At Rest the
+following member subtracts its thickness from start padding using `e1.p.gd`.
+Selected takes priority over Pressed, then Hover, then Rest. Equal active states
+favor the following member. Two resting members leave the strip with the preceding
+member. The transferable width is the minimum of the divider thickness and the
+group's start and end insets. When the following member owns the strip, its
+start padding increases by this width and its start margin decreases equally.
+The preceding member gives up that strip with a positive end margin and reduced end
+padding. This gives one member the entire strip, including the area above and below
+the divider. A selected member thus keeps both edges when either neighbor receives Hover.
+The grid tracks, divider anchors and content positions stay fixed in LTR and RTL.
+Inline padding changes immediately with margins while color transitions continue.
 
 With a compatible divider recipe, the group paints one logical outer frame. The frame uses
 `e1` border geometry, the effective group radius, and only the border colors from the group's base
 Rest recipe, including independently authored sides. Semantic intent, color variant, emphasis, theme, and surface context
-select the frame's appearance. Hover and Pressed do not recolor that border. Ordinary
-Selected, Disabled, or Pending paint also preserves its base Rest recipe, except for the
-explicit unpainted-state omissions described below.
+select the frame's appearance. The Group keeps that frame during ordinary Hover, Pressed,
+Selected, Disabled and Pending states, including when the standalone recipe clears its border.
 
 A selected member actually using the normal High projection through
-`selectionEmphasis="medium|high"` suppresses only the frame segment over its own box. Rest-border
+`selectionEmphasis="medium|high"` stays inside its grid column and suppresses only
+the frame segment over its own box. This prevents the preceding frame from
+crossing the promoted surface, including during Hover and Pressed. Rest-border
 segments remain visible on its other neighbors and return when the member is deselected or no
 longer uses the High projection. This is a local omission of the group frame, not a promotion of
 the group's border colors to High. Missing High support keeps the ordinary Selected fallback and
 its Rest frame segment.
 
-The Builder may additionally publish optional `group.frameOmissions`, indexed by surface-context
-bucket, color-variant bucket, effective semantic intent, and emphasis bucket, with `pressed` and/or `selected` flags. These
-flags mean that the authored effective border is fully transparent on all sides for that state;
-a remaining opaque side prevents a complete-frame omission. They carry no colors or CSS values.
-The adapter resolves them against the member's actual paint recipe, including `selectionIntent`.
-An ordinary Pressed flag cannot suppress an opaque Selected recipe. Missing metadata preserves
-the existing Rest frame behavior and does not infer a missing recipe.
-
-Structural modifiers `e1m` and `e1n` omit only the affected member's decorative frame during
-native/projected Pressed or Selected. Native Pressed follows `:active` under the existing native
-interaction gate; projected Pressed/Selected use the existing activator classes. Unavailable,
-Disabled, Pending, and interaction-locked members do not receive these omission modifiers, while
-stored selection and accessibility semantics remain intact. The preceding frame trims only its
-shared overlap strip, in LTR or RTL, so a neighbor's Rest border cannot cross the omitted segment.
-This hides paint only: border widths, padding compensation, columns, focus rings and indicators
-retain their existing geometry. It introduces no public Button option or runtime color inspection.
+React ignores legacy `group.frameOmissions` metadata. The High projection is the only
+member-level exception to the continuous frame.
 
 Each internal `e6` divider is hidden whenever either adjoining member is selected, regardless of
 `selectionEmphasis`, surface contrast, or availability of the High projection. Dividers between
-unselected members remain visible and return when neither adjoining member is selected. Changing
+unselected members return immediately when both neighbors are unselected. The anchor stays
+in place while CSS removes or restores the stroke pseudo-element. Both the anchor and stroke
+opt out of animations and transitions. Button backgrounds can still animate under a translucent
+stroke. Changing
 selection emphasis alone never restores a divider. This changes painting only; divider geometry,
 focus, selection indicators, and the label-to-disclosure divider are unchanged.
 
@@ -96,25 +92,19 @@ from the scale-only `p` Registry and do not add a Schema element or public optio
 
 The framed group uses intrinsic inline-grid columns while native Buttons remain direct children.
 Decorative segments occupy those same columns in a separate top layer; they do not contribute
-another width, padding, or height. Neighboring members overlap by one authored divider thickness,
-applied only to the following member. Frame painting excludes the shared strip where the next
-member uses the High projection or an active published frame omission, preventing a preceding Rest border from crossing that surface.
-The frame pieces do not overlap their translucent strokes and require no JavaScript measurement.
+another width, padding, or height. Each frame segment covers exactly its own column.
+There is no overlap strip to clip at either side of a promoted member.
 
 Focus rings, selection indicators, and activation feedback remain owned by each Button. Frame
-segments and dividers do not receive events, and the group never clips external painting. Local
-clipping applies only to the decorative frame pieces. Active and focused Buttons retain their
-layer priority below the independent divider. These pieces form one logical perimeter recipe,
+segments and dividers do not receive events, and the group never clips external painting.
+Active and focused Buttons retain their layer priority below the independent divider.
+These pieces form one logical perimeter recipe,
 not new interactive surfaces. Groups without the framed handoff retain their inline-flex layout.
 
 When `groupDivider` or a complete frame/member/divider handoff is absent, the group preserves the
 ordinary collapsed-border composition. An unsupported external intent may reuse the preset's
 neutral divider paint; without either paint, the divider stays inactive. Standalone Buttons and
 the label-to-disclosure divider retain their existing behavior.
-
-The frame segments prevent translucent perimeter strokes from accumulating at joins. Overlapping
-translucent member backgrounds can still accumulate color independently of that border fix; inspect
-that result in the real composition rather than introducing runtime color compensation.
 
 A disclosure-only Button, such as the secondary trigger of a split button, does not consume the
 label-to-disclosure spacing authored for a labelled menu button. Its glyph keeps the full `e5`

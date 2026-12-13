@@ -105,6 +105,23 @@ async function compile(schema: Schema) {
 }
 
 describe('shared color variant handoff', () => {
+  it('overrides a persistent Fluent Low selection with Pending and Disabled fills', async () => {
+    const { maps, css } = await compile(withPrebuiltTestSurfaces(fluent));
+    const contexts = (maps.palettes['default.light']!.button as any).e1.c;
+    const rules = css.palettes['default.light']!.replace(/\s+/g, '');
+    for (const context of [contexts.s, contexts.v]) {
+      for (const leaf of [context.s.primary.l, context.s.primary.ll, context.a.primary.l]) {
+        const classes = leaf.split(' ') as string[];
+        const position = (state: string) =>
+          Math.max(...classes.map((name) => rules.indexOf(`.${name}.-${state}.-a{background:`)));
+        const selected = position('s');
+        expect(selected).toBeGreaterThanOrEqual(0);
+        expect(position('g')).toBeGreaterThan(selected);
+        expect(position('d')).toBeGreaterThan(selected);
+      }
+    }
+  });
+
   it('does not advertise alternatives synthesized while projecting another component', () => {
     const resolved = withPrebuiltTestSurfaces(fluent);
     expect(buildColorVariantCapabilities(resolved, 'container')).toBeUndefined();
@@ -134,8 +151,19 @@ describe('shared color variant handoff', () => {
     for (const segment of ['default', 'teams'])
       for (const theme of ['light', 'dark', 'darker']) {
         const palette = coverage!.alternative![`${segment}.${theme}`]!;
-        expect(palette.onVivid!.neutral).toEqual(['high']);
-        expect(palette.onSubtle?.neutral).toBeUndefined();
+        expect(palette.onVivid!.neutral).toEqual(theme === 'light' ? ['high', 'low'] : ['high']);
+        if (theme === 'light') {
+          expect(palette.onSubtle).toEqual({
+            primary: ['low'],
+            neutral: ['low'],
+            destructive: ['low'],
+            positive: ['low']
+          });
+        } else {
+          expect(palette.onSubtle?.neutral).toEqual(
+            theme === 'dark' ? ['high', 'medium', 'low'] : undefined
+          );
+        }
       }
     const helper = resolveElementPaletteSources(fixture().components.button!.elements.e2!, {});
     expect(helper.palettes!.default!.light!.onVivid!.alternative).toBeUndefined();
@@ -255,7 +283,7 @@ describe('shared color variant handoff', () => {
       result.names['boxColor--selected:rest__#fedcba@@i']
     );
     expect(map.group.frame.c.v.a).toEqual(map.group.frame.c.v.s);
-    expect(map.group.frameOmissions.v.a.neutral.h).toEqual({ pressed: true });
+    expect(map.group).not.toHaveProperty('frameOmissions');
     expect(map).not.toHaveProperty('alternativeGroup');
     expect(map).not.toHaveProperty('alternativeSelectionRest');
     expect(Object.keys(result.names).filter((key) => key === 'textColor__#ffffff')).toHaveLength(1);

@@ -25,14 +25,14 @@ function foreground(value: unknown, segment: 'default' | 'teams') {
   return { coordinate, color };
 }
 
-describe('Fluent Button complementary primary selection on vivid surfaces', () => {
+describe('Fluent Button complementary primary selection on Dark and Darker vivid surfaces', () => {
   it('uses the exact published segment complementary vivid anchor only for Primary Medium active paint', () => {
     for (const segment of ['default', 'teams'] as const) {
       const complementary = c.resolve(segment, 'l', referenceColor('button.primary.v2', 'vivid'));
       expect(complementary).not.toBe(
         c.resolve(segment, 'l', referenceColor('button.primary', 'vivid'))
       );
-      for (const theme of ['light', 'dark', 'darker'] as const) {
+      for (const theme of ['dark', 'darker'] as const) {
         const palette = button.elements.e1!.palettes![segment]![theme]!.onVivid!.standard;
         const fill = palette.boxColor!.primary!.medium!;
         expect(fill.pressed).toBe(complementary);
@@ -51,7 +51,7 @@ describe('Fluent Button complementary primary selection on vivid surfaces', () =
 
   it('keeps label, icon and inherited Disclosure content dark and legible on the light complementary fill', () => {
     for (const segment of ['default', 'teams'] as const)
-      for (const theme of ['light', 'dark', 'darker'] as const) {
+      for (const theme of ['dark', 'darker'] as const) {
         const fill =
           button.elements.e1!.palettes![segment]![theme]!.onVivid!.standard.boxColor!.primary!
             .medium!;
@@ -81,7 +81,7 @@ describe('Fluent Button complementary primary selection on vivid surfaces', () =
 
   it('uses the selected fill to tune the inside indicator and the ambient context for the outside indicator', () => {
     for (const segment of ['default', 'teams'] as const)
-      for (const theme of ['light', 'dark', 'darker'] as const) {
+      for (const theme of ['dark', 'darker'] as const) {
         const fill = button.elements.e1!.palettes![segment]![theme]!.onVivid!.standard.boxColor!
           .primary!.medium!.selected!.rest as string;
         const inside =

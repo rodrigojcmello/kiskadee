@@ -37,15 +37,19 @@ describe('Fluent Button global foreground pipeline', () => {
       destructive: lightOnVivid?.destructive?.medium?.rest,
       positive: lightOnVivid?.positive?.medium?.rest
     }).toEqual({
-      primary: '#d2e8ff',
+      primary: '#40befe',
       neutral: '#ffffff',
-      destructive: '#ffdbd7',
-      positive: '#d4edd2'
+      destructive: '#fe8a80',
+      positive: '#5ecd59'
     });
+    expect(lightOnVivid?.primary?.medium).not.toHaveProperty('pressed');
+    expect(lightOnVivid?.primary?.medium).not.toHaveProperty('selected');
     expect(e2.default?.light?.onSubtle?.standard.textColor?.destructive?.medium?.rest).toBe(
       '#811819'
     );
-    expect(e2.default?.dark?.onSubtle?.standard.textColor?.neutral?.high?.rest).toBe('#252525');
+    const neutralHigh = e2.default?.dark?.onSubtle?.standard.textColor?.neutral?.high;
+    expect(neutralHigh?.rest).toBe('#ffffff');
+    expect(e2.default?.dark?.onSubtle?.alternative?.textColor?.neutral?.high?.rest).toBe('#252525');
   });
 
   it('keeps icon Pending absent and resolves the icon-region label independently', () => {

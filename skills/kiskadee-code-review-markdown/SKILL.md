@@ -12,6 +12,24 @@ The [Schema contract approval gate](../../AGENTS.md#schema-contract-approval) ap
 mode, including existing-report corrections. A finding or report is not user approval. Keep an
 unapproved Schema change pending and continue independent authorized corrections.
 
+## Warn About Outstanding Failures
+
+In every mode, if any known validation failure remains unresolved, start the final chat
+reply with **Attention before committing** in the user's language. Put this warning before
+findings, fixes and passing checks, even if all findings are fixed or the report is cleared.
+Never leave the warning only in the report, logs or progress messages.
+
+- Name the failing tests and other checks (including builds and type checks), give counts
+  when known, and explain the practical impact. Identify prior results that were not rerun.
+- Classify each failure as confirmed pre-existing, introduced by the reviewed changes,
+  or origin unconfirmed. Cite the evidence for attribution. Confirm a pre-existing failure
+  by matching the same failure on the review base under comparable conditions or in a
+  reliable baseline record. An unchanged file or a previously failing suite alone is
+  insufficient. Call out any new failing cases separately.
+- State whether `CODE-REVIEW.md` remains open, was cleared, or was left untouched, and why.
+  Distinguish resolution of findings from validation status. Do not claim a clean validation
+  or readiness to commit while failures remain. Apply the existing closure rules below.
+
 ## Record A Completed Implementation
 
 Before handing back a completed implementation, read the current report and append one short,
@@ -51,7 +69,7 @@ In analysis-only mode, return findings in chat and leave the report and code int
    even when there are no actionable findings. This report is the normal review deliverable;
    "do not implement" still permits it. Explicit "do not modify any files" overrides this default:
    return the review in chat instead. Preserve history if requested; do not stage or commit.
-6. Lead the final reply with findings and state whether the report was written. Use inline code
+6. Present findings first after any required failure warning and state whether the report was written. Use inline code
    comments only for actionable changed-line feedback; do not paste the complete report by default.
 
 ## Fix Recorded Findings

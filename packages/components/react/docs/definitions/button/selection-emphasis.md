@@ -41,7 +41,7 @@ intent; this API does not supply new brand recipes.
 
 The native control, `controlState`, ARIA state and root `-s` remain selected at every level. The
 existing `toggle` contract still determines automatic `aria-pressed`; no manual ARIA override is
-needed for High Rest. Group overlap priority and indicator reference selectors keep that same
+needed for High Rest. Group stacking priority and indicator reference selectors keep that same
 state owner. React never turns
 selection off or requires a manual ARIA override to obtain High Rest.
 

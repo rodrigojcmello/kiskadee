@@ -63,7 +63,7 @@ on existing artifacts in a read-only review.
   for a projection.
 - Preserve `button-group-divider-thickness`: optional `Button.e6.boxWidth` projects to
   `Button.e1.p.gd` with `retainSource: true`. Connected groups apply it to member roots for seam
-  overlap and to frame pieces for shared-strip clipping only with the complete divider/frame
+  padding compensation only with the complete divider/frame
   handoff. Keep `e1` as the artifact owner; do not add another Registry entry for those pieces.
   Their frame/member paint projections are palette-aware component class maps and must not be
   moved into the scale-only `p` Registry.

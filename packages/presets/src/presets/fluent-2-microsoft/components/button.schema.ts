@@ -5,6 +5,7 @@ import {
   fg,
   primitive,
   type Schema,
+  type SolidColor,
   type SurfaceContext,
   type TextEmphasis
 } from '@kiskadee/core';
@@ -121,10 +122,9 @@ const BUTTON_HIGH_FOREGROUND_POLARITIES = {
 } as const satisfies Record<ButtonRecipeTheme, Record<ButtonColorRole, 'light' | 'dark'>>;
 
 const BUTTON_DIVIDER_LOCATORS = {
-  light: familyReferenceColor('subtle', 3),
   dark: familyReferenceColor('subtle', 16),
   darker: familyReferenceColor('subtle', 7)
-} as const satisfies Record<ButtonRecipeTheme, Fluent2MicrosoftFamilyColorLocator>;
+} as const;
 
 const BUTTON_BORDER_WIDTH = {
   's:sm:1': 1,
@@ -211,12 +211,8 @@ export function createFluent2MicrosoftButtonSchema({
       canonicalSurface: onVividCanonicalSurface,
       lightBaseSurface: c.resolve('default', 'l', exactColor('card.primary', 55, 'component.card'))
     });
-    if (role !== 'button.primary') return palette;
-    const complementary = c.resolve(
-      'default',
-      theme === 'light' ? 'l' : 'd',
-      referenceColor('button.primary.v2', 'vivid')
-    );
+    if (theme === 'light' || role !== 'button.primary') return palette;
+    const complementary = c.resolve('default', 'd', referenceColor('button.primary.v2', 'vivid'));
     return {
       ...palette,
       boxColor: {
@@ -377,8 +373,14 @@ export function createFluent2MicrosoftButtonSchema({
         coordinate.emphasis,
         state
       );
+    // Medium Neutral ink falls below 4.5:1 on the shared active Light fill.
+    const activeNeutral =
+      theme === 'light' && intent === 'neutral'
+        ? fg.parentState('neutral.standard.light.onSubtle.high.rest')
+        : undefined;
     const lowerStates = {
       rest: direct(lower),
+      ...(activeNeutral ? { pressed: activeNeutral, selected: { rest: activeNeutral } } : {}),
       pending: parent(lower, 'pending'),
       disabled: parent(disabled, 'disabled')
     };
@@ -406,6 +408,7 @@ export function createFluent2MicrosoftButtonSchema({
           : lowerStates,
       low: {
         ...lowerStates,
+        disabled: theme === 'light' ? parent(lowestDisabled, 'disabled') : lowerStates.disabled,
         ...(theme !== 'light' && intent !== 'neutral'
           ? {
               // The dark Pressed fill needs the brighter existing Standard foreground.
@@ -431,8 +434,7 @@ export function createFluent2MicrosoftButtonSchema({
           : {})
       },
       lowest: {
-        rest: direct(lower),
-        pending: parent(lower, 'pending'),
+        ...lowerStates,
         disabled: parent(lowestDisabled, 'disabled')
       }
     };
@@ -500,21 +502,20 @@ export function createFluent2MicrosoftButtonSchema({
       disabled: parent(disabled, 'disabled')
     };
 
+    const lowestCoordinate =
+      theme === 'light'
+        ? (`${family}.standard.light.onVivid.alternative.high` as const)
+        : (`${family}.standard.${theme}.onVivid.high` as const);
     const lowestStates =
       intent === 'neutral'
         ? inverseStates
         : {
-            rest: foregroundReference(family, 'standard', theme, 'onVivid', 'high'),
-            pending: parentStateForegroundReference(
-              family,
-              'standard',
-              theme,
-              'onVivid',
-              'high',
-              'pending'
-            ),
+            rest: fg(lowestCoordinate),
+            pending: fg.parentState(`${lowestCoordinate}.pending`),
             disabled: parent(disabled, 'disabled')
           };
+
+    const shareLightForeground = theme === 'light' && intent !== 'neutral';
 
     return {
       high: {
@@ -526,16 +527,16 @@ export function createFluent2MicrosoftButtonSchema({
         selected: { rest: parent(high, 'pressed') }
       },
       medium: {
-        ...lowerStates,
+        ...(shareLightForeground ? lowestStates : lowerStates),
         rest: lowestStates.rest,
-        ...(intent === 'primary'
+        ...(theme !== 'light' && intent === 'primary'
           ? {
               pressed: parent({ ...high, family: 'neutral' }, 'rest'),
               selected: { rest: parent({ ...high, family: 'neutral' }, 'rest') }
             }
           : {})
       },
-      low: { ...inverseStates, rest: lowestStates.rest },
+      low: shareLightForeground ? lowestStates : { ...inverseStates, rest: lowestStates.rest },
       lowest:
         theme === 'dark' && intent === 'primary'
           ? {
@@ -615,6 +616,25 @@ export function createFluent2MicrosoftButtonSchema({
   };
 
   const createDividerContextPalettes = (theme: ButtonRecipeTheme) => {
+    if (theme === 'light') {
+      const divider = (palettes: typeof onSubtleButtonIntentPalettes.light) => ({
+        standard: {
+          boxColor: Object.fromEntries(
+            Object.entries(palettes).map(([intent, paint]) => {
+              const { rest } = paint.borderBottomColor.low as { rest: SolidColor };
+              return [
+                intent,
+                { high: { rest }, medium: { rest }, low: { rest }, lowest: { rest } }
+              ];
+            })
+          )
+        }
+      });
+      return {
+        onSubtle: divider(onSubtleButtonIntentPalettes.light),
+        onVivid: divider(onVividButtonIntentPalettes.light)
+      };
+    }
     const rest = neutralSurfaceColor(
       FLUENT_BUTTON_DEFAULT_TONAL_RECIPE[theme].scale,
       BUTTON_DIVIDER_LOCATORS[theme]
@@ -651,7 +671,7 @@ export function createFluent2MicrosoftButtonSchema({
             'rest'
           );
         }
-        if (intent === 'primary' && emphasis === 'medium') {
+        if (theme !== 'light' && intent === 'primary' && emphasis === 'medium') {
           return parentStateForegroundReference(
             'neutral',
             'standard',
@@ -672,7 +692,10 @@ export function createFluent2MicrosoftButtonSchema({
       }
 
       if (placement === 'inside' && emphasis === 'high') {
-        return intent === 'neutral' && theme !== 'light'
+        if (intent === 'neutral' && theme === 'dark') {
+          return { ref: c.resolve('default', 'd', absoluteCap(primitive('black', 'v1'), 'dark')) };
+        }
+        return intent === 'neutral' && theme === 'darker'
           ? parentStateForegroundReference('blue', 'deep', 'light', 'onSubtle', 'high', 'rest')
           : parentStateForegroundReference(
               'neutral',

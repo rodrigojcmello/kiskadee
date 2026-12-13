@@ -832,16 +832,16 @@ Rules:
 - treat absence of a projection as absence of the capability, not permission to add a Sass
   fallback.
 
-The Registry currently serves Button plain-icon label-height fitting, connected-group seam overlap,
-and Dropdown independent empty leading tracks. Runtime applies only the approved utility subsets,
-and structural Sass consumes their emitted variables on the approved structural nodes. Button
-groups use `e1.p.gd` to expose the authored `e6` thickness on member roots for overlap and on frame
-pieces for shared-strip clipping. The divider itself is an overlay, while decorative grid-aligned
-segments paint one logical Rest perimeter without doubling translucent strokes. The segment over
-a selected member actually using High paint, or an active state published as fully unpainted by
-`group.frameOmissions`, is omitted;
-local frame clipping prevents a neighboring segment from painting over that member. The group
-itself does not clip external focus or indicators. Border-color selection and member border
+The Registry serves Button plain-icon label-height fitting, connected-group inset compensation,
+and Dropdown independent empty leading tracks. Connected groups use `e1.p.gd` to deduct the
+authored divider thickness from the following member's logical start padding at Rest.
+Paired logical margins and padding transfer the strip to the following member when
+its active state has equal or higher priority (Selected, Pressed, Hover, then Rest).
+Limit the transfer to the smaller of the divider thickness and both logical insets.
+Keep a member promoted to High inside its own frame-free column.
+The divider stays anchored to its grid boundary. Frame segments stay
+visible during ordinary interactions and hide only over members using High selection paint.
+The group keeps external focus and indicators unclipped. Border-color selection and member border
 suppression use Builder-published paint classes, never `p` or Sass color overrides.
 Migration of Tabs fixed width remains only a future candidate. See
 [`structural-utility-projections.md`](packages/web-builder/docs/definitions/structural-utility-projections.md)

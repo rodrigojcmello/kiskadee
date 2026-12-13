@@ -99,7 +99,7 @@ it('distinguishes equal RGB stops while preserving short-form input alpha', () =
 // sorted coordinates before reconciling a change with the documented source inventory.
 const recordedDebt: Readonly<Record<string, string>> = {
   'carbon-ibm': 'ad0750ddf9483febf968fb40a72d500ee0e902d7554cfb0ff96bcbd53306b26a',
-  'fluent-2-microsoft': 'ea3e6138ff8d44e57131729ede9842c71477bc02da32de8550b9f3304fbcc173',
+  'fluent-2-microsoft': 'cf9a13a3906492b227deebc71d6b085a411ae328881bd774ab294c8be8f3cec5',
   'ios-27-apple': 'f3f3b1246651976ae9215259804278fc29a27b3966f49951005b371e52ee003d',
   'material-3-google': 'fca2af23745bb0289ee64fc7455c2764bc4ca4b03fe878ef6440986b273fdbd4'
 };

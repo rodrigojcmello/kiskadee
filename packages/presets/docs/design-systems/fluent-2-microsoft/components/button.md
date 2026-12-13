@@ -1,12 +1,135 @@
 # Fluent 2 Microsoft Button Evidence
 
+## Shared active fills in Light (2026-12-13)
+
+**Kiskadee extension.** For the four system intents in both segments and variants,
+Medium, Low and Lowest share the same Pressed and Selected treatment. Selected Hover
+keeps this fill so the ordinary Hover state cannot weaken selection.
+
+On subtle Cards, all three use the intent's Medium Pressed tone. Low retains its
+contour. The Neutral Medium foreground measured 4.47:1 against the shared fill
+in both segments. Pressed and Selected now use the existing Neutral Standard
+High Rest foreground for labels and icons at all three levels on subtle Cards.
+On vivid Cards, all three use the physical black cap at
+10% without a visible active contour. Low Alternative composes that layer over
+its solid Card base. The other fills use the actual host.
+
+## Disabled on Light surfaces (2026-12-13)
+
+**Kiskadee extension.** Both segments and both variants share two Disabled treatments
+for the four system intents. High and Medium use the physical black cap at 5% on
+subtle surfaces and the white cap at 4% on vivid surfaces. Low and Lowest reveal
+the host and share the Lowest disabled label and icon color in each context.
+All contours, including the Low bottom edge, are transparent.
+
+Low and Lowest explicitly clear Disabled using the physical light cap of
+`primitive.black.v1` at zero alpha. Pending explicitly restores each Rest fill,
+including the solid Alternative Low. These overrides take precedence over persistent selection.
+Both pass the ambient context to descendants in Disabled. This supersedes the
+earlier Light Disabled fills and contours recorded below.
+
+## Pressed and Selected on vivid Light Cards (2026-12-05)
+
+**Kiskadee extension.** The owner approved a common direction for Pressed and Selected
+across the four Light/onVivid system intents in both segments. Each active fill darkens
+the relevant Rest or Hover treatment while retaining the emphasis hierarchy.
+
+| Emphasis | Pressed and Selected fill |
+| --- | --- |
+| High | The existing darker tone of the solid fill. Neutral High Alternative uses the Light neutral Vivid reference +1 (`#1d1d1d`, L90). |
+| Medium | Physical black cap at 10% over the actual Card. Rest and Hover use white at 10% and 8%. |
+| Low | Physical black cap at 10%. Standard overlays the actual Card. Alternative composes the overlay over its solid Primary Highest Card fill. |
+| Lowest | Physical black cap at 10% over the actual Card. |
+
+The physical caps use `primitive.black.v1`. The solid Low Alternative uses the
+Light Primary Highest Card reference documented below. High keeps the established
+intent-specific foregrounds. In the approved visual trial, Medium, Low, and Lowest
+inherit their Rest ink in Pressed and Selected in both variants. Their chromatic labels
+and icons use the existing `blue|red|green.standard.light.onVivid.alternative.high`
+foreground. Neutral keeps inverse white. The Primary Medium inside indicator still
+uses the Light Blue Deep foreground. The inherited ink falls below the 4.5:1 text
+contrast check in some combinations. Primary Medium reaches about 3.92:1 in its active
+states on the Microsoft reference Card.
+
+Medium Pending keeps the existing visibility factor and uses 60% of the new Rest alpha.
+The Low perimeter and bottom contour use the physical light cap at alpha zero in
+Pressed and Selected in both variants. Selected Hover explicitly clears the two
+contours so the base Hover cannot restore the edge. The contour width stays in the
+authored scale. Connected groups retain their shared Rest perimeter over active Low members.
+
+Selected Hover retains the active fill where the lower-emphasis maps already reset
+Hover. Primary Medium now publishes the same onVivid descendant context at Rest and
+Selected. Strong selection still consumes the existing High projection. This recipe
+supersedes the complementary Primary Medium Pressed/Selected pilot in Light and keeps
+that pilot's Dark and Darker coverage. Portable BrandPacks keep their authored formula.
+
+## Low fill over vivid Light and subtle Dark Cards (2026-12-05)
+
+**Kiskadee extension.** The owner extended the transparent Standard and solid Alternative
+Low treatment at Rest to Light/onVivid and Dark/onSubtle. Both segments use the reference
+Card fills displayed in the Showcase Intents section.
+
+| Context | Standard Rest | Alternative Rest |
+| --- | --- | --- |
+| Light/onVivid | Physical light cap at alpha zero | Primary Highest Card, `exact card.primary L55`. Microsoft `#0059a1`, Teams `#494ca1`. |
+| Dark/onSubtle | Existing physical dark cap at alpha zero | Neutral Low Card, `exact card.neutral D6` (`#202020` in both segments). |
+
+The Light alternative retains its previously authored solid fill. Dark uses the same
+neutral fill on the neutral and chromatic Cards, since both supply onSubtle. The
+Card positions reuse `component.card` evidence and the approved primary and
+`primitive.black.v1` tonal assets. Pending follows Rest in each variant. The
+Light active-state recipe above covers Pressed and Selected. Disabled follows the
+Light treatment above and retains the neutral terminal fill in Dark.
+Standard Low Rest passes through the ambient context. Alternative Rest publishes the
+context of its solid fill. These are system-intent recipes. Portable BrandPacks keep
+the paint authored by their projector.
+
+## Light onSubtle Low fill trial (2026-12-05)
+
+**Kiskadee extension.** The owner approved testing a transparent Standard Low at Rest
+and the previous solid Low as Alternative. The trial applies to the four system intents
+in Microsoft and Teams. Standard uses the physical light cap of `primitive.black.v1`
+at alpha zero, so the Card shows through. Alternative keeps the existing
+`exact card.neutral L1` fill (`#fbfbfb`, evidence `component.card`). That fill visually
+matches Neutral Low but is visible over a pale Primary Card.
+
+Both variants use the same label, icon, contours, Hover, Pressed, Selected and Disabled
+recipes. Pending follows the Rest fill in each variant. Surface Builder publishes
+`inherit` for Standard Low Rest and `onSubtle` for the solid Alternative. BrandPack
+projections retain their authored solid recipe. This trial supersedes the solid Light/onSubtle
+system-intent Rest mapping below for Standard.
+
+## Shared Light onVivid paint below High (2026-12-05)
+
+**Kiskadee extension.** The owner approved sharing Medium, Low and Lowest content between
+Standard and Alternative in Light/onVivid for the four system intents in Microsoft and Teams.
+Both variants use the Standard physical-white contours, including the Low bottom edge and
+the state-specific opacities. Medium and Lowest share the Standard fills. Low uses the
+variant-specific fill recipes above. At Rest, Standard High keeps its white fill and
+original intent ink.
+
+Enabled labels and icons below High use the existing
+`blue|red|green.standard.light.onVivid.alternative.high` Foreground. Its complementary
+Vivid reference resolves to L18 in the
+[approved tonal assets](../colors/fluent-tonal-scale-evidence.md#muted-darks-and-complementary-promotion).
+Primary resolves to `#40befe` in Microsoft and `#b5a2f4` in Teams. Destructive uses
+`#fe8a80` and Positive uses `#5ecd59` in both segments. Neutral keeps its inverse-white
+Foreground. The lower-emphasis active Light states use the same Rest ink. Chromatic
+labels in Pending use the alternate Foreground's Pending reference. Disabled keeps
+the existing neutral paint and icons omit a Pending text delta.
+
+The complementary text over the shared fills falls below the 4.5:1 contrast check in
+several states. For example, Microsoft Primary measures 2.50:1 at Medium Rest and 3.40:1
+at Low Rest on the canonical vivid Card. The contrast checks continue to report these
+cases. This decision supersedes the Light/onVivid lower-emphasis recipes recorded below.
+
 ## Dark Primary High decision
 
 On 2026-11-23 the owner retained the four authored Button emphasis levels. On the dark
 neutral and blue surfaces reviewed (both supply `onSubtle`), Primary High uses classic
 brand blue in Standard and the brighter complementary blue in Alternative. Neutral High
-can carry the near-white treatment. The existing white High on Light/onVivid serves a
-different surface combination.
+uses dark gray in Standard and carries the near-white treatment in Alternative. The existing
+white High on Light/onVivid serves a different surface combination.
 
 A fifth level solely for a white primary fill would add a priority distinction the reviewed
 compositions did not require. Revisit the choice if a concrete composition calls for it.
@@ -18,7 +141,15 @@ Other presets can choose white for their own [Primary High recipe](../../../defi
 The Primary High Standard fill retains the documented Brand-70 to D40 mapping. On a subtle
 surface its optional alternative uses the same complementary High fill and dark label as
 the vivid alternative. Dark/onSubtle Alt now follows the Light/onVivid accent families across all four system intents.
-Neutral uses its dark High and inherits its other levels. The chromatic alternatives use their
+After comparing the two variants on the blue Dark Card, the owner moved the near-white
+Neutral High (`#d7d7d7` with dark content) to Alternative. Standard keeps white content
+over the neutral Dark scale: D40 (`#626262`) at Rest, D45 (`#6a6a6a`) on Hover, and
+D35 (`#5a5a5a`) on Pressed and Selected. Selected Hover explicitly keeps the selected
+fill. This separates High from the Neutral Medium overlay on dark neutral and blue Cards.
+For Neutral Medium, Standard uses 10% white at Rest and 8% on Hover. Alternative
+publishes the previous Medium fill with 14% white at Rest and its existing state maps.
+Neutral Lowest inherits Standard. Neutral Low uses the fill trial above.
+The chromatic alternatives use their
 complementary vivid anchor for High fill and lower labels, and tinted overlays on the Dark host.
 
 For the Dark/onSubtle Standard Medium trial, Primary, Destructive and Positive tint the physical
@@ -94,7 +225,7 @@ active variant. See the [resource contract](../../../../../web-builder/docs/defi
 Status: **Kiskadee extension**, user-approved visual refinement. On the Light theme's vivid
 surface, Low Rest now uses the same `card.primary` exact L55 as the primary vivid Card:
 Microsoft `b.blue.v1` resolves to `#0059a1`, and Teams `pb.indigo.v2` to `#494ca1`.
-The existing white Standard overlays and intent-specific Alternative overlays are composed
+The white Standard overlays and the then-current intent-specific Alternative overlays were composed
 over that new opaque base for Hover, Pressed and Selected; Disabled keeps the same overlay
 policy. Selected Hover explicitly retains the Pressed fill. BrandPack projection uses the
 same segment Card base. This is a fixed reference surface rather than sampling arbitrary hosts.
@@ -107,6 +238,7 @@ themes, Neutral High onVivid Alternative reuses the existing Light/onSubtle Neut
 `#252525` Rest, `#353535` Hover and `#464646` Pressed/Selected. These are resolved by the
 existing `button.neutral` family recipe, not new colors or an official Fluent appearance.
 Selected Hover explicitly keeps the Selected body, preventing Hover from replacing it.
+In Light, the December recipe above replaces the Pressed/Selected tone.
 
 Label and icon use the existing `neutral.standard.light.onVivid.high` Foreground (white at
 Rest), with its existing selected-state treatment. Pending and Disabled retain the corresponding
@@ -122,6 +254,7 @@ remain subject to visual review and further contrast calibration.
 Status: **Kiskadee extension**, user-approved visual calibration. This supersedes the white High
 content experiment of 2026-11-05. Both Standard and Alternative onVivid text paints use shared
 Foreground references, including parent-owned interaction/terminal states.
+The December Light/onVivid decision above supersedes the Light recipes described here below High.
 
 Alternative High label/icon content selects `neutral.standard.light.onSubtle.high` (currently
 #252525), including the existing Pending coordinate. Alternative Lowest selects the corresponding
@@ -162,6 +295,8 @@ Button paint through the shared `colorVariant` axis. It defaults to `standard`.
 The complete existing standard recipe, including the Primary Medium complementary pilot
 below, remains unchanged. This adds no official Fluent appearance, tonal asset, generator
 change, semantic intent or Headless behavior. Rendered visual acceptance remains user-owned.
+This section records the original introduction of the axis. The current Light/onVivid
+paint below High follows the December decision above.
 
 The [approved complementary promotion](../colors/fluent-tonal-scale-evidence.md#muted-darks-and-complementary-promotion)
 is the color source. Its original Windows selected-tile reference establishes provenance;
@@ -209,7 +344,7 @@ The shared palette coordinate is
 publish the chromatic alternatives directly in `onVivid.alternative`; their `standard`
 recipes remain unchanged. Neutral High has the separately documented dark Alternative; its other
 levels inherit Standard.
-The achromatic divider `e6`, icon region `e4`, and disclosure `e5` need no alternative paint.
+The divider `e6`, icon region `e4`, and disclosure `e5` need no alternative paint.
 Geometry, effects, typography and icon sizes continue to come from their existing owners.
 
 Descendant context uses the same `standard`/`alternative` axis in the published map
@@ -238,6 +373,7 @@ Status: **Kiskadee extension**, approved as a three-component preset pilot after
 approval of the generated complementary candidates. The user-supplied
 [Windows 11 quick-settings reference](../evidence/switch/windows-11-quick-settings-on-vivid.png)
 informs the light active accent; it does not define a complete upstream Fluent Button matrix.
+The December active-state recipe above supersedes this Button pilot in Light.
 
 Only Primary Medium in `onVivid` adopts the complementary fill, in Microsoft and Teams and
 all three published themes. The strict locator is `reference(button.primary.v2, vivid)` on
@@ -280,8 +416,8 @@ BrandPack palette is added or implied.
 High, all onSubtle recipes, Dark/Darker, geometry, effects, focus, Select and TextField retain
 their existing behavior.
 
-The surface-hierarchy clarification requires a real opaque Low surface, not merely a transparent
-paint that happens to look equal over the reference Card. Low Rest resolves to the preset's
+The original surface-hierarchy decision used a real opaque Low surface. The December
+decision above retains that recipe in Alternative at Rest. Low Rest resolved to the preset's
 canonical Primary Light surface, the same existing role used by `Card primary/highest` in this
 example: Microsoft Blue `#0064b4` or Teams Purple `#5053b2`. No new color or global surface role
 is introduced. This deliberately matches the canonical Primary host; it does not promise equality
@@ -299,11 +435,8 @@ transparent contour instead of restoring the base Hover border. Rest/Hover retai
 contour, Pending retains its 6% treatment and Disabled retains 7%. Only paint changes: border
 width and its padding compensation remain, so the Button's dimensions do not change.
 
-With updated artifacts, the Group also honors this transparent Pressed/Selected contour for the
-affected member's perimeter while keeping the Rest frame on its neighbors. This is driven by the
-published contour coverage, without duplicating the preset recipe, adding a public API or
-authoring colors in Sass.
-Unavailable states and artifacts without that coverage retain their previous Group behavior.
+The connected Group now retains its shared Rest frame over ordinary Pressed and Selected
+members, including those whose individual Medium contour clears.
 
 The visual review also calibrates the state hierarchy and lower contour without changing layout:
 
@@ -767,7 +900,7 @@ schema factory, Builder or runtime, and no alternate width mode is introduced.
 The signal follows semantic Primary in both default and Teams. It never changes to red or green
 because of Button intent. An opaque inverse foreground replaces the brand signal where the
 Button or ambient surface requires it. Neutral High in Dark/Darker is the only intent-specific
-branch: its selected Button surface is physically light, unlike the other High surfaces.
+branch. Its Dark Standard and Alternative surfaces require a shared contrasting signal.
 
 One authoring helper creates the ordinary `e11.palettes` and `e12.palettes` matrices, and one shared
 local scale object supplies both complete geometries. Each palette uses the existing
@@ -789,7 +922,8 @@ standard recipes express these distinct paint targets without altering any desce
 | Outside, `onSubtle` | All | `blue.standard.<theme>.onSubtle.high.rest` | Semantic Primary `reference(vivid)` in Light; `reference(vivid +8)` in Dark/Darker |
 | Outside, `onVivid` | All | `neutral.standard.<theme>.onVivid.high.rest` | Physical `primitive.black.v1` light cap, opaque |
 | Inside, `onSubtle` | High, except Neutral Dark/Darker | `neutral.standard.light.onVivid.high.rest` | Physical light cap, opaque |
-| Inside, `onSubtle` | Neutral High in Dark/Darker | `blue.deep.light.onSubtle.high.rest` | Existing semantic Primary exact L65, `global.foreground.deep` |
+| Inside, `onSubtle` | Neutral High in Dark | Physical black D0 | Absolute cap of `primitive.black.v1`, at least 3.04:1 on Standard and 10.12:1 on Alternative |
+| Inside, `onSubtle` | Neutral High in Darker | `blue.deep.light.onSubtle.high.rest` | Existing semantic Primary exact L65, `global.foreground.deep` |
 | Inside, `onSubtle` | Medium, Low, Lowest | `blue.standard.<theme>.onSubtle.high.rest` | Semantic Primary `reference(vivid)` in Light; `reference(vivid +8)` in Dark/Darker |
 | Inside, `onVivid` | High | `blue.standard.light.onSubtle.high.rest` | Semantic Primary `reference(vivid)` on the physical Light track |
 | Inside, `onVivid` | Medium, Low, Lowest | `blue.deep.light.onVivid.high.rest` | Semantic Primary `reference(subtle +2)` on the physical Light track |
@@ -802,13 +936,13 @@ asset, functional reference, exact decision, or runtime color calculation is int
 
 The initial Standard Light Primary proposal for inside Neutral High Dark/Darker gave only
 2.91/2.39 contrast in default and 2.59/2.13 in Teams against their selected surfaces. The existing
-Deep Light coordinate replaces it to preserve the same family with adequate contrast; no
-surface recipe is changed to accommodate the line.
+Deep Light coordinate remains in Darker. Against the revised Dark Standard Selected
+gray it reached only 1.37:1. The black cap covers both variants and High projection.
 
 ### State And Validation Boundary
 
 Each palette entry authors only `selected.rest`, using `fg.parentState()` with the listed Rest
-coordinate. Selected belongs to the Button ancestor, not to the passive indicator. Missing
+coordinate or a direct `ref` for the Dark black cap. Selected belongs to the Button ancestor, not to the passive indicator. Missing
 Hover, Focus, or Pressed deltas preserve the selected paint. Disabled and Pending suppress the
 indicator structurally without removing the Button's selected control state; no terminal-state
 color or independent indicator behavior is authored.
@@ -870,6 +1004,13 @@ position table is introduced. Badge remains an independent Rest-only component i
 
 ## Connected Button Divider
 
+**Kiskadee extension (2026-12-13).** In Light, the divider uses the Low bottom edge
+at Rest for the group's intent in both segments and variants. On subtle surfaces,
+the Neutral divider uses `#cbcbcb` and chromatic dividers reuse their respective
+balanced Low bottom strokes. On vivid surfaces every intent uses the physical
+white cap at 45%. All four emphases share this treatment. It also applies to an
+enabled disclosure divider. Dark and Darker keep their neutral fallback.
+
 Fluent documents Split Button as two related adjacent actions. Its React implementation flattens
 the connected corners, removes the menu Button's shared-side border, and uses the primary action's
 remaining border as the visual seam. Primary uses `colorNeutralStrokeOnBrand`; Outline and
@@ -891,7 +1032,7 @@ preset's neutral Separator evidence:
 | Dark | NeutralStroke2 adaptation | Fluent Neutral `primitive.black.v2`, D30 | `#4b4e58` | Kiskadee extension |
 | Darker | No upstream theme | Fluent Neutral `primitive.black.v2`, D12 | `#2e313a` | Kiskadee extension |
 
-The schema authors that neutral Rest line once as `neutral.medium.rest` in each theme and surface
+The original schema authored that neutral Rest line once as `neutral.medium.rest` in each theme and surface
 context. Button composition uses this branch as the divider fallback for every Button intent and
 emphasis. This avoids duplicating an identical decorative value across 16 intent/emphasis paths
 while preserving the Core contract's ability to accept explicit overrides if future official
@@ -942,8 +1083,8 @@ of introducing a new literal source color:
 | Optional Button shadow | Collapses to zero |
 | `Button.Progress` | Keeps the independent Progress palette |
 
-Low and Lowest omit a separate Pending surface delta and retain their respective Rest surface,
-whether it is opaque or transparent in the active context.
+Low and Lowest retain their respective Rest surface in Pending. Light explicitly
+restores that value to override a persistent Selected fill.
 Medium and High emit the reduced surface value. The same multiplicative
 rule applies to `onSubtle` and `onVivid`; for example, an already translucent on-vivid Medium
 surface becomes quieter rather than being replaced by a more opaque absolute alpha.
@@ -1617,7 +1758,7 @@ Dark/Darker/onVivid retain their recipes. No tonal assets or runtime behavior ch
   label-facing corners straight while its outer corners remain concentric with `e1`.
 - `e5` owns only the disclosure icon, viewport, color, and content spacing; it no longer owns an
   optional internal border.
-- `e6` owns the decorative Button divider: one canonical `neutral.medium.rest` `boxColor`, 1 px
+- `e6` owns the decorative Button divider with intent-specific Light paint, 1 px
   `boxWidth`, and icon-matched `boxHeight`. Its dimensions are structural tokens and its color
   remains an atomic utility.
 - `components.button.options.groupDivider` defaults to `true`, so connected Button groups render

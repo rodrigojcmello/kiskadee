@@ -31,16 +31,13 @@ describe('Button content surface derivation', () => {
         disabled: 'onVivid'
       });
       expect(light.onVivid!.alternative!.primary!.high!.rest).toBe('onSubtle');
-      expect(light.onVivid!.alternative!.neutral!.low).toEqual(
-        light.onVivid!.standard.neutral!.low
-      );
-      expect(light.onSubtle!.alternative).toBeUndefined();
+      expect(light.onVivid!.standard.primary!.medium).toEqual({ rest: 'onVivid' });
       for (const theme of ['dark', 'darker'] as const) {
         const { onSubtle, onVivid } = output[segment]![theme]!;
         // A white High fill is above the fixed black cutoff in both dark themes.
         expect(onVivid!.standard.primary!.high!.rest).toBe('onVivid');
         expect(onVivid!.alternative!.neutral!.low).toEqual(onVivid!.standard.neutral!.low);
-        expect(onSubtle!.alternative).toBeUndefined();
+        expect(Boolean(onSubtle!.alternative)).toBe(theme === 'dark');
       }
     }
 
@@ -51,6 +48,30 @@ describe('Button content surface derivation', () => {
     });
     expect(artifact.components.button!.regions!.e1!.output).toEqual(output);
     expect(fluent.components.button!.contentSurfaceContext).toBe(source);
+  });
+
+  it('publishes distinct Rest contexts for transparent and solid Low variants', () => {
+    const output = resolveButtonContentSurfaceContext(fluent)!;
+    for (const segment of ['default', 'teams'] as const) {
+      for (const [theme, context] of [
+        ['light', 'onSubtle'],
+        ['light', 'onVivid'],
+        ['dark', 'onSubtle']
+      ] as const) {
+        const palette = output[segment]![theme]![context]!;
+        for (const intent of ['primary', 'neutral', 'destructive', 'positive'] as const) {
+          expect(palette.standard[intent]!.low).toEqual({
+            rest: 'inherit',
+            selected: context,
+            ...(theme === 'dark' ? { disabled: context } : {})
+          });
+          expect(palette.alternative![intent]!.low).toEqual({
+            rest: context,
+            ...(theme === 'light' ? { disabled: 'inherit' } : {})
+          });
+        }
+      }
+    }
   });
 
   it('composites Dark and Darker over their own backdrops and measures against absolute black', () => {

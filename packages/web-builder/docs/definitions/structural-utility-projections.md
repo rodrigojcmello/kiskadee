@@ -152,20 +152,15 @@ The canonical Registry currently contains these projection families:
 
 - `button-group-divider-thickness` projects optional `Button.e6.scales.boxWidth` to `Button.e1`
   under artifact key `gd`, with `retainSource: true`. With the complete divider and Rest-frame
-  handoff, connected groups apply this utility to member roots for overlap and to frame pieces for
-  shared-strip clipping. The artifact owner remains `e1`; these uses do not add Registry entries.
+  handoff, adjacent members use the same thickness for paired logical margins and padding
+  while the decorative divider stays fixed.
 - Dropdown independent leading-track projections expose `e3` icon width/gap under `e3.p.iw/ig`
   and `e10` selection width/gap under `e10.p.sw/sg`, all with `retainSource: true`.
 
 `Button.e6` remains the only divider author. Its normal classes size the decorative overlay;
-`Button.e1.p.gd` references the same atomic width utility on member roots for structural seam
-overlap and on frame pieces to clip the shared strip before a member whose frame is omitted. It adds no CSS
-or spacing value. The group's Rest perimeter and member paint subsets are
-palette-aware Button class-map projections; grid-aligned frame pieces omit only the segment over
-a selected member actually using High paint or an active state confirmed as fully unpainted by
-`group.frameOmissions`. This local visibility and its palette-aware coverage are not `p` values. See
-[`component-resources.md`](./component-resources.md#button-connected-group-paint-projection), not
-entries in the scale-only Registry.
+`Button.e1.p.gd` references the same atomic width utility on member roots. Frame and member
+paint use the [palette-aware Group projections](./component-resources.md#button-connected-group-paint-projection).
+Only an actual High selection projection hides its frame segment.
 
 Dropdown keeps `e3` and `e10` as the only visual authors. p-react applies the projected width and
 gap utilities to empty structural track nodes only when another direct item in the same independent

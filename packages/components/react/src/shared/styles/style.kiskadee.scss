@@ -121,6 +121,15 @@ background-color var(--k-dur-int-xfast) var(--k-ease-in);
   transition: $transition-pressed;
 }
 
+/* Connected Button seams transfer inline padding and margin in the same frame. */
+.k-btn-x3a > .k-btn.k-trn {
+  transition: $transition-interaction, padding-inline 0s;
+}
+
+.k-btn-x3a > .k-btn.k-pressed {
+  transition: $transition-pressed, padding-inline 0s;
+}
+
 .no-transitions *,
 .no-transitions *::before,
 .no-transitions *::after {

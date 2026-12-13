@@ -1,7 +1,22 @@
+import { resolveColorVariantPalette } from '@kiskadee/core';
 import { describe, expect, it } from 'vitest';
 import { schema } from '../fluent-2-microsoft.schema.ts';
 
 describe('Fluent Low directional border', () => {
+  it('uses the Light Low bottom stroke for every divider of the same intent and context', () => {
+    const { e1, e6 } = schema.components.button!.elements;
+    for (const segment of ['default', 'teams'] as const)
+      for (const context of ['onSubtle', 'onVivid'] as const) {
+        const root = e1!.palettes![segment]!.light![context]!.standard;
+        const divider = e6!.palettes[segment]!.light![context]!.standard;
+        for (const intent of ['primary', 'neutral', 'destructive', 'positive'] as const) {
+          const rest = root.borderBottomColor![intent]!.low!.rest;
+          for (const level of ['high', 'medium', 'low', 'lowest'] as const)
+            expect(divider.boxColor[intent]![level]).toEqual({ rest });
+        }
+      }
+  });
+
   it('publishes a stronger bottom only for Low and removes its accent when disabled', () => {
     for (const segment of ['default', 'teams'] as const)
       for (const theme of ['light', 'dark', 'darker'] as const)
@@ -27,16 +42,23 @@ describe('Fluent Low directional border', () => {
   });
 });
 
-it('keeps the Light onVivid Low bottom visibly stronger than its side contour', () => {
+it('keeps the Light onVivid Low contour at Rest and clears all active edges', () => {
   for (const segment of ['default', 'teams'] as const)
-    for (const intent of ['primary', 'neutral', 'destructive', 'positive'] as const) {
-      const palette =
-        schema.components.button!.elements.e1!.palettes![segment]!.light!.onVivid!.standard;
-      const side = palette.borderColor![intent]!.low!;
-      const bottom = palette.borderBottomColor![intent]!.low!;
-      expect(side.rest).toBe('#ffffff4d');
-      expect(bottom.rest).toBe('#ffffff73');
-      expect(bottom.hover).toBe('#ffffff80');
-      expect(bottom.disabled).toBe(side.disabled);
+    for (const variant of ['standard', 'alternative'] as const) {
+      const root = schema.components.button!.elements.e1!;
+      const palette = resolveColorVariantPalette(root.palettes![segment]!.light!.onVivid!, variant);
+      expect(root.scales!.borderWidth).toMatchObject({ 's:md:1': 1 });
+      for (const intent of ['primary', 'neutral', 'destructive', 'positive'] as const) {
+        const side = palette.borderColor![intent]!.low!;
+        const bottom = palette.borderBottomColor![intent]!.low!;
+        expect(side.rest).toBe('#ffffff4d');
+        expect(bottom.rest).toBe('#ffffff73');
+        expect(bottom.hover).toBe('#ffffff80');
+        expect(bottom.disabled).toBe(side.disabled);
+        for (const contour of [side, bottom]) {
+          expect(contour.pressed).toBe('#ffffff00');
+          expect(contour.selected).toEqual({ rest: '#ffffff00', hover: '#ffffff00' });
+        }
+      }
     }
 });

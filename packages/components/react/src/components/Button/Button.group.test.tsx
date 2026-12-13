@@ -662,7 +662,7 @@ describe('Button.Group', () => {
   });
 });
 
-describe('Button Group published frame omissions', () => {
+describe('Button Group legacy frame omission metadata', () => {
   const frameOmissions: ButtonGroupClassesMap['frameOmissions'] = {
     s: { s: { neutral: { l: { pressed: true, selected: true } } } }
   };
@@ -688,8 +688,8 @@ describe('Button Group published frame omissions', () => {
     const member = screen.getByRole('button', { name: 'Member' });
     const frame = member.nextElementSibling;
     const classes = frame?.className;
-    expect(member.classList.contains('k-btn-e1m')).toBe(true);
-    expect(member.classList.contains('k-btn-e1n')).toBe(true);
+    expect(member.classList.contains('k-btn-e1m')).toBe(false);
+    expect(member.classList.contains('k-btn-e1n')).toBe(false);
     expect(member.classList.contains('-s')).toBe(false);
     expect(member.classList.contains('-n')).toBe(true);
     result.rerender(view(true, true));
@@ -697,6 +697,7 @@ describe('Button Group published frame omissions', () => {
     expect(member.getAttribute('aria-pressed')).toBe('true');
     expect(member.classList.contains('-s')).toBe(true);
     expect(member.classList.contains('-p')).toBe(true);
+    expect(member.className).not.toMatch(/k-btn-e1[lmn]\b/);
     expect(member.nextElementSibling).toBe(frame);
     expect(frame?.className).toBe(classes);
     expect(frame?.getAttribute('aria-hidden')).toBe('true');
@@ -734,7 +735,7 @@ describe('Button Group published frame omissions', () => {
     expect(member.nextElementSibling?.className).toContain('frame-neutral-low-rest');
   });
 
-  it('resolves omission against the selected intent without changing the Group base frame', () => {
+  it('keeps the Group base frame when selection changes intent', () => {
     const context = createContext({
       groupDivider: true,
       frameOmissions: { s: { s: { primary: { h: { selected: true } } } } }
@@ -752,7 +753,7 @@ describe('Button Group published frame omissions', () => {
     const result = render(view('primary'));
     const member = screen.getByRole('button', { name: 'Member' });
     const frame = member.nextElementSibling;
-    expect(member.classList.contains('k-btn-e1n')).toBe(true);
+    expect(member.classList.contains('k-btn-e1n')).toBe(false);
     expect(member.classList.contains('k-btn-e1l')).toBe(false);
     expect(member.className).toContain('member-primary-high');
     expect(frame?.className).toContain('frame-neutral-high-rest');

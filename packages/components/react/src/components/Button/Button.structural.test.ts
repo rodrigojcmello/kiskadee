@@ -196,14 +196,14 @@ describe('Button structural CSS', () => {
     expect(dividerRule).toContain('z-index: 4');
   });
 
-  it('hides group seams adjoining any selected member without depending on its paint or changing geometry', () => {
+  it('switches the divider stroke immediately when either neighbor is selected', () => {
     const css = sass.compile(new URL('./Button.structural.scss', import.meta.url).pathname).css;
     const omittedSeam = css.match(
-      /\.k-btn-x3a > \.k-btn\.-s\.-a \+ \.k-btn-x3b \+ \.k-btn-e6a,\s*\.k-btn-x3a > \.k-btn-e6a:has\(\+ \.k-btn\.-s\.-a\)\s*\{([^}]*)\}/
+      /\.k-btn-x3a > \.k-btn\.-s\.-a \+ \.k-btn-x3b \+ \.k-btn-e6a::before,\s*\.k-btn-x3a > \.k-btn-e6a:has\(\+ \.k-btn\.-s\.-a\)::before\s*\{([^}]*)\}/
     )?.[1];
 
-    expect(omittedSeam?.trim()).toBe('visibility: hidden;');
-    expect(css).not.toMatch(/\.k-btn-e6b[^{}]*\{[^}]*visibility: hidden/);
+    expect(omittedSeam?.trim()).toBe('content: none;');
+    expect(css).not.toMatch(/\.k-btn-e6b[^{}]*\{[^}]*content: none/);
   });
 
   it('overlays authored divider paint without reserving a gap through the Group surface', () => {
@@ -234,17 +234,56 @@ describe('Button structural CSS', () => {
     expect(dividerRule).toContain('inline-size: 0');
     expect(dividerRule).not.toContain('flex:');
     expect(dividerPaintRule).toContain('position: absolute');
+    for (const rule of [dividerRule, dividerPaintRule]) {
+      expect(rule).toContain('animation: none');
+      expect(rule).toContain('transition: none');
+    }
     expect(dividerPaintRule).toContain('inline-size: var(--k-bxw)');
     expect(dividerPaintRule).toContain('block-size: var(--k-bxh)');
     expect(dividerRule).toContain('pointer-events: none');
     expect(startRule).toContain('border-inline-start-width: 0');
-    expect(startRule).toContain('padding-inline-start: var(--k-pdl)');
+    expect(startRule).toContain('padding-inline-start: max(0px, var(--k-pdl) - var(--k-bxw))');
     expect(endRule).toContain('border-inline-end-width: 0');
     expect(endRule).toContain('padding-inline-end: var(--k-pdr)');
-    expect(startRule).toContain('margin-inline-start: calc(var(--k-bxw) * -1)');
+    expect(startRule).not.toContain('margin-inline-start:');
     expect(endRule).not.toContain('margin-inline-end:');
     expect(dividerPaintRule).toContain('inset-inline-start: calc(var(--k-bxw) * -1)');
     expect(borderCollapseRule).toContain('margin-inline-start: calc(var(--k-bdw) * -1)');
+  });
+
+  it('balances both sides of a fixed divider without animating the padding transfer', () => {
+    const css = sass.compile(new URL('./Button.structural.scss', import.meta.url).pathname).css;
+    const shared = sass.compile(
+      new URL('../../shared/styles/style.kiskadee.scss', import.meta.url).pathname
+    ).css;
+    const transfer = css
+      .split('}')
+      .filter((rule) => rule.includes('.k-btn-e6a') && rule.includes('.-n:hover'));
+    expect(transfer).toHaveLength(2);
+    for (const rule of transfer) {
+      const selectors = rule.split('\n').filter((line) => line.startsWith('.k-btn-x3a'));
+      const selected = selectors.find((line) => line.includes('+ .k-btn.-s.-a'));
+      const pressed = selectors.find((line) => line.includes('+ .k-btn:is(.-n:active'));
+      const hover = selectors.find((line) => line.includes('+ .k-btn:is(.-n:hover'));
+      expect(selected).toBeDefined();
+      for (const selector of selectors) expect(selector).toContain(':not(.k-btn-e1l)');
+      expect(pressed).toContain('.k-btn:not(.-s.-a)');
+      expect(pressed).toContain('.-p.-a');
+      expect(hover).toContain('.k-btn:not(.-s.-a, :is(.-n:active, .-p.-a))');
+      expect(hover).toContain('.-h.-a');
+    }
+    const strip = 'min(var(--k-bxw), var(--k-pdl), var(--k-pdr))';
+    expect(transfer[0]).toContain(`margin-inline-end: ${strip}`);
+    expect(transfer[0]).toContain(`padding-inline-end: calc(var(--k-pdr) - ${strip})`);
+    expect(transfer[1]).toContain(`margin-inline-start: calc(${strip} * -1)`);
+    expect(transfer[1]).toContain(
+      `padding-inline-start: calc(max(0px, var(--k-pdl) - var(--k-bxw)) + ${strip})`
+    );
+    for (const state of ['k-trn', 'k-pressed']) {
+      const transition = shared.split(`.k-btn-x3a > .k-btn.${state} {`)[1]?.split('}')[0];
+      expect(transition).toContain('background-color');
+      expect(transition).toContain('padding-inline 0s');
+    }
   });
 
   it('shares intrinsic grid columns with passive perimeter segments without clipping the Group', () => {
@@ -268,42 +307,15 @@ describe('Button structural CSS', () => {
     expect(group).not.toContain('clip-path:');
   });
 
-  it('removes only promoted member perimeter paint and trims the adjacent overlap in LTR and RTL', () => {
+  it('omits only the promoted member perimeter without clipping either neighbor', () => {
     const css = sass.compile(new URL('./Button.structural.scss', import.meta.url).pathname, {
       style: 'expanded'
     }).css;
     const promoted = css.match(/\.k-btn-x3a > \.k-btn-e1l \+ \.k-btn-x3b\s*\{([^}]*)\}/)?.[1];
-    const preceding = css.match(
-      /\.k-btn-x3b:has\(\+ \.k-btn-e6a \+ \.k-btn-e1l\)\s*\{([^}]*)\}/
-    )?.[1];
-    const precedingRtl = css.match(
-      /\.k-btn-x3b:has\(\+ \.k-btn-e6a \+ \.k-btn-e1l\):dir\(rtl\)\s*\{([^}]*)\}/
-    )?.[1];
     expect(promoted).toContain('visibility: hidden');
     expect(promoted).not.toMatch(/display|margin|padding|z-index/);
-    expect(preceding).toContain('clip-path: inset(0 var(--k-bxw) 0 0)');
-    expect(precedingRtl).toContain('clip-path: inset(0 0 0 var(--k-bxw))');
-    expect(preceding).not.toMatch(/width|margin|padding|z-index/);
+    expect(css).not.toMatch(/\.k-btn-e1[mn]\b/);
+    expect(css).not.toMatch(/\.k-btn-x3b:has\([^{}]*\)\s*\{[^}]*clip-path/);
     expect(css).not.toMatch(/\.k-btn-e1l\s*\{[^}]*z-index/);
-  });
-
-  it('omits published unpainted frames through native and projected state gates without changing geometry', () => {
-    const css = sass.compile(new URL('./Button.structural.scss', import.meta.url).pathname, {
-      style: 'expanded'
-    }).css;
-    const omitted = css.match(
-      /\.k-btn-x3a > \.k-btn-e1m\.-i\.-n:active \+ \.k-btn-x3b,[^{]+\{([^}]*)\}/
-    )?.[1];
-    expect(css).toContain('.k-btn-x3a > .k-btn-e1m.-p.-a + .k-btn-x3b');
-    expect(css).toContain('.k-btn-x3a > .k-btn-e1n.-s.-a + .k-btn-x3b');
-    expect(omitted).toContain('visibility: hidden');
-    expect(omitted).not.toMatch(/border|display|margin|padding|width|height|z-index/);
-    const preceding = css.match(/\.k-btn-x3a > \.k-btn-x3b:has\([^{]+\{([^}]*)\}/)?.[1];
-    const precedingRtl = css.match(
-      /\.k-btn-x3a > \.k-btn-x3b:has\([^{]+:dir\(rtl\)\s*\{([^}]*)\}/
-    )?.[1];
-    expect(preceding).toContain('clip-path: inset(0 var(--k-bxw) 0 0)');
-    expect(precedingRtl).toContain('clip-path: inset(0 0 0 var(--k-bxw))');
-    expect(preceding).not.toMatch(/border|visibility|display|margin|padding|width|height|z-index/);
   });
 });

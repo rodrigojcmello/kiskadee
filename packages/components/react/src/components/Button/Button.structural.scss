@@ -699,49 +699,6 @@
 }
 
 /*
- * extra button group frame modifier 'b' / x3b
- * Removes the shared overlap strip beside a promoted neighbor without changing either box.
- */
-.k-btn-x3b:has(+ .k-btn-e6a + .k-btn-e1l) {
-  clip-path: inset(0 var(--k-bxw) 0 0);
-}
-
-/*
- * extra button group frame modifier 'b' / x3b
- * Mirrors the local paint cutout at the logical end in RTL.
- */
-.k-btn-x3b:has(+ .k-btn-e6a + .k-btn-e1l):dir(rtl) {
-  clip-path: inset(0 0 0 var(--k-bxw));
-}
-
-/*
- * element button root modifiers 'm' and 'n' / e1m and e1n
- * Omits a member's frame only for states published as fully unpainted by the Builder.
- * Native and projected activation remain separate; unavailable members receive neither gate.
- */
-.k-btn-x3a > .k-btn-e1m.-i.-n:active + .k-btn-x3b,
-.k-btn-x3a > .k-btn-e1m.-p.-a + .k-btn-x3b,
-.k-btn-x3a > .k-btn-e1n.-s.-a + .k-btn-x3b {
-  visibility: hidden;
-}
-
-/*
- * extra button group frame modifier 'b' / x3b
- * Trims the shared strip before an authored unpainted neighbor without changing layout.
- */
-.k-btn-x3a > .k-btn-x3b:has(+ .k-btn-e6a + :is(.k-btn-e1m.-i.-n:active, .k-btn-e1m.-p.-a, .k-btn-e1n.-s.-a)) {
-  clip-path: inset(0 var(--k-bxw) 0 0);
-}
-
-/*
- * extra button group frame modifier 'b' / x3b
- * Mirrors the same published omission strip at the logical end in RTL.
- */
-.k-btn-x3a > .k-btn-x3b:has(+ .k-btn-e6a + :is(.k-btn-e1m.-i.-n:active, .k-btn-e1m.-p.-a, .k-btn-e1n.-s.-a)):dir(rtl) {
-  clip-path: inset(0 0 0 var(--k-bxw));
-}
-
-/*
  * element button root / e1
  * Overrides the standalone Button alignment so every direct group member shares one height.
  */
@@ -782,12 +739,11 @@
 
 /*
  * element button root / e1
- * Restores the inset and shares the authored divider width with the preceding member.
+ * Account for the divider in the start inset so adjacent backgrounds meet without overlap.
  */
 .k-btn-x3a > .k-btn + .k-btn-x3b + .k-btn-e6a + .k-btn {
   border-inline-start-width: 0;
-  margin-inline-start: calc(var(--k-bxw) * -1);
-  padding-inline-start: var(--k-pdl);
+  padding-inline-start: max(0px, calc(var(--k-pdl) - var(--k-bxw)));
 }
 
 /*
@@ -797,6 +753,33 @@
 .k-btn-x3a > .k-btn:has(+ .k-btn-x3b + .k-btn-e6a + .k-btn) {
   border-inline-end-width: 0;
   padding-inline-end: var(--k-pdr);
+}
+
+/*
+ * element button root / e1
+ * Both sides transfer the same strip together. Selected outranks Pressed,
+ * which outranks Hover. Promoted members stay inside their frame-free column.
+ * Limit both margins to the padding available for the matching compensation.
+ */
+$seam-transfer: min(var(--k-bxw), var(--k-pdl), var(--k-pdr));
+$seam-hover: ':is(.-n:hover:where(:not(:root[data-k-input="touch"] *)), .-h.-a)';
+$seam-pressed: ':is(.-n:active, .-p.-a)';
+$seam-selected: '.-s.-a';
+$can-yield-to-press: ':not(#{$seam-selected})';
+$can-yield-to-hover: ':not(#{$seam-selected}, #{$seam-pressed})';
+
+.k-btn-x3a > .k-btn:has(+ .k-btn-x3b + .k-btn-e6a + .k-btn#{$seam-selected}:not(.k-btn-e1l)),
+.k-btn-x3a > .k-btn#{$can-yield-to-press}:has(+ .k-btn-x3b + .k-btn-e6a + .k-btn#{$seam-pressed}:not(.k-btn-e1l)),
+.k-btn-x3a > .k-btn#{$can-yield-to-hover}:has(+ .k-btn-x3b + .k-btn-e6a + .k-btn#{$seam-hover}:not(.k-btn-e1l)) {
+  margin-inline-end: $seam-transfer;
+  padding-inline-end: calc(var(--k-pdr) - $seam-transfer);
+}
+
+.k-btn-x3a > .k-btn + .k-btn-x3b + .k-btn-e6a + .k-btn#{$seam-selected}:not(.k-btn-e1l),
+.k-btn-x3a > .k-btn#{$can-yield-to-press} + .k-btn-x3b + .k-btn-e6a + .k-btn#{$seam-pressed}:not(.k-btn-e1l),
+.k-btn-x3a > .k-btn#{$can-yield-to-hover} + .k-btn-x3b + .k-btn-e6a + .k-btn#{$seam-hover}:not(.k-btn-e1l) {
+  margin-inline-start: calc($seam-transfer * -1);
+  padding-inline-start: calc(max(0px, var(--k-pdl) - var(--k-bxw)) + $seam-transfer);
 }
 
 /*
@@ -888,20 +871,23 @@
  * Anchors the decorative seam without reserving an unpainted track between member surfaces.
  */
 .k-btn-e6a {
+  animation: none;
   display: none;
   inline-size: 0;
   inset-block: 0;
   inset-inline-start: 0;
   pointer-events: none;
   position: absolute;
+  transition: none;
   z-index: 4;
 }
 
 /*
  * element button divider modifier 'a' / e6a
- * Paints the preset line over the shared seam while both adjoining surfaces extend beneath it.
+ * Keep the divider in the last strip of the preceding grid column in either direction.
  */
 .k-btn-e6a::before {
+  animation: none;
   background: inherit;
   block-size: var(--k-bxh);
   content: '';
@@ -910,6 +896,7 @@
   inset-inline-start: calc(var(--k-bxw) * -1);
   position: absolute;
   transform: translateY(-50%);
+  transition: none;
 }
 
 /*
@@ -922,11 +909,11 @@
 
 /*
  * element button divider modifier 'a' / e6a
- * Omits the seam whenever either adjoining member projects selection, independently of paint.
+ * Remove the stroke immediately while either neighbor is selected. Keep its grid anchor.
  */
-.k-btn-x3a > .k-btn.-s.-a + .k-btn-x3b + .k-btn-e6a,
-.k-btn-x3a > .k-btn-e6a:has(+ .k-btn.-s.-a) {
-  visibility: hidden;
+.k-btn-x3a > .k-btn.-s.-a + .k-btn-x3b + .k-btn-e6a::before,
+.k-btn-x3a > .k-btn-e6a:has(+ .k-btn.-s.-a)::before {
+  content: none;
 }
 
 /*

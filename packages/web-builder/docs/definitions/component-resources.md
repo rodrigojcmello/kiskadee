@@ -16,7 +16,7 @@ standalone Text. Foreground and Separator alternatives participate in capability
 catalogs retain their separate grammar.
 
 Class maps publish `c.<s|v>.<s|a>.<intent>.<hh|h|m|l|ll>`, where the first compact axis is surface
-context and the second is color variant. Card `b` recipes and Button `group.frameOmissions` carry
+context and the second is color variant. Card `b` recipes carry
 the same extra axis. Tone metadata includes the variant; Style Key identity does not. Equal
 resolved declarations reuse one CSS class, including when emphasis ownership differs by variant.
 
@@ -180,16 +180,12 @@ the scale-only Structural Utility Projection Registry.
   classes directly; it must not split class strings, inspect CSS, infer colors, or measure member
   geometry to reconstruct the frame. Intrinsic grid columns align its non-overlapping pieces.
 
-Optional `group.frameOmissions` publishes palette/context/intent/emphasis coverage for fully
-transparent Pressed or Selected borders. Its boolean flags are derived by the Builder, not authored
-as another palette or public option. The adapter consumes exact effective paint coordinates to
-omit the corresponding decorative frame and shared overlap strip; terminal states and older
-artifacts preserve the Rest frame. These flags carry no colors or class names. See
-[frame paint coverage](generated-artifacts.md#connected-button-frame-paint-coverage) for the
-coverage and conservative per-side rules.
+Ordinary interaction states keep the Group perimeter continuous. Only a member using
+the normal High selection projection hides its own frame segment. See
+[frame paint coverage](generated-artifacts.md#connected-button-frame-paint-coverage).
 
-The existing `e1.p.gd` remains separate: the same authored `e6.boxWidth` utility is applied to member
-roots for seam overlap and frame pieces for shared-strip clipping. The artifact owner remains `e1`
+The existing `e1.p.gd` projects the authored `e6.boxWidth` utility to member roots
+for logical start-padding compensation. The artifact owner remains `e1`
 without another Registry entry. The line's own classes retain its dimensions and color. Missing a
 complete frame/member/divider handoff preserves the ordinary collapsed-border composition. See
 [connected groups](../../../components/react/docs/definitions/button/connected-groups.md) for

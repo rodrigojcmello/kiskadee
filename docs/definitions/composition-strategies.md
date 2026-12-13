@@ -300,12 +300,9 @@ A durable architecture decision should record:
   recommendations or icon-size values out of Schema.
 - Button plain-icon line-height fitting uses SUP because the icon viewport needs an existing
   label metric. Connected groups use `e1.p.gd` to consume `e6` thickness on member roots for seam
-  overlap and on frame pieces for shared-strip clipping; the divider remains an overlay. A separate
-  palette-aware class-map projection supplies the logical Rest perimeter and member paint without
-  duplicating Schema authorship; it is not SUP.
-  Grid-aligned decorative pieces omit the frame over a member using High selection paint or a
-  state published as fully unpainted in `group.frameOmissions`; neighboring Rest segments remain.
-  This derived palette-aware coverage stays outside `p`. See
+  padding compensation. The divider overlays the join. A separate palette-aware class-map
+  projection supplies the Rest perimeter and member paint. Only an actual High selection
+  projection hides its frame segment. See
   [connected groups](../../packages/components/react/docs/definitions/button/connected-groups.md).
   Dropdown group-label spacing uses CSC because one element owns both additive spacing values.
 - Badge is an independent Rest-only component because its metadata remains meaningful outside any

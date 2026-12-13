@@ -13,6 +13,10 @@ const emphases = ['high', 'medium', 'low', 'lowest'] as const;
 const placements = ['inside', 'outside'] as const;
 
 function resolveForeground(value: unknown, segment: (typeof segments)[number]): string {
+  if (typeof value === 'object' && value && 'ref' in value) {
+    expect(value.ref).toBe('#000000');
+    return value.ref as string;
+  }
   expect(value).toEqual({ parentState: expect.stringMatching(/^fg:/) });
   const token = (value as { parentState: string }).parentState;
   const coordinate = parseForegroundReferenceToken(token)!;
@@ -120,7 +124,10 @@ describe('Fluent Button selected indicator', () => {
             for (const emphasis of emphases) {
               for (const intent of ['destructive', 'positive'] as const) {
                 const complementaryHost =
-                  placement === 'inside' && context === 'onVivid' && emphasis === 'medium';
+                  placement === 'inside' &&
+                  context === 'onVivid' &&
+                  emphasis === 'medium' &&
+                  theme !== 'light';
                 if (complementaryHost) {
                   expect(colors[intent]![emphasis]).not.toEqual(colors.primary![emphasis]);
                 } else {
@@ -130,7 +137,7 @@ describe('Fluent Button selected indicator', () => {
               const hasDifferentNeutralPolarity =
                 placement === 'inside' &&
                 ((context === 'onSubtle' && emphasis === 'high' && theme !== 'light') ||
-                  (context === 'onVivid' && emphasis === 'medium'));
+                  (context === 'onVivid' && emphasis === 'medium' && theme !== 'light'));
               if (hasDifferentNeutralPolarity) {
                 expect(colors.neutral![emphasis]).not.toEqual(colors.primary![emphasis]);
               } else {
@@ -153,6 +160,21 @@ describe('Fluent Button selected indicator', () => {
     expect(resolveForeground(inversePaint, 'default')).toBe(
       resolveForeground(inversePaint, 'teams')
     );
+  });
+
+  it('keeps the shared Dark Neutral High line visible on Standard and Alt', () => {
+    for (const segment of segments) {
+      const palette = button.elements.e1!.palettes![segment]!.dark!.onSubtle;
+      const line =
+        indicator.palettes[segment]!.dark!.onSubtle.standard.boxColor!.neutral!.high!.selected!
+          .rest;
+      const ink = resolveForeground(line, segment);
+      for (const variant of ['standard', 'alternative'] as const) {
+        const high = palette[variant]!.boxColor!.neutral!.high!;
+        for (const fill of [high.rest, high.hover, high.pressed, high.selected!.rest])
+          expect(contrastRatio(ink, fill as string)).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 
   it('contrasts with the selected Button surface inside and canonical ambient surface outside', () => {

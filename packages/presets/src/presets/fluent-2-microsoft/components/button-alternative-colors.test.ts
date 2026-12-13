@@ -1,5 +1,6 @@
 import {
   type ColorSchema,
+  type ColorVariantPalette,
   parseForegroundReferenceToken,
   resolveColorVariantPalette,
   resolveForegroundVariant,
@@ -58,24 +59,31 @@ function stateValue(value: unknown, state: (typeof states)[number]): unknown {
 }
 
 describe('Fluent Button shared color variants', () => {
-  it('composes alternative Low Light surfaces over the current vivid Card', () => {
+  it('shares Light onVivid ink and keeps an independent Low body fill in Alt', () => {
     for (const segment of segments) {
-      const base = schema.components.container!.elements.e1.palettes![segment]!.light!.onSubtle!
-        .standard.boxColor!.primary!.highest!.rest as string;
-      const variants = button.elements.e1!.palettes![segment]!.light!.onVivid!;
-      const paint = resolveColorVariantPalette(variants, 'alternative').boxColor!;
-      for (const intent of intents) {
-        const fill = paint[intent]!.low!;
-        expect(fill.rest).toBe(base);
-        if (intent === 'neutral') {
-          expect(fill).toEqual(variants.standard.boxColor!.neutral!.low);
-          continue;
+      for (const element of ['e1', 'e2', 'e3'] as const) {
+        const variants: ColorVariantPalette<ColorSchema> =
+          button.elements[element]!.palettes![segment]!.light!.onVivid!;
+        const property = element === 'e1' ? 'boxColor' : 'textColor';
+        const standard = variants.standard[property]!;
+        const alternative = resolveColorVariantPalette(variants, 'alternative')[property]!;
+        expect(Object.keys(variants.alternative!)).toEqual([property]);
+        for (const intent of intents) {
+          const alternateLevels = element === 'e1' ? ['high', 'low'] : ['high'];
+          expect(Object.keys(variants.alternative![property]![intent]!)).toEqual(alternateLevels);
+          expect(alternative[intent]!.high!.rest).not.toEqual(standard[intent]!.high!.rest);
+          for (const emphasis of ['medium', 'lowest'] as const)
+            expect(alternative[intent]![emphasis]).toEqual(standard[intent]![emphasis]);
+          const standardLow = standard[intent]!.low!;
+          const alternateLow = alternative[intent]!.low!;
+          if (element === 'e1') {
+            expect(alternateLow.rest).not.toEqual(standardLow.rest);
+            expect(alternateLow.hover).toBe(standardLow.hover);
+            expect(alternateLow.disabled).toBe(standardLow.disabled ?? standardLow.rest);
+          } else {
+            expect(alternateLow).toEqual(standardLow);
+          }
         }
-        const accent = paint[intent]!.high!.rest as string;
-        expect(fill.hover).toBe(composite(withAlpha(accent, 8), base));
-        expect(fill.pressed).toBe(composite(withAlpha(accent, 12), base));
-        expect(fill.selected!.rest).toBe(fill.pressed);
-        expect(fill.selected!.hover).toBe(fill.pressed);
       }
     }
   });
@@ -113,7 +121,9 @@ describe('Fluent Button shared color variants', () => {
             const expected = resolveForegroundVariant(
               schema.global!.foregrounds!.profiles[family]![darkAccent ? 'deep' : 'standard']!
                 .palettes[segment]![theme]!.onVivid!,
-              intent === 'primary' && theme === 'dark' ? 'alternative' : variant
+              theme === 'light' || (intent === 'primary' && theme === 'dark')
+                ? 'alternative'
+                : variant
             ).high.rest;
             if (darkAccent) {
               const card = schema.components.container!.elements.e1.palettes![segment]!.dark!
@@ -139,18 +149,24 @@ describe('Fluent Button shared color variants', () => {
               variant
             ).textColor!;
             for (const intent of intents) {
-              const expected =
-                theme === 'dark' && variant === 'standard' && intent === 'primary'
-                  ? resolve('fg:blue.standard.dark.onVivid.high', segment)
-                  : resolve(paint[intent]!.lowest!.rest, segment);
+              if (theme === 'light')
+                for (const emphasis of ['medium', 'low', 'lowest'] as const) {
+                  expect(paint[intent]![emphasis]).not.toHaveProperty('pressed');
+                  expect(paint[intent]![emphasis]).not.toHaveProperty('selected');
+                }
               for (const emphasis of ['medium', 'low'] as const)
                 for (const state of states) {
                   if (
+                    theme !== 'light' &&
                     intent === 'primary' &&
                     emphasis === 'medium' &&
                     (state === 'pressed' || state === 'selected' || state === 'selectedHover')
                   )
                     continue;
+                  const expected =
+                    theme === 'dark' && variant === 'standard' && intent === 'primary'
+                      ? resolve('fg:blue.standard.dark.onVivid.high', segment)
+                      : resolve(stateValue(paint[intent]!.lowest, state), segment);
                   expect(
                     resolve(stateValue(paint[intent]![emphasis], state), segment),
                     `${segment}/${theme}/${variant}/${element}/${intent}/${emphasis}/${state}`
@@ -159,6 +175,50 @@ describe('Fluent Button shared color variants', () => {
             }
           }
   });
+  it('uses the dark Neutral High in Dark subtle Standard and the light one in Alt', () => {
+    for (const segment of segments) {
+      const root = button.elements.e1!.palettes![segment]!.dark!.onSubtle;
+      for (const [variant, rest, foreground] of [
+        ['standard', '#626262', '#ffffff'],
+        ['alternative', '#d7d7d7', '#252525']
+      ] as const) {
+        const fill = resolveColorVariantPalette(root, variant).boxColor!.neutral!.high!;
+        expect(fill.rest).toBe(rest);
+        for (const element of ['e2', 'e3'] as const) {
+          const palette = button.elements[element]!.palettes![segment]!.dark!.onSubtle;
+          const ink = resolveColorVariantPalette(palette, variant).textColor!.neutral!.high!;
+          expect(resolve(ink.rest, segment)).toBe(foreground);
+          for (const state of states) {
+            expect(
+              contrastRatio(
+                resolve(stateValue(ink, state), segment),
+                resolve(stateValue(fill, state), segment)
+              )
+            ).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    }
+  });
+
+  it('softens only the Standard Neutral Medium fill in Dark subtle', () => {
+    for (const segment of segments) {
+      const palette = button.elements.e1!.palettes![segment]!.dark!.onSubtle;
+      const standard = resolveColorVariantPalette(palette, 'standard').boxColor!.neutral!.medium!;
+      const alternative = resolveColorVariantPalette(palette, 'alternative').boxColor!.neutral!
+        .medium!;
+      expect(standard.rest).toBe('#ffffff1a');
+      expect(alternative).toEqual({
+        rest: '#ffffff24',
+        hover: '#ffffff1a',
+        pressed: '#ffffff0f',
+        pending: '#ffffff16',
+        disabled: '#ffffff0d',
+        selected: { rest: '#ffffff0f' }
+      });
+    }
+  });
+
   it('keeps the Dark subtle Alt Medium selected fill when hover is also active', () => {
     for (const segment of segments) {
       const fills = button.elements.e1!.palettes![segment]!.dark!.onSubtle.alternative!.boxColor!;
@@ -206,9 +266,19 @@ describe('Fluent Button shared color variants', () => {
             const map = element === 'e1' ? paint.boxColor! : paint.textColor!;
             for (const intent of intents) {
               expect(Object.keys(map[intent]!)).toEqual(
-                intent === 'neutral' ? ['high'] : ['high', 'medium', 'low', 'lowest']
+                intent === 'neutral'
+                  ? element === 'e1'
+                    ? ['high', 'medium', 'low']
+                    : ['high']
+                  : ['high', 'medium', 'low', 'lowest']
               );
             }
+          } else if (theme === 'light' && element === 'e1') {
+            expect(Object.keys(palette.onSubtle.alternative!)).toEqual(['boxColor']);
+            for (const intent of intents)
+              expect(
+                Object.keys((palette.onSubtle.alternative! as ColorSchema).boxColor![intent]!)
+              ).toEqual(['low']);
           } else expect(palette.onSubtle.alternative).toBeUndefined();
           expect(palette.onVivid!.alternative).toBeDefined();
           const effective = resolveColorVariantPalette<ColorSchema>(
@@ -220,8 +290,10 @@ describe('Fluent Button shared color variants', () => {
             const effectiveNeutral = (
               effective as Record<string, { neutral?: Record<string, unknown> }>
             )[property]?.neutral;
-            for (const emphasis of ['medium', 'low', 'lowest'] as const)
+            for (const emphasis of ['medium', 'low', 'lowest'] as const) {
+              if (theme === 'light' && property === 'boxColor' && emphasis === 'low') continue;
               expect(effectiveNeutral?.[emphasis]).toEqual(baseNeutral?.[emphasis]);
+            }
             if (
               (element !== 'e1' || property !== 'boxColor') &&
               (element === 'e1' || property !== 'textColor')
@@ -258,12 +330,13 @@ describe('Fluent Button shared color variants', () => {
             button.elements.e1!.palettes![segment]![theme]!.onVivid!.alternative!.boxColor![intent]!
               .high!.rest
           );
+          if (theme === 'light') continue;
           const bottom =
             button.elements.e1!.palettes![segment]![theme]!.onVivid!.alternative!
               .borderBottomColor![intent]!.low!;
           for (const state of states)
             expect(stateValue(bottom, state)).toBe(
-              withAlpha(resolve(label.lowest!.rest, segment), theme === 'light' ? 70 : 90)
+              withAlpha(resolve(label.lowest!.rest, segment), 90)
             );
           const paint =
             button.elements.e1!.palettes![segment]![theme]!.onVivid!.alternative!.boxColor![
@@ -287,9 +360,9 @@ describe('Fluent Button shared color variants', () => {
           button.elements.e1!.palettes![segment]!.light!.onSubtle.standard.boxColor!.neutral!.high!;
         expect(body.rest).toBe(source.rest);
         expect(body.hover).toBe(source.hover);
-        expect(body.pressed).toBe(source.pressed);
-        expect(body.selected?.rest).toBe(source.selected?.rest);
-        expect(body.selected?.hover).toBe(source.selected?.rest);
+        expect(body.pressed).toBe(theme === 'light' ? '#1d1d1d' : source.pressed);
+        expect(body.selected?.rest).toBe(body.pressed);
+        expect(body.selected?.hover).toBe(body.pressed);
         expect(body.pending).toBe(standardBody.pending);
         expect(body.disabled).toBe(standardBody.disabled);
         for (const element of ['e2', 'e3'] as const) {
@@ -306,6 +379,33 @@ describe('Fluent Button shared color variants', () => {
           }
         }
       }
+  });
+
+  it('keeps Light vivid High Pressed and Selected content legible on both canonical Cards', () => {
+    for (const segment of segments) {
+      const host = schema.components.container!.elements.e1.palettes![segment]!.light!.onSubtle
+        .standard.boxColor!.primary!.highest!.rest as string;
+      const root = button.elements.e1!.palettes![segment]!.light!.onVivid!;
+      for (const variant of ['standard', 'alternative'] as const) {
+        const fills = resolveColorVariantPalette(root, variant).boxColor!;
+        for (const element of ['e2', 'e3'] as const) {
+          const palette = button.elements[element]!.palettes![segment]!.light!.onVivid!;
+          const ink = resolveColorVariantPalette(palette, variant).textColor!;
+          for (const intent of intents)
+            for (const state of ['pressed', 'selected', 'selectedHover'] as const) {
+              const background = composite(
+                resolve(stateValue(fills[intent]!.high, state), segment),
+                host
+              );
+              const foreground = resolve(stateValue(ink[intent]!.high, state), segment);
+              expect(
+                contrastRatio(composite(foreground, background), background),
+                `${segment}/${variant}/${element}/${intent}/high/${state}`
+              ).toBeGreaterThanOrEqual(4.5);
+            }
+        }
+      }
+    }
   });
 
   it('keeps Dark Medium labels and icons legible on neutral and primary Cards', () => {
