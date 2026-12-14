@@ -65,10 +65,7 @@ function createSchema(): Schema & { components: { container: ManualContainerComp
         surfaceSource: 'container',
         options: {
           border: {
-            defaultMode: 'adaptive',
-            adaptive: {
-              default: { light: { onSubtle: { primary: { highest: false } } } }
-            }
+            default: { light: { onSubtle: { highest: false } } }
           }
         },
         contentSurfaceContext: {
@@ -173,7 +170,6 @@ describe('Card Container surface source', () => {
     const palette = card.elements.e1!.palettes!.default!.light!.onSubtle!.standard;
     palette.boxColor!.neutral = { highest: { hover: '#ffffff' } };
     palette.borderColor!.neutral = { highest: { rest: '#456789' } };
-    card.options!.border!.adaptive.default!.light!.onSubtle!.neutral = { highest: false };
 
     expect(() => validateSchemaComponentContracts(authored)).toThrow(
       /components\.container\.elements\.e1\.palettes\.default\.light\.onSubtle\.standard\.boxColor\.neutral\.highest\.rest: required Rest value/

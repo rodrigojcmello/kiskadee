@@ -28,18 +28,10 @@ export function createMaterial3GoogleCardSchema({
     { intent: 'primary', emphasis: 'highest', referenceFor: 'onVivid' }
   ] as const;
   const borderOptions = (surface: 'onSubtle' | 'onVivid') => ({
-    support: { lowest: surface === 'onSubtle', low: false, medium: false },
-    neutral: {
-      lowest: surface === 'onSubtle',
-      low: false,
-      medium: false
-    },
-    primary: {
-      lowest: surface === 'onSubtle',
-      low: false,
-      medium: false,
-      highest: surface === 'onVivid'
-    }
+    lowest: surface === 'onSubtle',
+    low: false,
+    medium: false,
+    highest: surface === 'onVivid'
   });
   const palette = (
     segment: Material3GoogleSegmentName,
@@ -132,13 +124,10 @@ export function createMaterial3GoogleCardSchema({
       canonicalSurfaces: Object.fromEntries(
         segmentNames.map((segment) => [segment, { light: surfaces, dark: surfaces }])
       ),
-      border: {
-        defaultMode: 'adaptive',
-        adaptive: buildBySegment(segmentNames, () => ({
-          light: { onSubtle: borderOptions('onSubtle'), onVivid: borderOptions('onVivid') },
-          dark: { onSubtle: borderOptions('onSubtle'), onVivid: borderOptions('onVivid') }
-        }))
-      }
+      border: buildBySegment(segmentNames, () => ({
+        light: { onSubtle: borderOptions('onSubtle'), onVivid: borderOptions('onVivid') },
+        dark: { onSubtle: borderOptions('onSubtle'), onVivid: borderOptions('onVivid') }
+      }))
     },
     effects: {
       shadow: {

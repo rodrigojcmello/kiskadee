@@ -66,14 +66,11 @@ component's stateful shadow recipe.
 
 Card borders and shadows are separate visual concerns.
 
-On both Card and CardAction, omitted `border` follows `options.border.defaultMode` from the preset.
-`"adaptive"` selects the preset's contextual boolean policy regardless of that default;
-`true` enables the available recipe and `false` hides it. Adaptive decisions use segment,
-theme, consumed surface context, base frame intent and emphasis. Shadow remains independent.
+On both Card and CardAction, omitted `border` follows the preset decision for the
+segment, theme, consumed context and emphasis. Use true or false for a local override.
 
 ```tsx
 <Card />
-<Card border="adaptive" />
 <Card border={false} />
 <Card border />
 <Card border={false} shadow />
@@ -82,18 +79,12 @@ theme, consumed surface context, base frame intent and emphasis. Shadow remains 
 <CardAction border shadow />
 ```
 
-The schema owns `options.border.defaultMode` and the contextual `options.border.adaptive`
-map. Colors stay in palettes, width in scales and style in decorations. Builder publishes
-Rest on/off classes and the adaptive decision in the palette-local `b` bucket, plus the
-default mode in the Card artifact. React selects classes; it never computes contrast or
-a border color. `border` cannot manufacture an unpublished stroke.
-
-Neither component accepts `preserveBorderWithShadow`: replace suppression with `border={false}`.
-For the preset default, omit `border`; to request the contextual policy explicitly, use
-`border="adaptive"`. On CardAction, an adaptive false decision hides only the Rest border;
-authored interaction deltas may still display a boundary. Explicit `border={false}` or the preset's
-`defaultMode: never` suppresses border paint in every state. Shadow never changes that decision,
-including states whose shadow recipe is off.
+The preset owns visibility in `options.border` and intent-specific colors in palettes.
+The Web Builder publishes on/off classes and the resolved boolean in the palette-local
+`b` bucket. React selects available classes without calculating colors or contrast.
+Migrate the former explicit adaptive value by omitting the prop. CardAction keeps
+interaction deltas when the preset hides its Rest border. Explicit `border={false}`
+suppresses border paint in every state, independently of shadow.
 
 The former `flushContent` option is replaced by `clipContent` on both components. Content spacing
 is always composed independently; clipping does not remove consumer-authored padding.

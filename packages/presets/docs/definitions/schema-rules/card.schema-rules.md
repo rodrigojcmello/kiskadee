@@ -8,27 +8,24 @@ defines the cross-package relationship.
 
 ## Independent static border
 
-`options.border` declares `defaultMode: 'adaptive' | 'always' | 'never'` and a complete
-`adaptive[segment][theme][surfaceContext][intent][emphasis]` boolean map. The mode is the
-choice used when a static Card omits its `border` prop. A boolean in the adaptive map answers
-whether the published Rest border is visible for that exact combination; it does not determine
-whether the border recipe exists. Every published Rest Card surface must have a matching
-adaptive entry. Complementary intents use the entry of their base frame intent.
+`options.border[segment][theme][surfaceContext][emphasis]` declares one required boolean
+per published Rest emphasis in each consumed context. All supported intents share it.
+The map cannot introduce an emphasis for an intent that lacks the corresponding surface.
+Each frame intent still supplies its own direct Rest border color in the Standard palette,
+a positive width and a visible style. Complementary surfaces use their base frame.
 
-Every entry requires a Container box Rest, Card border Rest, positive border width and visible
-border style. Missing entries and recipes fail validation. Rest border colors remain in
-`e1.palettes`. Static `border="adaptive"`, `border={true}` and `border={false}` override the
-preset's default mode independently of shadow. `always` activates only a published border
-recipe; it cannot invent one. CardAction uses the contextual adaptive decision for its Rest
-border and retains its existing interaction deltas for later review.
+For example, Fluent Light onSubtle sets `highest: false` even though only Primary
+publishes Highest there. Sandbox and both variants set all five levels to true in all
+published contexts. Carbon and iOS 27 retain their visible manual border recipes at
+levels where the default hides the border.
 
-All first-party Card presets publish `defaultMode: adaptive`. Fluent, Carbon, Material and
-iOS 27 migrate their prior visibility maps without changing Dark/Darker decisions. Elegant
-publishes its visible Neutral Medium Rest boundary. Sandbox and its variants keep their
-prior transparent Rest positions adaptively off, while reusing the existing Low border of
-the same intent as a visible manually activated recipe. Carbon and iOS 27 likewise reuse
-an existing visible border for strong onSubtle positions that previously had a transparent
-Rest boundary. These migrations introduce no new color asset.
+The former `defaultMode`, `adaptive` wrapper and intent level are invalid. Migrate
+always/never by setting all supported levels to true/false respectively. For adaptive
+maps, consolidate matching intent values and resolve conflicts explicitly. Follow the
+[default and override rule](../../../../../docs/definitions/composition-strategies.md#preset-defaults-and-instance-overrides).
+Omit the component prop for the preset decision. A boolean overrides that instance.
+CardAction keeps interaction deltas when its Rest border is hidden by the preset.
+Explicit false suppresses every state. Shadow stays independent.
 
 ## Surface ownership
 

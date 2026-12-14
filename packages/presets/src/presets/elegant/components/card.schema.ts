@@ -26,12 +26,9 @@ export function createElegantCardSchema({
           }
         ]
       })),
-      border: {
-        defaultMode: 'adaptive',
-        adaptive: buildBySegment(segmentNames, () => ({
-          light: { onSubtle: { neutral: { medium: true } } }
-        }))
-      }
+      border: buildBySegment(segmentNames, () => ({
+        light: { onSubtle: { medium: true } }
+      }))
     },
     effects: {
       shadow: {

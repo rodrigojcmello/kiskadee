@@ -22,7 +22,7 @@ const base = {
 
 describe('Card and CardAction border', () => {
   it.each([false, true])('selects border independently of shadow for action=%s', (action) => {
-    for (const border of [undefined, 'adaptive', true, false] as const) {
+    for (const border of [undefined, true, false] as const) {
       for (const shadow of [false, true]) {
         const classes = resolveCardClassNames({ ...base, action, border, shadow }).classNames.e1;
         expect(classes).toContain(border === true ? 'border-on' : 'border-off');
@@ -36,31 +36,20 @@ describe('Card and CardAction border', () => {
     }
   });
 
-  it.each([false, true])('separates the preset default from adaptive for action=%s', (action) => {
-    const input = { ...base, action };
-    const on = {
-      ...base.e1,
-      b: { s: { s: { neutral: { m: { on: 'on', off: 'off', adaptive: true } } } } }
+  it.each([false, true])('overrides a visible preset border locally for action=%s', (action) => {
+    const input = {
+      ...base,
+      action,
+      e1: {
+        ...base.e1,
+        b: { s: { s: { neutral: { m: { on: 'border-on', off: 'border-off', adaptive: true } } } } }
+      }
     };
-    expect(resolveCardClassNames({ ...input, e1: on }).classNames.e1).toContain('on');
-    expect(
-      resolveCardClassNames({ ...input, e1: on, borderDefaultMode: 'never' }).classNames.e1
-    ).toContain('off');
-    expect(
-      resolveCardClassNames({ ...input, e1: on, borderDefaultMode: 'never', border: 'adaptive' })
-        .classNames.e1
-    ).toContain('on');
-    expect(
-      resolveCardClassNames({ ...input, borderDefaultMode: 'always' }).classNames.e1
-    ).toContain('border-on');
-    expect(
-      resolveCardClassNames({ ...input, borderDefaultMode: 'always', border: 'adaptive' })
-        .classNames.e1
-    ).toContain('border-off');
+    const hidden = resolveCardClassNames({ ...input, border: false }).classNames.e1;
+    expect(hidden).toContain('border-off');
+    expect(hidden).toContain('k-crd-b');
+    expect(resolveCardClassNames(input).classNames.e1).toContain('border-on');
     expect(resolveCardClassNames({ ...input, border: true }).classNames.e1).toContain('border-on');
-    expect(resolveCardClassNames({ ...input, borderDefaultMode: 'never' }).classNames.e1).toContain(
-      'k-crd-b'
-    );
   });
 
   it('preserves legacy recipes without inventing a border capability', () => {

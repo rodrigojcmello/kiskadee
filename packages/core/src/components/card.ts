@@ -3,7 +3,6 @@ import {
   validateContentSurfaceContextMap
 } from '../content-surface-context.ts';
 import type {
-  CardIntent,
   CardSurfaceIntent,
   ColorProperty,
   ColorSchema,
@@ -15,7 +14,6 @@ import type {
   ThemeMode
 } from '../types/colors/colors.types.ts';
 import {
-  CardIntentKeys,
   ContainerIntentKeys,
   componentEmphasisBuckets,
   surfaceContexts
@@ -100,21 +98,14 @@ export type CardOptions<TSegmentName extends SegmentName = never> = {
   >;
 };
 
-type CardBorderIntentDefaults = Partial<
-  Record<CardIntent, Partial<Record<ComponentEmphasis, boolean>>>
->;
-type CardBorderContextDefaults = Partial<Record<SurfaceContext, CardBorderIntentDefaults>>;
-export type CardBorderAdaptiveMap<TSegmentName extends string = string> = Partial<
+type CardBorderEmphasisDefaults = Partial<Record<ComponentEmphasis, boolean>>;
+type CardBorderContextDefaults = Partial<Record<SurfaceContext, CardBorderEmphasisDefaults>>;
+export type CardBorderPolicy<TSegmentName extends string = string> = Partial<
   Record<
     TSegmentName | 'default' | 'dynamic',
     Partial<Record<ThemeMode, CardBorderContextDefaults>>
   >
 >;
-export type CardBorderMode = 'adaptive' | 'always' | 'never';
-export type CardBorderPolicy<TSegmentName extends string = string> = {
-  defaultMode: CardBorderMode;
-  adaptive: CardBorderAdaptiveMap<TSegmentName>;
-};
 
 type ElementContractRules = {
   decorations?: readonly string[];
@@ -418,68 +409,66 @@ function validateComponentOptions(
       issues.push(`${path}.border: expected object`);
       return;
     }
-    validateAllowedKeys(value.border, ['defaultMode', 'adaptive'], `${path}.border`, issues);
-    if (!['adaptive', 'always', 'never'].includes(String(value.border.defaultMode))) {
-      issues.push(`${path}.border.defaultMode: expected "adaptive", "always" or "never"`);
-    }
-    const adaptive = value.border.adaptive;
-    if (!isRecord(adaptive)) {
-      issues.push(`${path}.border.adaptive: expected object`);
-      return;
-    }
+    const policy = value.border;
     const read = (value: unknown, names: string[]): unknown =>
       names.reduce<unknown>(
         (current, key) => (isRecord(current) ? current[key] : undefined),
         value
       );
-    const visit = (entry: unknown, keys: string[], depth: number): void => {
-      const entryPath = `${path}.border.adaptive.${keys.join('.')}`;
-      if (depth === 5) {
-        if (typeof entry !== 'boolean') issues.push(`${entryPath}: expected boolean`);
-        const [segment, theme, context, intent, emphasis] = keys;
-        for (const property of ['boxColor', 'borderColor']) {
-          if (contextFromDerivedContainer && property === 'boxColor') continue;
-          if (
-            read(root.palettes, [
-              segment,
-              theme,
-              context,
-              'standard',
-              property,
-              intent,
-              emphasis,
-              'rest'
-            ]) === undefined
-          ) {
-            issues.push(`${entryPath}: referenced ${property} Rest recipe is missing`);
+    const width = read(root, ['scales', 'borderWidth']);
+    const style = read(root, ['decorations', 'borderStyle']);
+    const published = new Set<string>();
+    if (isRecord(root.palettes)) {
+      for (const [segment, themes] of Object.entries(root.palettes)) {
+        if (!isRecord(themes)) continue;
+        for (const [theme, contexts] of Object.entries(themes)) {
+          if (!isRecord(contexts)) continue;
+          for (const [context, variants] of Object.entries(contexts)) {
+            if (!isRecord(variants) || !isRecord(variants.standard)) continue;
+            const { boxColor, borderColor } = variants.standard;
+            if (!isRecord(boxColor)) continue;
+            for (const [intent, emphases] of Object.entries(boxColor)) {
+              if (!isRecord(emphases)) continue;
+              const frameIntent =
+                intent === 'neutralComplementary'
+                  ? 'neutral'
+                  : intent === 'primaryComplementary'
+                    ? 'primary'
+                    : intent;
+              for (const [emphasis, states] of Object.entries(emphases)) {
+                // Derived Cards declare the coordinate before Container supplies its Rest fill.
+                if (
+                  !isRecord(states) ||
+                  (!contextFromDerivedContainer && states.rest === undefined)
+                )
+                  continue;
+                const keys = [segment, theme, context, emphasis];
+                const entryPath = `${path}.border.${keys.join('.')}`;
+                if (!published.has(entryPath) && read(policy, keys) === undefined) {
+                  issues.push(`${entryPath}: missing supported Card combination`);
+                }
+                published.add(entryPath);
+                const paint = read(borderColor, [frameIntent, emphasis, 'rest']);
+                if (paint === undefined) {
+                  issues.push(
+                    `${entryPath}: referenced borderColor Rest recipe is missing for ${frameIntent}`
+                  );
+                } else if (typeof paint !== 'string') {
+                  issues.push(
+                    `${entryPath}: border Rest must be a direct color, not a parent-state reference`
+                  );
+                }
+              }
+            }
           }
         }
-        const borderRest = read(root.palettes, [
-          segment,
-          theme,
-          context,
-          'standard',
-          'borderColor',
-          intent,
-          emphasis,
-          'rest'
-        ]);
-        if (borderRest !== undefined && typeof borderRest !== 'string') {
-          issues.push(
-            `${entryPath}: border Rest must be a direct color, not a parent-state reference`
-          );
-        }
-        const width = read(root, ['scales', 'borderWidth']);
-        if (
-          !(typeof width === 'number'
-            ? width > 0
-            : isRecord(width) && Object.values(width).some((v) => typeof v === 'number' && v > 0))
-        ) {
-          issues.push(`${entryPath}: positive borderWidth is required`);
-        }
-        const style = read(root, ['decorations', 'borderStyle']);
-        if (!style || style === 'none' || style === 'hidden')
-          issues.push(`${entryPath}: visible borderStyle is required`);
+      }
+    }
+    const visit = (entry: unknown, keys: string[]): void => {
+      const entryPath = [path, 'border', ...keys].join('.');
+      if (keys.length === 4) {
+        if (typeof entry !== 'boolean') issues.push(`${entryPath}: expected boolean`);
+        if (!published.has(entryPath)) issues.push(`${entryPath}: unpublished Card emphasis`);
         return;
       }
       if (!isRecord(entry)) {
@@ -490,46 +479,22 @@ function validateComponentOptions(
         undefined,
         CARD_THEME_KEYS,
         surfaceContexts,
-        Object.keys(CardIntentKeys),
         Object.keys(componentEmphasisBuckets)
-      ][depth];
+      ][keys.length];
       if (allowed) validateAllowedKeys(entry, allowed, entryPath, issues);
-      for (const [key, child] of Object.entries(entry)) visit(child, [...keys, key], depth + 1);
+      for (const [key, child] of Object.entries(entry)) visit(child, [...keys, key]);
     };
-    visit(adaptive, [], 0);
-
-    if (isRecord(root.palettes)) {
-      for (const [segment, themes] of Object.entries(root.palettes)) {
-        if (!isRecord(themes)) continue;
-        for (const [theme, contexts] of Object.entries(themes)) {
-          if (!isRecord(contexts)) continue;
-          for (const [context, variants] of Object.entries(contexts)) {
-            if (!isRecord(variants)) continue;
-            const palette = variants.standard;
-            if (!isRecord(palette) || !isRecord(palette.boxColor)) continue;
-            for (const [intent, emphases] of Object.entries(palette.boxColor)) {
-              if (!isRecord(emphases)) continue;
-              const frameIntent =
-                intent === 'neutralComplementary'
-                  ? 'neutral'
-                  : intent === 'primaryComplementary'
-                    ? 'primary'
-                    : intent;
-              for (const [emphasis, states] of Object.entries(emphases)) {
-                if (!isRecord(states) || states.rest === undefined) continue;
-                if (
-                  typeof read(adaptive, [segment, theme, context, frameIntent, emphasis]) !==
-                  'boolean'
-                ) {
-                  issues.push(
-                    `${path}.border.adaptive.${segment}.${theme}.${context}.${frameIntent}.${emphasis}: missing supported Card combination`
-                  );
-                }
-              }
-            }
-          }
-        }
+    visit(policy, []);
+    if (published.size) {
+      if (
+        !(typeof width === 'number'
+          ? width > 0
+          : isRecord(width) && Object.values(width).some((v) => typeof v === 'number' && v > 0))
+      ) {
+        issues.push(`${path}.border: positive borderWidth is required`);
       }
+      if (!style || style === 'none' || style === 'hidden')
+        issues.push(`${path}.border: visible borderStyle is required`);
     }
   }
 

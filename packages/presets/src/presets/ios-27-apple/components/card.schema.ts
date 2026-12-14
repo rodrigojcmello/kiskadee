@@ -78,32 +78,28 @@ export function createIos27AppleCardSchema({ c, segmentNames }: CreateIos27Apple
           )
         ])
       ),
-      border: {
-        defaultMode: 'adaptive',
-        adaptive: Object.fromEntries(
-          segmentNames.map((segment) => [
-            segment,
-            Object.fromEntries(
-              themes.map((theme) => [
-                theme,
-                Object.fromEntries(
-                  contexts.map((context) => [
-                    context,
-                    {
-                      neutral: { lowest: true, low: false, medium: false },
-                      primary: {
-                        medium: false,
-                        high: context === 'onVivid',
-                        highest: context === 'onVivid'
-                      }
-                    }
-                  ])
-                )
-              ])
-            )
-          ])
-        )
-      }
+      border: Object.fromEntries(
+        segmentNames.map((segment) => [
+          segment,
+          Object.fromEntries(
+            themes.map((theme) => [
+              theme,
+              Object.fromEntries(
+                contexts.map((context) => [
+                  context,
+                  {
+                    lowest: true,
+                    low: false,
+                    medium: false,
+                    high: context === 'onVivid',
+                    highest: context === 'onVivid'
+                  }
+                ])
+              )
+            ])
+          )
+        ])
+      )
     },
     effects: {
       shadow: {

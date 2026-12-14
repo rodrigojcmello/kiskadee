@@ -25,12 +25,12 @@ describe('Card border policy migration', () => {
     ['Sandbox', sandbox],
     ['Sandbox 2', sandbox2],
     ['Sandbox 3', sandbox3]
-  ] as const)('%s publishes a complete adaptive policy', (_name, schema) => {
+  ] as const)('%s publishes a complete emphasis policy', (_name, schema) => {
     const derived = isDerivedContainerComponent(schema.components.container!);
     const card = derived
       ? schema.components.card
       : resolveCardSurfaceSource(schema).components.card;
-    expect(card?.options?.border?.defaultMode).toBe('adaptive');
+    expect(card?.options?.border?.default?.light?.onSubtle).toBeDefined();
     expect(
       validateCardComponentContract(card, 'components.card', {
         contextFromDerivedContainer: derived
@@ -41,13 +41,10 @@ describe('Card border policy migration', () => {
   it('keeps borderless Rest defaults while exposing an existing visible manual recipe', () => {
     for (const [schema, intent, emphasis] of [
       [carbon, 'primary', 'highest'],
-      [ios, 'primary', 'high'],
-      [sandbox, 'neutral', 'medium'],
-      [sandbox2, 'primary', 'medium'],
-      [sandbox3, 'neutral', 'lowest']
+      [ios, 'primary', 'high']
     ] as const) {
       const card = schema.components.card!;
-      const policy = card.options!.border!.adaptive.default!.light!.onSubtle![intent]![emphasis];
+      const policy = card.options!.border.default!.light!.onSubtle![emphasis];
       const rest =
         card.elements.e1!.palettes!.default!.light!.onSubtle!.standard.borderColor![intent]![
           emphasis
@@ -57,6 +54,31 @@ describe('Card border policy migration', () => {
         ? resolveContourReference(rest, 'default', schema.global?.contours)
         : rest;
       expect(color).toMatch(/^#[0-9a-f]{6}(?!00$)(?:[0-9a-f]{2})?$/i);
+    }
+  });
+
+  it.each([
+    sandbox,
+    sandbox2,
+    sandbox3
+  ])('keeps all Sandbox borders visible in every context', (schema) => {
+    const policy = schema.components.card!.options!.border.default!;
+    for (const theme of ['light', 'dark'] as const)
+      for (const context of ['onSubtle', 'onVivid'] as const)
+        expect(policy[theme]![context]).toEqual({
+          lowest: true,
+          low: true,
+          medium: true,
+          high: true,
+          highest: true
+        });
+  });
+
+  it('shares the vivid Darker Highest decision across both Fluent segments', () => {
+    for (const segment of ['default', 'teams'] as const) {
+      const darker = fluent.components.card!.options!.border[segment]!.darker!;
+      expect(darker.onVivid!.highest).toBe(true);
+      expect(darker.onSubtle!.highest).toBe(false);
     }
   });
 });

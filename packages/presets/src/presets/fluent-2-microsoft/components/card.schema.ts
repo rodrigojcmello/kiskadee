@@ -518,39 +518,18 @@ export function createFluent2MicrosoftCardSchema({
   const result = splitCardSurfaceSchema<never>({
     options: {
       border: {
-        defaultMode: 'adaptive',
-        adaptive: {
-          default: {
-            light: {
-              onSubtle: {
-                neutral: { lowest: true, low: true, medium: true, high: true },
-                primary: { lowest: true, low: true, medium: true, high: true, highest: false }
-              },
-              onVivid: {
-                neutral: { lowest: false, low: false, medium: false, high: false },
-                primary: { lowest: false, low: false, medium: false, high: false, highest: true }
-              }
-            },
-            dark: {
-              onSubtle: {
-                neutral: { lowest: true, low: false, medium: false },
-                primary: { lowest: true, medium: false, highest: false }
-              },
-              onVivid: {
-                neutral: { lowest: false, low: false, medium: false },
-                primary: { lowest: false, medium: false, highest: true }
-              }
-            },
-            darker: {
-              onSubtle: {
-                neutral: { lowest: true, low: false, medium: false, highest: false },
-                primary: { lowest: true, medium: false, highest: false }
-              },
-              onVivid: {
-                neutral: { lowest: false, low: false, medium: false, highest: false },
-                primary: { lowest: false, medium: false, highest: true }
-              }
-            }
+        default: {
+          light: {
+            onSubtle: { lowest: true, low: true, medium: true, high: true, highest: false },
+            onVivid: { lowest: false, low: false, medium: false, high: false, highest: true }
+          },
+          dark: {
+            onSubtle: { lowest: true, low: false, medium: false, highest: false },
+            onVivid: { lowest: false, low: false, medium: false, highest: true }
+          },
+          darker: {
+            onSubtle: { lowest: true, low: false, medium: false, highest: false },
+            onVivid: { lowest: false, low: false, medium: false, highest: true }
           }
         }
       }

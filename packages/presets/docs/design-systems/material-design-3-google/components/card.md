@@ -81,7 +81,7 @@ Dragged behavior and checked-icon composition are outside this color-mapping del
 
 ## Validation
 
-Card border authorship now uses `defaultMode: adaptive` and retains the existing
+Card border authorship uses the shared emphasis map and retains the existing
 Light/Dark context decisions and colors. The migration changes no Material token.
 
 

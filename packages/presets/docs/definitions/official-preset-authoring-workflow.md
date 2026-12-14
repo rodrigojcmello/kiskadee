@@ -125,7 +125,8 @@ and the [Fluent example](../design-systems/fluent-2-microsoft/components/button.
 for the supported policy and its canonical reference surfaces.
 Separator profiles share this palette grammar. Foreground profiles also carry the variant below
 Surface Context, with inheritance by whole emphasis/state map; their Standard/Deep profile axis
-remains independent. Contour catalogs retain their existing coordinate grammar; `options.border.adaptive` retains its boolean map grammar.
+remains independent. Contour catalogs retain their existing coordinate grammar.
+Card uses one `options.border` boolean per segment, theme, consumed context and emphasis.
 
 The surrounding canvas and the component treatment are independent contracts:
 

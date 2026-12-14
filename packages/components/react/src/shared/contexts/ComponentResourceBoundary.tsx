@@ -2,7 +2,10 @@ import { acquirePointerModality } from '@kiskadee/runtime/pointer-modality';
 import { type ComponentType, createElement, forwardRef, type ReactNode, useEffect } from 'react';
 import { useKiskadee } from './KiskadeeContext.tsx';
 import { useComponentClassMapResolution } from './useComponentClassMap.ts';
-import { useLoadedComponentArtifact } from './useLoadedComponentArtifact.ts';
+import {
+  IncompatibleCardMetadataError,
+  useLoadedComponentArtifact
+} from './useLoadedComponentArtifact.ts';
 
 const isMetadata = (value: unknown): value is { component: string } =>
   Boolean(value && typeof value === 'object' && 'component' in value);
@@ -29,7 +32,9 @@ export function ComponentResourceBoundary({
   if (metadata.error || map.error)
     return (
       <span role="alert">
-        Unable to load component.{' '}
+        {metadata.error instanceof IncompatibleCardMetadataError
+          ? metadata.error.message
+          : 'Unable to load component.'}{' '}
         <button
           type="button"
           onClick={() => {

@@ -16,6 +16,12 @@ const listeners = new Map<string, Set<() => void>>();
 const pendingLoads = new Set<string>();
 const serverSnapshot = () => PENDING;
 
+export class IncompatibleCardMetadataError extends Error {
+  constructor() {
+    super('Legacy border policy. Regenerate Card artifacts with the current Web Builder.');
+  }
+}
+
 function metadataEnvelopeError(value: unknown, componentName: string): Error | undefined {
   if (value === undefined) return undefined;
   if (
@@ -30,6 +36,21 @@ function metadataEnvelopeError(value: unknown, componentName: string): Error | u
     return new Error(
       `Component metadata does not match the requested "${componentName}" component.`
     );
+  }
+  // Both policy shapes used format 3. The old mode could override the compiled Rest flag.
+  if (componentName === 'card' && 'options' in value) {
+    const options = value.options;
+    if (options && typeof options === 'object' && 'border' in options) {
+      const border = options.border;
+      if (
+        border &&
+        typeof border === 'object' &&
+        'defaultMode' in border &&
+        typeof border.defaultMode === 'string'
+      ) {
+        return new IncompatibleCardMetadataError();
+      }
+    }
   }
   return undefined;
 }

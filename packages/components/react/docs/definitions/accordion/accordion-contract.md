@@ -48,7 +48,7 @@ Every emphasis uses a rounded Card frame. Fluent Light supports `lowest`, `low`,
 An explicit `panelEmphasis` selects the Container body independently. Card and Container share the same neutral Rest surface source. No intent prop is exposed; the composition is neutral.
 Unavailable emphases render no Accordion rather than substituting another recipe.
 
-`border` and `shadow` reuse the exact Card prop types: boolean/adaptive for border,
+`border` and `shadow` reuse the exact Card prop types: boolean for border,
 boolean or a fixed global level for shadow. Defaults are border on and shadow off.
 Only the frame receives them; the trigger has neither its own border nor shadow.
 Changing appearance preserves mounted children.

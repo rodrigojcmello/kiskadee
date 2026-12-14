@@ -27,6 +27,25 @@ precedents to evaluate, not templates that override a new component's semantics.
 
 For the source of a preset color, follow the [tonal origin contract](../../packages/presets/docs/definitions/tonal-color-contract.md#theme-of-origin) and the [official authoring workflow](../../packages/presets/docs/definitions/official-preset-authoring-workflow.md).
 
+## Preset defaults and instance overrides
+
+The Schema owns a preset's canonical decisions. Omitting a public override preserves the
+decision for the current context. Supplying a prop affects only that instance. Showcase
+controls start with the prop omitted unless an example explicitly demonstrates an override.
+Keep capability discovery separate from selecting a default among available recipes.
+
+Before introducing a mode above an authored map, identify which independent decision
+it represents. A switch that merely masks the map creates two competing defaults.
+Keep an axis only when the decision varies along it. Different colors can share a
+visibility rule.
+
+For example, Card formerly allowed `defaultMode: 'always'` to mask a hidden Medium
+border in `border.adaptive.default.light.onSubtle.neutral.medium`. Now
+`border.default.light.onSubtle.medium = false` directly defines Rest visibility
+for every supported intent. The consumer can request a visible border on one Card
+with `border={true}`. The preset still owns each intent's color and available emphases.
+See the [Card schema rules](../../packages/presets/docs/definitions/schema-rules/card.schema-rules.md).
+
 ## Strategies compose
 
 Composition strategies are not mutually exclusive. One concern may require a public component, a

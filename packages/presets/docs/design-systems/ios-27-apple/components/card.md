@@ -110,8 +110,8 @@ blue can therefore produce onSubtle against black. The Apple source colors remai
 
 ## Interaction, Border, And Geometry
 
-The Card border now publishes `defaultMode: adaptive` with its prior contextual
-visibility choices. Primary High and Highest onSubtle remain adaptively borderless;
+The Card border uses the shared emphasis map with its prior contextual
+visibility choices. Primary High and Highest onSubtle remain borderless by default;
 their existing neutral contour is available when a static Card explicitly requests
 a border. This is a Kiskadee presentation option, not a new Apple border token.
 

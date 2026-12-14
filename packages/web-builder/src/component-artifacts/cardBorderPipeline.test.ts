@@ -26,27 +26,22 @@ describe('Card border pipeline', () => {
     const border = keys.reduceRight<unknown>((value, key) => ({ [key]: value }), false);
     const invalid = {
       ...resolvedCard,
-      options: { border: { defaultMode: 'adaptive', adaptive: border } }
+      options: { border }
     };
     expect(validateCardComponentContract(invalid).length).toBeGreaterThan(0);
   });
   it('validates every declared recipe and rejects missing coverage', () => {
     expect(validateCardComponentContract(resolvedCard)).toEqual([]);
-    const invalidMode = structuredClone(resolvedCard);
-    (invalidMode.options!.border as { defaultMode: string }).defaultMode = 'automatic';
-    expect(
-      validateCardComponentContract(invalidMode).some((issue) => issue.includes('defaultMode'))
-    ).toBe(true);
     const invalid = structuredClone(resolvedCard);
     delete invalid.elements.e1!.scales!.borderWidth;
     expect(
       validateCardComponentContract(invalid).some((issue) => issue.includes('borderWidth'))
     ).toBe(true);
     const missingPolicy = structuredClone(resolvedCard);
-    delete missingPolicy.options!.border!.adaptive.default!.light!.onSubtle!.neutral!.medium;
+    delete missingPolicy.options!.border.default!.light!.onSubtle!.medium;
     expect(
       validateCardComponentContract(missingPolicy).some((issue) =>
-        issue.includes('neutral.medium: missing supported Card combination')
+        issue.includes('onSubtle.medium: missing supported Card combination')
       )
     ).toBe(true);
     const missingRecipe = structuredClone(resolvedCard);
@@ -62,16 +57,15 @@ describe('Card border pipeline', () => {
     ).toBe(true);
   });
 
-  it('publishes the default mode separately from the adaptive decision', () => {
-    const altered = withPrebuiltTestSurfaces(structuredClone(schema));
-    altered.components.card!.options!.border!.defaultMode = 'always';
-    expect(validateCardComponentContract(altered.components.card)).toEqual([]);
-    expect(buildCardComponentArtifact(altered)?.options.border?.defaultMode).toBe('always');
-    altered.components.card!.options!.border!.defaultMode = 'never';
-    expect(
-      buildCardComponentArtifact(altered)?.options.border?.adaptive.default?.light?.onSubtle
-        ?.neutral?.medium
-    ).toBe(true);
+  it('publishes one shared decision per emphasis', () => {
+    const border = buildCardComponentArtifact(withPrebuiltTestSurfaces(schema))?.options.border;
+    expect(border?.default?.light?.onSubtle).toEqual({
+      lowest: true,
+      low: true,
+      medium: true,
+      high: true,
+      highest: false
+    });
   });
 
   it('keeps Rest paint opt-in and all CardAction deltas in the regular palette', () => {
@@ -92,14 +86,23 @@ describe('Card border pipeline', () => {
     for (const theme of ['light', 'dark', 'darker'] as const) {
       for (const context of ['onSubtle', 'onVivid'] as const) {
         for (const intent of ['neutral', 'primary'] as const) {
-          const levels = resolvedCard.options!.border!.adaptive.default![theme]![context]![intent]!;
+          const levels = resolvedCard.options!.border.default![theme]![context]!;
           const element = result.palettes[`default.${theme}`].card as {
             e1: import('@kiskadee/core').ClassNameByElementJSON;
           };
           for (const [emphasis, enabled] of Object.entries(levels)) {
             const bucket =
               componentEmphasisBuckets[emphasis as keyof typeof componentEmphasisBuckets];
-            const recipe = element.e1.b![surfaceContextBuckets[context]]!.s![intent]![bucket]!;
+            const recipe = element.e1.b![surfaceContextBuckets[context]]!.s![intent]![bucket];
+            const paint =
+              resolvedCard.elements.e1!.palettes!.default![theme]![context]!.standard.borderColor![
+                intent
+              ]!;
+            if (!Object.hasOwn(paint, emphasis)) {
+              expect(recipe).toBeUndefined();
+              continue;
+            }
+            if (!recipe) throw new Error(`Missing ${intent} ${emphasis} border`);
             expect(recipe.adaptive).toBe(enabled);
             expect(recipe.off).toBe(names['borderColor__#00000000']);
             expect(recipe.on).not.toContain('__');

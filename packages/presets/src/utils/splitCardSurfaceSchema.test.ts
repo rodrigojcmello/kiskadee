@@ -16,12 +16,9 @@ describe('splitCardSurfaceSchema color variants', () => {
     const components = splitCardSurfaceSchema({
       options: {
         border: {
-          defaultMode: 'adaptive',
-          adaptive: {
-            default: {
-              light: {
-                onSubtle: { primary: { high: false } }
-              }
+          default: {
+            light: {
+              onSubtle: { high: false }
             }
           }
         }
@@ -78,8 +75,7 @@ describe('splitCardSurfaceSchema color variants', () => {
     const components = splitCardSurfaceSchema({
       options: {
         border: {
-          defaultMode: 'adaptive',
-          adaptive: { default: { light: { onSubtle: { neutral: { low: false } } } } }
+          default: { light: { onSubtle: { low: false } } }
         }
       },
       elements: {

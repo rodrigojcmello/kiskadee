@@ -159,24 +159,15 @@ export function createCarbonIbmCardSchema({ c }: { c: CarbonIbmColorResolver }) 
     options: {
       canonicalSurfaces: { default: Object.fromEntries(themes.map((theme) => [theme, catalog])) },
       border: {
-        defaultMode: 'adaptive',
-        adaptive: {
-          default: Object.fromEntries(
-            themes.map((theme) => [
-              theme,
-              {
-                onSubtle: {
-                  neutral: Object.fromEntries(levels.map((x) => [x, true])),
-                  primary: { ...Object.fromEntries(levels.map((x) => [x, true])), highest: false }
-                },
-                onVivid: {
-                  neutral: Object.fromEntries(levels.map((x) => [x, true])),
-                  primary: { ...Object.fromEntries(levels.map((x) => [x, true])), highest: true }
-                }
-              }
-            ])
-          )
-        }
+        default: Object.fromEntries(
+          themes.map((theme) => [
+            theme,
+            {
+              onSubtle: { ...Object.fromEntries(levels.map((x) => [x, true])), highest: false },
+              onVivid: { ...Object.fromEntries(levels.map((x) => [x, true])), highest: true }
+            }
+          ])
+        )
       }
     },
     effects: {

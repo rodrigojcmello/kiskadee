@@ -47,8 +47,8 @@ applies in both surrounding contexts; it does not introduce automatic nested-lay
 
 ## Deferred capabilities
 
-The Card border now publishes `defaultMode: adaptive` with the previous contextual
-visibility choices. Primary Highest onSubtle remains adaptively borderless; its
+The Card border uses the shared emphasis map with the previous contextual
+visibility choices. Primary Highest onSubtle remains borderless by default; its
 existing `border-interactive` color is available when a static Card explicitly
 requests a border. No new Carbon color or layer relationship is introduced.
 

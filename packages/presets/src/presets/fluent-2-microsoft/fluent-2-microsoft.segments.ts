@@ -9,18 +9,8 @@ export function withTeamsPalettes<T>(base: T, teams: T): T {
   const candidate = teams as Record<string, unknown>;
   for (const [key, value] of Object.entries(result)) {
     if (key === 'colors') continue;
-    if (key === 'border') {
-      const source = candidate[key] as { adaptive?: { default?: unknown } } | undefined;
-      const current = value as { adaptive?: object };
-      if (source?.adaptive?.default && current.adaptive) {
-        result[key] = {
-          ...current,
-          adaptive: { ...current.adaptive, teams: source.adaptive.default }
-        };
-      }
-      continue;
-    }
     if (
+      key === 'border' ||
       key === 'palettes' ||
       key === 'contentSurfaceContext' ||
       key === 'contentRegionSurfaceContext' ||

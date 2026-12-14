@@ -38,7 +38,7 @@ When two surface entries resolve to the same normalized color, only the first is
 base swatch catalog. Background composition opts out of this deduplication to retain same-intent
 fallbacks even when their colors match. Scenarios must not be deduplicated by canvas
 color: two scenarios can share a canvas while selecting different supporting Cards. Supporting
-Cards explicitly request the preset's adaptive border policy; scenario metadata selects
+Cards omit the border override by default. Scenario metadata selects
 surfaces and swatch presentation only. An explicit border override on an example takes
 precedence. Sparse intent
 tracks remain valid: a preset may publish `primary.highest` without inventing `primary.high`.
@@ -113,7 +113,7 @@ coordinates, not CSS paint: Card consumes Container's Rest fill while keeping it
 geometry. Button and Switch support cards, default Slider/TextField cards, Dropdown/Select/Separator
 cards and other supporting surfaces consume the same selection. An absent Card surface produces
 an unpainted content wrapper instead of inventing a fallback color.
-The inherited surface context selects the preset's adaptive border decision. A directly
+The inherited surface context selects the preset's border decision. A directly
 supplied `border` prop still takes precedence for demonstrations that intentionally force
 visibility. In Fluent Light, this keeps a white comparison Card borderless on a vivid blue
 canvas while bordering the related blue Card on that canvas.

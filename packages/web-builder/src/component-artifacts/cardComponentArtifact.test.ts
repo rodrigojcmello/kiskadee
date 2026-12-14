@@ -13,11 +13,8 @@ function createSchema(): Schema {
       card: {
         options: {
           border: {
-            defaultMode: 'adaptive',
-            adaptive: {
-              default: {
-                light: { onSubtle: { neutral: { low: true }, primary: { highest: false } } }
-              }
+            default: {
+              light: { onSubtle: { low: true, highest: false } }
             }
           },
           canonicalSurfaces: {
@@ -71,11 +68,8 @@ describe('buildCardComponentArtifact', () => {
       component: 'card',
       options: {
         border: {
-          defaultMode: 'adaptive',
-          adaptive: {
-            default: {
-              light: { onSubtle: { neutral: { low: true }, primary: { highest: false } } }
-            }
+          default: {
+            light: { onSubtle: { low: true, highest: false } }
           }
         },
         canonicalSurfaces: {

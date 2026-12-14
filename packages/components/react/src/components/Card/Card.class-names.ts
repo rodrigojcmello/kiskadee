@@ -1,5 +1,4 @@
 import {
-  type CardBorderMode,
   type CardIntent,
   type CardRadiusMode,
   type CardSurfaceIntent,
@@ -84,7 +83,6 @@ export function resolveCardClassNames({
   radius,
   shadow,
   border,
-  borderDefaultMode,
   clipContent,
   emphasis,
   intent,
@@ -98,7 +96,6 @@ export function resolveCardClassNames({
   radius: CardVisualProps['radius'];
   shadow: CardVisualProps['shadow'] | CardActionVisualProps['shadow'];
   border?: CardVisualProps['border'];
-  borderDefaultMode?: CardBorderMode;
   clipContent?: CardVisualProps['clipContent'];
   emphasis: CardVisualProps['emphasis'];
   intent: CardVisualProps['intent'];
@@ -124,24 +121,14 @@ export function resolveCardClassNames({
     e1?.b?.[surfaceContextBuckets[surfaceContext]]?.s?.[frameIntent]?.[
       componentEmphasisBuckets[resolvedEmphasis]
     ];
-  const borderMode =
-    border === true
-      ? 'always'
-      : border === false
-        ? 'never'
-        : (border ?? borderDefaultMode ?? 'adaptive');
-  const borderEnabled =
-    borderMode === 'adaptive' ? borderRecipe?.adaptive : borderMode === 'always';
+  const borderEnabled = border ?? borderRecipe?.adaptive;
   const borderClass = borderRecipe
     ? borderEnabled
       ? borderRecipe.on
       : borderRecipe.off
     : undefined;
-  const hideBorder = action
-    ? borderMode === 'never'
-    : borderRecipe
-      ? borderEnabled === false
-      : borderMode === 'never';
+  // CardAction keeps its interaction paint unless explicitly suppressed.
+  const hideBorder = action ? border === false : borderEnabled === false;
 
   return {
     classNames: {

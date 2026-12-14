@@ -136,3 +136,52 @@ it('renders SSR from the supplied component handoff without an aggregate fetch',
     )
   ).toContain('Server ready');
 });
+
+const cardMetadata = (border: unknown) => ({
+  formatVersion: 3,
+  component: 'card',
+  options: { border }
+});
+
+function cardBoundary(value: KiskadeeContextValue) {
+  return (
+    <KiskadeeContext.Provider value={value}>
+      <ComponentResourceBoundary component="card">
+        <span>Card ready</span>
+      </ComponentResourceBoundary>
+    </KiskadeeContext.Provider>
+  );
+}
+
+it.each([
+  'always',
+  'never',
+  'adaptive'
+])('rejects a legacy Card %s preload before SSR', (defaultMode) => {
+  const legacy = cardMetadata({
+    defaultMode,
+    adaptive: {
+      default: { light: { onSubtle: { neutral: { medium: defaultMode !== 'always' } } } }
+    }
+  });
+  const html = renderToString(cardBoundary({ ...context, componentArtifacts: { card: legacy } }));
+  expect(html).toContain('Regenerate Card artifacts');
+  expect(html).not.toContain('Card ready');
+});
+
+it('evicts incompatible Card metadata and accepts a regenerated policy on retry', async () => {
+  const load = vi
+    .fn()
+    .mockResolvedValueOnce(cardMetadata({ defaultMode: 'never', adaptive: {} }))
+    .mockResolvedValue(cardMetadata({ default: { light: { onSubtle: { medium: true } } } }));
+  render(
+    cardBoundary({ ...context, designSystem: 'card-policy-retry', loadComponentArtifact: load })
+  );
+  await waitFor(() =>
+    expect(screen.getByRole('alert').textContent).toContain('Regenerate Card artifacts')
+  );
+  expect(screen.queryByText('Card ready')).toBeNull();
+  await act(async () => screen.getByRole('button', { name: 'Retry' }).click());
+  expect(await screen.findByText('Card ready')).toBeTruthy();
+  expect(load).toHaveBeenCalledTimes(2);
+});

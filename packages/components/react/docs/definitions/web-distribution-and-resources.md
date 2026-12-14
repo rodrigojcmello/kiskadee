@@ -28,7 +28,10 @@ reject; hosts must not convert network, HTTP or JSON errors into resolved `undef
 Failed promises are evicted. Successful absence remains cached until the artifact version changes.
 Component metadata and class-map envelopes require `formatVersion: 3`. Metadata validation is
 shared by every component adapter, including supplied preloads; incompatible envelopes cannot
-reach the component. Defined class-map envelopes must identify the requested component and contain
+reach the component. Older format-3 Card metadata with a string `options.border.defaultMode`
+is incompatible because that mode could override the boolean in the class map. Regenerate
+Card metadata and class maps together and replace any preloaded copies before upgrading.
+Defined class-map envelopes must identify the requested component and contain
 an object map; only `undefined` represents normal absence. Loaded envelopes are validated before their promises settle in the cache,
 so format failures expose the same error/retry flow as transport failures instead of becoming
 permanently cached successes. Retry fetches the rejected resource again and preserves successful

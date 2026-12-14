@@ -462,9 +462,9 @@ export function generateClassNamesMapSplit(
                       for (const tone of tones) {
                         const borderAdaptive =
                           componentName === 'card' && elementName === 'e1'
-                            ? options?.cardBorderPolicy?.adaptive?.[segmentName]?.[
+                            ? options?.cardBorderPolicy?.[segmentName]?.[
                                 themeName as 'light' | 'dark' | 'darker'
-                              ]?.[surfaceContext]?.[sem as 'neutral' | 'primary']?.[tone]
+                              ]?.[surfaceContext]?.[tone]
                             : undefined;
                         if (borderAdaptive !== undefined && styleKey.startsWith('borderColor__')) {
                           const contextBucket = surfaceContextBuckets[surfaceContext];

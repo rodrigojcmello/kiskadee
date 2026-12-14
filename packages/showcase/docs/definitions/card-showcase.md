@@ -10,8 +10,8 @@ missing or similar visual treatments visible before a new border or surface mech
    substituting a neighboring emphasis. Unavailable articles are hidden in the single-column layout
    below 480px of route width. The active canvas context determines availability.
    Independent controls inside the supporting Card select border and shadow for this matrix only.
-   Border starts at **Adaptive** and offers Show, Hide and Preset default. Adaptive passes
-   `border="adaptive"` explicitly, regardless of `options.border.defaultMode`.
+   Both Surfaces and Interaction start Border at **Default**, omitting the override.
+   Show passes true and Hide passes false. The two selectors are independent.
    Shadow starts at **Default** (omitted, so the optional effect stays off) and offers Show and
    Hide. Changing either control preserves the other. A published shadow recipe identifies which
    effect Show activates; publishing the recipe does not enable it automatically. The controls

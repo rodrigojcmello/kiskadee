@@ -48,25 +48,17 @@ export function createSandboxCardSchema(_args: {
     options: {
       canonicalSurfaces: { default: { light: catalog, dark: catalog } },
       border: {
-        defaultMode: 'always',
-        adaptive: {
-          default: Object.fromEntries(
-            ['light', 'dark'].map((theme) => [
-              theme,
-              Object.fromEntries(
-                ['onSubtle', 'onVivid'].map((surface) => [
-                  surface,
-                  Object.fromEntries(
-                    ['neutral', 'primary'].map((intent) => [
-                      intent,
-                      Object.fromEntries(levels.map((level) => [level, true]))
-                    ])
-                  )
-                ])
-              )
-            ])
-          )
-        }
+        default: Object.fromEntries(
+          ['light', 'dark'].map((theme) => [
+            theme,
+            Object.fromEntries(
+              ['onSubtle', 'onVivid'].map((context) => [
+                context,
+                Object.fromEntries(levels.map((level) => [level, true]))
+              ])
+            )
+          ])
+        )
       }
     },
     elements: {

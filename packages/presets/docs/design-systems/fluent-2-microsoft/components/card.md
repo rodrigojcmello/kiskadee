@@ -419,17 +419,16 @@ change only if they explicitly reference it.
 The optional Light Primary Separator now references this contour onSubtle; its
 onVivid companion is documented in [Separator evidence](separator.md#optional-primary-composition-line-2026-09-24).
 
-### Adaptive border visibility (2026-09-24)
+### Border visibility by emphasis (2026-12-14)
 
-The user approved a Kiskadee calibration of Light Rest visibility using the existing
-boundary colors. `options.border.defaultMode` is `adaptive`; the adaptive map selects
-visibility by segment, theme, consumed context, base Card intent and emphasis.
+The approved Kiskadee policy shares Rest visibility across intents for each segment,
+theme, consumed context and emphasis. Boundary colors remain intent-specific.
 On Light/onSubtle, Neutral and Primary Lowest/Low/Medium/High display their authored
 borders, while Primary Highest remains borderless. On Light/onVivid, subtle Cards
 remain borderless and Primary Highest displays its white-alpha boundary.
-Dark and Darker retain their previous adaptive booleans. This changes no border
-color, surface fill, shadow recipe or interaction color. CardAction shares the
-adaptive Rest decision; its interactive state recipes remain unchanged for a
+Darker/onVivid Highest now shows the existing Neutral boundary in Microsoft and
+Teams, matching Primary visibility. All other visibility choices are preserved.
+CardAction shares the Rest decision and retains its interaction deltas for a
 later dedicated review. This is a Kiskadee composition policy, not an upstream
 Fluent Card border specification.
 

@@ -93,6 +93,17 @@ const shadowLevelLabels: Record<ElementSizeValue, string> = {
   's:lg:5': 'Large 5'
 };
 
+type BorderChoice = 'preset' | 'always' | 'never';
+const borderOptions: { value: BorderChoice; label: string }[] = [
+  { value: 'preset', label: 'Default' },
+  { value: 'always', label: 'Show' },
+  { value: 'never', label: 'Hide' }
+];
+
+function borderOverride(choice: BorderChoice) {
+  return choice === 'preset' ? undefined : choice === 'always';
+}
+
 const cardIntentLabels: Record<CardIntent, string> = {
   neutral: 'Neutral',
   support: 'Support',
@@ -387,19 +398,14 @@ export function Card() {
   const [interactionLocked, setInteractionLocked] = React.useState(true);
   const [radiusOverride, setRadius] = React.useState<CardRadiusMode>();
   const radius = radiusOverride ?? defaultRadius;
-  const [surfaceBorderMode, setSurfaceBorderMode] = React.useState<
-    'adaptive' | 'always' | 'never' | 'preset'
-  >('adaptive');
+  const [surfaceBorderMode, setSurfaceBorderMode] = React.useState<BorderChoice>('preset');
   const [surfaceShadowMode, setSurfaceShadowMode] = React.useState<'preset' | 'always' | 'never'>(
     'preset'
   );
-  const [interactionBorderMode, setInteractionBorderMode] = React.useState<
-    'adaptive' | 'always' | 'never'
-  >('adaptive');
+  const [interactionBorderMode, setInteractionBorderMode] = React.useState<BorderChoice>('preset');
   const [interactionShadow, setInteractionShadow] = React.useState(true);
   const [buttonShadow, setButtonShadow] = React.useState(false);
-  const interactionBorder =
-    interactionBorderMode === 'adaptive' ? 'adaptive' : interactionBorderMode === 'always';
+  const interactionBorder = borderOverride(interactionBorderMode);
   const cardShadowBucket = cardClassesMap?.e1?.e?.h;
   const hasCardActionShadow = Boolean(
     typeof cardShadowBucket === 'string' ? cardShadowBucket : cardShadowBucket?.all
@@ -425,12 +431,7 @@ export function Card() {
     });
   }, [cardClassesMap]);
   const semanticSamples = React.useMemo(() => resolveCardSemanticSamples(cardState), [cardState]);
-  const surfaceBorder =
-    surfaceBorderMode === 'preset'
-      ? undefined
-      : surfaceBorderMode === 'adaptive'
-        ? 'adaptive'
-        : surfaceBorderMode === 'always';
+  const surfaceBorder = borderOverride(surfaceBorderMode);
   const surfaceShadow = surfaceShadowMode === 'preset' ? undefined : surfaceShadowMode === 'always';
   const comparisonSample =
     semanticSamples.find(
@@ -556,12 +557,7 @@ export function Card() {
                         label="Border"
                         width={160}
                         value={surfaceBorderMode}
-                        options={[
-                          { value: 'adaptive', label: 'Adaptive' },
-                          { value: 'always', label: 'Show' },
-                          { value: 'never', label: 'Hide' },
-                          { value: 'preset', label: 'Preset default' }
-                        ]}
+                        options={borderOptions}
                         onValueChange={(value) =>
                           setSurfaceBorderMode(value as typeof surfaceBorderMode)
                         }
@@ -851,11 +847,7 @@ export function Card() {
                       label="Border"
                       width={140}
                       value={interactionBorderMode}
-                      options={[
-                        { value: 'adaptive', label: 'Adaptive' },
-                        { value: 'always', label: 'Show' },
-                        { value: 'never', label: 'Hide' }
-                      ]}
+                      options={borderOptions}
                       onValueChange={(value) =>
                         setInteractionBorderMode(value as typeof interactionBorderMode)
                       }

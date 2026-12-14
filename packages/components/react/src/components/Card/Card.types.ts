@@ -35,8 +35,8 @@ export type CardBaseVisualProps = {
   emphasis?: ComponentEmphasis;
   /** Semantic color family to use on the Card root. Card v1 starts with 'neutral'. */
   intent?: CardIntent;
-  /** Omitted follows the preset; adaptive uses its authored surface policy. */
-  border?: boolean | 'adaptive';
+  /** Omit to follow the preset's context and emphasis. A boolean overrides this instance. */
+  border?: boolean;
   /** Clip overflowing content to the Card boundary without changing its spacing. */
   clipContent?: boolean;
 };
