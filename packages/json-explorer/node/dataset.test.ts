@@ -1,8 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { fluentButtonConfig, loadFluentButtonReference } from '../examples/fluent-button.ts';
-import type { InspectionModel, TypeDefinition } from '../src/model/inspection.ts';
+import type {
+  InspectionDataset,
+  InspectionModel,
+  TypeDefinition
+} from '../src/model/inspection.ts';
+import {
+  createRootNode,
+  getNavigationDefinition,
+  getNodeChildren,
+  getTypeSummary
+} from '../src/model/navigation.ts';
 import { assertJsonValue, prepareDataset } from './dataset.ts';
-import { extractInspectionModel } from './extract.ts';
 
 function structure(model: InspectionModel, definition: TypeDefinition): TypeDefinition {
   if (definition.kind !== 'union') return definition;
@@ -17,9 +26,20 @@ function child(model: InspectionModel, definition: TypeDefinition, key: string) 
   return structure(model, model.definitions[property!.typeId]);
 }
 
-describe('Fluent Button inspection', () => {
+// Type extraction builds a TypeScript program. Share one real dataset per adapter mode.
+describe('Fluent Button type-only inspection', () => {
+  let data: InspectionDataset;
+  beforeAll(async () => {
+    const { referenceAdapter: _adapter, ...target } = fluentButtonConfig;
+    data = await prepareDataset(target);
+  });
+
+  it('can prepare type-only data without invoking a reference adapter', () => {
+    expect(data).not.toHaveProperty('reference');
+  });
+
   it('reads the current contract with the Teams generic and full finite maps', () => {
-    const model = extractInspectionModel(fluentButtonConfig);
+    const { model } = data;
     const root = model.definitions[model.root.typeId];
     expect(root.properties?.map((item) => item.key)).toEqual([
       'contentSurfaceContext',
@@ -49,9 +69,15 @@ describe('Fluent Button inspection', () => {
     expect(model.diagnostics).toEqual([]);
     expect(Object.keys(model.definitions).length).toBeLessThan(1000);
   });
+});
+
+describe('Fluent Button reference inspection', () => {
+  let data: InspectionDataset;
+  beforeAll(async () => {
+    data = await prepareDataset(fluentButtonConfig);
+  });
 
   it('loads the authoritative preset reference without building Web artifacts', async () => {
-    const data = await prepareDataset(fluentButtonConfig);
     const reference = data.reference as Record<string, any>;
     expect(Object.keys(reference)).toHaveLength(4);
     expect(Object.keys(reference.options)).toHaveLength(9);
@@ -68,10 +94,35 @@ describe('Fluent Button inspection', () => {
     expect(await loadFluentButtonReference()).toEqual(data.reference);
   });
 
-  it('can prepare type-only data without invoking a reference adapter', async () => {
-    const { referenceAdapter: _adapter, ...target } = fluentButtonConfig;
-    const data = await prepareDataset(target);
-    expect(data).not.toHaveProperty('reference');
+  it('does not paint the direct-state form as provided for an intent-keyed Button palette', () => {
+    const { model, reference } = data;
+    let node = createRootNode(model, reference);
+    for (const key of [
+      'elements',
+      'e1',
+      'palettes',
+      'default',
+      'light',
+      'onVivid',
+      'standard',
+      'boxColor'
+    ]) {
+      const child = getNodeChildren(model, node).find((candidate) => candidate.label === key);
+      if (!child) throw new Error(`Missing real Button property ${key}.`);
+      node = child;
+    }
+    const forms = getNodeChildren(model, node);
+    expect(forms).toHaveLength(2);
+    expect(getTypeSummary(model, node)).toBe('2 allowed forms');
+    const direct = forms.find((form) =>
+      getNavigationDefinition(model, form).properties?.some((p) => p.key === 'rest' && !p.optional)
+    );
+    expect(direct?.reference).toEqual({ kind: 'none', applicable: false, scope: 'alternative' });
+    const provided = forms.filter((form) => form.reference.kind === 'value');
+    expect(provided).toHaveLength(1);
+    expect(
+      getNodeChildren(model, provided[0]).find((child) => child.label === 'primary')?.reference.kind
+    ).toBe('value');
   });
 });
 

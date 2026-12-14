@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createStrictPresetColorResolver } from '../../../utils/presetColor.ts';
-import { referenceColor } from '../fluent-2-microsoft.color.ts';
+import { exactColor, referenceColor } from '../fluent-2-microsoft.color.ts';
 import { fluent2MicrosoftColorEvidence } from '../fluent-2-microsoft.color-evidence.ts';
 import { schemaColors } from '../fluent-2-microsoft.colors.ts';
 import { schema } from '../fluent-2-microsoft.schema.ts';
@@ -63,9 +63,9 @@ it('publishes both Slider intents on vivid using the Switch selected-color relat
     expect(active.neutral!.medium!.rest).toBe(resolved(selected.neutral!.medium!.selected?.rest));
     expect(active.primary!.medium!.rest).toBe(resolved(selected.primary!.medium!.selected?.rest));
     expect(thumbInner.neutral!.medium!.rest).toBe(active.neutral!.medium!.rest);
+    // The approved thumb remains at L50 even after Container moved to L55.
     expect(thumbInner.primary!.medium!.rest).toBe(
-      schema.components.container!.elements.e1!.palettes![segment]!.light!.onVivid!.standard
-        .boxColor!.primary!.highest!.rest
+      c.resolve(segment, 'l', exactColor('slider.primary', 50, 'component.slider'))
     );
     expect(thumbOuter.boxColor!.neutral!.medium!.rest).toBe(subtleForeground);
     expect(thumbOuter.borderColor!.neutral!.medium!.rest).toBe(subtleForeground);

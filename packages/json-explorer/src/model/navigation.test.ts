@@ -438,38 +438,3 @@ describe('occurrence identity and recursion', () => {
     expect(formatJsonValue(value, Infinity)).toBe(JSON.stringify(value));
   });
 });
-
-describe('Fluent object-union overlays', () => {
-  it('does not paint the direct-state form as provided for an intent-keyed Button palette', async () => {
-    const { prepareDataset } = await import('../../node/dataset.ts');
-    const { fluentButtonConfig } = await import('../../examples/fluent-button.ts');
-    const { model, reference } = await prepareDataset(fluentButtonConfig);
-    let node = createRootNode(model, reference);
-    for (const key of [
-      'elements',
-      'e1',
-      'palettes',
-      'default',
-      'light',
-      'onVivid',
-      'standard',
-      'boxColor'
-    ]) {
-      const child = getNodeChildren(model, node).find((candidate) => candidate.label === key);
-      if (!child) throw new Error(`Missing real Button property ${key}.`);
-      node = child;
-    }
-    const forms = getNodeChildren(model, node);
-    expect(forms).toHaveLength(2);
-    expect(getTypeSummary(model, node)).toBe('2 allowed forms');
-    const direct = forms.find((form) =>
-      getNavigationDefinition(model, form).properties?.some((p) => p.key === 'rest' && !p.optional)
-    );
-    expect(direct?.reference).toEqual({ kind: 'none', applicable: false, scope: 'alternative' });
-    const provided = forms.filter((form) => form.reference.kind === 'value');
-    expect(provided).toHaveLength(1);
-    expect(
-      getNodeChildren(model, provided[0]).find((child) => child.label === 'primary')?.reference.kind
-    ).toBe('value');
-  });
-});

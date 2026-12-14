@@ -84,13 +84,14 @@ describe('Stacked Button availability in Showcase', () => {
       e10: { s: { all: 'icon' } }
     };
     expect(supportsStackedButtonSize(elements, 's:md:1', sizes, 'rounded')).toBe(false);
-    expect(supportsStackedButtonSize(elements, 's:md:1', sizes, 'pill')).toBe(true);
-    expect(supportsStackedButtonSize(elements, 's:lg:1', sizes, 'pill')).toBe(false);
+    // Stacked Pill uses Rounded even if a standalone Pill recipe exists.
+    expect(supportsStackedButtonSize(elements, 's:md:1', sizes, 'pill')).toBe(false);
+    expect(supportsStackedButtonSize(elements, 's:lg:1', sizes, 'pill')).toBe(true);
     expect(supportsStackedButtonSize(elements, 's:lg:1', sizes, 'rounded')).toBe(true);
     expect(supportsStackedButtonSize(elements, 's:md:1', sizes, 'square')).toBe(true);
     expect(
       supportsStackedButtonSize(
-        { ...elements, e8: { ...elements.e8, rp: { 'md:1': '' } } },
+        { ...elements, e8: { ...elements.e8, rr: { 'md:1': '' } } },
         's:md:1',
         sizes,
         'pill'

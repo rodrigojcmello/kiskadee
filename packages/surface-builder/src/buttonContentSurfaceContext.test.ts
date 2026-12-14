@@ -76,9 +76,19 @@ describe('Button content surface derivation', () => {
 
   it('composites Dark and Darker over their own backdrops and measures against absolute black', () => {
     const output = resolveButtonContentSurfaceContext(fluent)!.default!;
-    // The same Medium alpha fill composes to #1760a0 in Dark and #244f7c in Darker.
-    expect(output.dark!.onVivid!.standard.primary!.medium).toMatchObject({ rest: 'onVivid' });
+    // Both Microsoft backdrops now use D18. Neither Medium fill reaches 3:1.
+    expect(output.dark!.onVivid!.standard.primary!.medium).toMatchObject({ rest: 'onSubtle' });
     expect(output.darker!.onVivid!.standard.primary!.medium).toMatchObject({ rest: 'onSubtle' });
+
+    // Restore the previous Dark backdrop in isolation to exercise both sides of the cutoff.
+    const schema = structuredClone(fluent);
+    const container = schema.components.container!;
+    if (!isDerivedContainerComponent(container)) throw new Error('Expected derived Container');
+    container.elements.e1.palettes!.default!.dark!.onSubtle.standard.boxColor.primary!
+      .highest!.rest = '#045091';
+    const changed = resolveButtonContentSurfaceContext(schema)!.default!;
+    expect(changed.dark!.onVivid!.standard.primary!.medium!.rest).toBe('onVivid');
+    expect(changed.darker!.onVivid!.standard.primary!.medium!.rest).toBe('onSubtle');
   });
 
   it('distinguishes colors around the cutoff, transparency, and the two alpha backdrops', () => {
