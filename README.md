@@ -39,6 +39,8 @@ This is a PNPM monorepo. Use the Node version in [.nvmrc](.nvmrc).
 - [Schema, build, and runtime](SCHEMA-BUILD-RUNTIME-RULES.md): visual values and execution boundaries.
 - [Composition strategies](docs/definitions/composition-strategies.md): categorized catalog for
   components, anatomy, alternate element recipes, profiles, Effects, Providers, and platform handoffs.
+- [Component architecture inventory](docs/definitions/component-architecture/README.md): find
+  comparable implementations, their history and review notes before adding a mechanism.
 - [Structural CSS](STRUCTURAL-CSS.md): Web layout and structural styling rules.
 - [Preset definitions](packages/presets/docs/definitions/): source fidelity and preset authorship.
 
