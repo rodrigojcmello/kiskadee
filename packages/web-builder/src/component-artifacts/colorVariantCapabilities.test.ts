@@ -123,8 +123,14 @@ describe('shared color variant handoff', () => {
   });
 
   it('does not advertise alternatives synthesized while projecting another component', () => {
-    const resolved = withPrebuiltTestSurfaces(fluent);
-    expect(buildColorVariantCapabilities(resolved, 'container')).toBeUndefined();
+    const source = structuredClone(fluent);
+    const light = source.components.container!.elements.e1.palettes.default!.light!;
+    delete light.onSubtle.alternative;
+    delete light.onVivid!.alternative;
+    const resolved = withPrebuiltTestSurfaces(source);
+    expect(
+      buildColorVariantCapabilities(resolved, 'container')?.alternative?.['default.light']
+    ).toBeUndefined();
     expect(
       resolved.components.container!.elements.e1.palettes.default!.light!.onSubtle!.alternative
     ).toBeUndefined();
@@ -139,8 +145,12 @@ describe('shared color variant handoff', () => {
       if (element.c?.s?.a || element.c?.v?.a) return true;
       return Object.values(element).some(containsAlternative);
     };
-    for (const palette of Object.values(result.maps.palettes)) {
+    for (const [key, palette] of Object.entries(result.maps.palettes)) {
       for (const [component, map] of Object.entries(palette)) {
+        if (component === 'container' || component === 'card') {
+          expect(containsAlternative(map), key).toBe(key.endsWith('.light'));
+          continue;
+        }
         if (component !== 'button' && component !== 'text')
           expect(containsAlternative(map), component).toBe(false);
       }

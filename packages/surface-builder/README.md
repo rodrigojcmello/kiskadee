@@ -32,7 +32,10 @@ selection projections). Hover, Focus and Pressed do not select another descendan
 
 - Missing paint and fully transparent paint produce `inherit`.
 - An opaque fill is classified immediately. Partial alpha uses the known local parent paint,
-  then the opaque Container catalog reference for its input context. The root neutral canvas in
+  then the opaque Container catalog reference for its input context. For the marked
+  onSubtle coordinate, Core prefers opaque Standard Rest and tries Alternative only if
+  the declared Standard has alpha below one. Neither variant changes the other's paint.
+  A derived catalog without an opaque reference fails validation. The root neutral canvas in
   presets without Container may come from the explicit same-segment/theme background token.
 - The reference for contrast is white in Light and black in Dark/Darker. A ratio of at least
   3:1 produces `onVivid`. Lower ratios produce `onSubtle`. This threshold classifies surfaces;

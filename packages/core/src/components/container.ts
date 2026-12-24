@@ -17,6 +17,10 @@ import {
   surfaceContexts,
   type ThemeMode
 } from '../types/colors/colors.types.ts';
+import {
+  type TranslucencyEffectSchema,
+  validateSurfaceEffectTargets
+} from '../types/effects/translucency.ts';
 import { normalizeHexColor } from '../utils/hexColor.ts';
 import { getElementPaletteValidationIssues } from './palettes.ts';
 
@@ -67,12 +71,14 @@ export type ContainerSurfaceDerivation = {
 
 export type ManualContainerComponent<TSegmentName extends SegmentName = never> = {
   contentSurfaceContext: ContentSurfaceContextMap<ContainerIntent, TSegmentName>;
+  effects?: { translucency?: TranslucencyEffectSchema<'e1'>; backdropBlur?: { e1?: true } };
   elements: ContainerElements<TSegmentName>;
   options?: ContainerOptions<TSegmentName>;
 };
 
 export type DerivedContainerComponent<TSegmentName extends SegmentName = never> = {
   contentSurfaceContext: ContainerSurfaceDerivation;
+  effects?: { translucency?: TranslucencyEffectSchema<'e1'>; backdropBlur?: { e1?: true } };
   elements: ContainerElements<TSegmentName>;
   options: {
     canonicalSurfaces: ContainerSurfaceCatalog<TSegmentName, DerivedContainerCanonicalSurface>;
@@ -132,6 +138,21 @@ function atPath(value: unknown, path: readonly string[]): unknown {
     (current, key) => (isRecord(current) ? current[key] : undefined),
     value
   );
+}
+
+/** Resolve an opaque build backdrop only. Never change either variant's paint. */
+export function resolveContainerBackdrop(variants: unknown, intent: string, emphasis: string) {
+  for (const variant of colorVariants) {
+    const rest = atPath(variants, [variant, 'boxColor', intent, emphasis, 'rest']);
+    if (typeof rest !== 'string') return undefined;
+    try {
+      const hex = normalizeHexColor(rest);
+      if (hex.length === 7 || hex.endsWith('ff')) return hex.slice(0, 7);
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
 }
 
 function validateCanonicalSurfaces(
@@ -217,11 +238,16 @@ function validateCanonicalSurfaces(
         if (typeof rest !== 'string' || !rest.trim()) {
           issues.push(`${entryPath}: referenced Container boxColor.${reference}.rest is missing`);
         } else if (derived && referenceFor !== undefined) {
-          try {
-            const hex = normalizeHexColor(rest);
-            if (hex.length === 9 && !hex.endsWith('ff')) throw new Error('transparent color');
-          } catch {
-            issues.push(`${entryPath}: canonical backdrop must be an opaque hex color`);
+          if (
+            !resolveContainerBackdrop(
+              atPath(palettes, [segment, theme, 'onSubtle']),
+              intent,
+              emphasis
+            )
+          ) {
+            issues.push(
+              `${entryPath}: canonical backdrop must be an opaque hex color in Standard or Alternative`
+            );
           }
         }
       }
@@ -243,7 +269,15 @@ export function validateContainerComponentContract(
 ): string[] {
   const issues: string[] = [];
   if (!isRecord(value)) return [`${path}: expected object`];
-  allowKeys(value, ['contentSurfaceContext', 'elements', 'options'], path, issues);
+  allowKeys(value, ['contentSurfaceContext', 'elements', 'options', 'effects'], path, issues);
+  if (value.effects !== undefined) {
+    if (!isRecord(value.effects)) issues.push(`${path}.effects: expected object`);
+    else {
+      allowKeys(value.effects, ['translucency', 'backdropBlur'], `${path}.effects`, issues);
+      for (const key of ['translucency', 'backdropBlur'] as const)
+        validateSurfaceEffectTargets(value.effects[key], `${path}.effects.${key}`, ['e1'], issues);
+    }
+  }
   const derived = declaresDerivation(value.contentSurfaceContext);
   if (value.contentSurfaceContext === undefined) {
     issues.push(`${path}.contentSurfaceContext: required map or derivation`);

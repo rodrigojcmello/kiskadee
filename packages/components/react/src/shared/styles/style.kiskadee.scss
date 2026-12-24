@@ -157,3 +157,17 @@ background-color var(--k-dur-int-xfast) var(--k-ease-in);
 button, a, [role="button"] {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Tokenized surface paint. Reset inherited inputs below the generated utilities. */
+:where(.k-tlc) {
+  --k-bgc: initial;
+  --k-tlc-alpha: initial;
+  background: var(--k-bgc);
+}
+
+/* Only a locally activated surface changes its fill. Preserve the original alpha. */
+@supports (background-color: rgb(from white r g b / calc(alpha * 0.5))) {
+  .k-tlca {
+    background-color: rgb(from var(--k-bgc) r g b / calc(alpha * var(--k-tlc-alpha)));
+  }
+}

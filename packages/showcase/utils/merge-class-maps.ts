@@ -35,7 +35,7 @@ const mergeElementMaps = (
     if (pEl.cs !== undefined) mergedEl.cs = pEl.cs;
     if (pEl.b !== undefined) mergedEl.b = pEl.b;
     if (mergedEl.d === undefined && pEl.d !== undefined) mergedEl.d = pEl.d;
-    if (mergedEl.e === undefined && pEl.e !== undefined) mergedEl.e = pEl.e;
+    if (isRecord(pEl.e)) mergedEl.e = { ...(isRecord(cEl.e) ? cEl.e : {}), ...pEl.e };
     if (mergedEl.s === undefined && pEl.s !== undefined) mergedEl.s = pEl.s;
     if (mergedEl.w === undefined && pEl.w !== undefined) mergedEl.w = pEl.w;
     if (mergedEl.l === undefined && pEl.l !== undefined) mergedEl.l = pEl.l;

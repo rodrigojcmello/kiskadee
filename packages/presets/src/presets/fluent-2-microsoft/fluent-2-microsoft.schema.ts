@@ -123,6 +123,24 @@ export function createFluent2MicrosoftSchema(
         offset: 1
       },
       effects: {
+        backdropBlur: {
+          levels: { low: 4, medium: 12, high: 24 },
+          defaultTranslucency: 'medium'
+        },
+        translucency: {
+          light: {
+            onSubtle: { low: 0.1, medium: 0.2, high: 0.3 },
+            onVivid: { low: 0.05, medium: 0.1, high: 0.15 }
+          },
+          dark: {
+            onSubtle: { low: 0.08, medium: 0.16, high: 0.24 },
+            onVivid: { low: 0.05, medium: 0.1, high: 0.15 }
+          },
+          darker: {
+            onSubtle: { low: 0.08, medium: 0.16, high: 0.24 },
+            onVivid: { low: 0.05, medium: 0.1, high: 0.15 }
+          }
+        },
         activationFeedback: {
           profile: 'ripple',
           origin: 'pointer',

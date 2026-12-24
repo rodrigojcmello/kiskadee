@@ -40,7 +40,13 @@ const context: KiskadeeContextValue = {
       }
     },
     button: { e1: {}, e2: {}, e3: {}, e7: badgeRelationClasses },
-    card: { e1: {} }
+    card: {
+      e1: {
+        c: {
+          v: { s: { neutral: { ll: 'standard-lowest' } }, a: { neutral: { ll: 'opaque-lowest' } } }
+        }
+      }
+    }
   },
   designSystem: 'test',
   segment: 'default',
@@ -92,8 +98,10 @@ const context: KiskadeeContextValue = {
                 }
               },
               onVivid: {
+                alternative: { neutral: { lowest: { rest: 'onSubtle' } } },
                 standard: {
                   neutral: {
+                    lowest: { rest: 'inherit' },
                     low: { rest: 'onSubtle' }
                   },
                   primary: {
@@ -116,6 +124,23 @@ function SurfaceProbe({ testId }: { testId: string }) {
 afterEach(cleanup);
 
 describe('Card Surface Context', () => {
+  it.each([Card, CardAction])('switches paint and descendant context together', (Component) => {
+    const tree = (intent: 'neutral' | 'neutral-alt') => (
+      <KiskadeeContext.Provider value={context}>
+        <SurfaceContextProvider value="onVivid">
+          <Component data-testid="card" intent={intent} emphasis="lowest">
+            <SurfaceProbe testId="child" />
+          </Component>
+        </SurfaceContextProvider>
+      </KiskadeeContext.Provider>
+    );
+    const result = render(tree('neutral'));
+    expect(result.getByTestId('card').className).toContain('standard-lowest');
+    expect(result.getByTestId('child').textContent).toBe('onVivid');
+    result.rerender(tree('neutral-alt'));
+    expect(result.getByTestId('card').className).toContain('opaque-lowest');
+    expect(result.getByTestId('child').textContent).toBe('onSubtle');
+  });
   it.each([
     Card,
     CardAction
@@ -235,4 +260,76 @@ describe('Card Surface Context', () => {
     expect(action.classList.contains(cn.hover)).toBe(false);
     expect(action.classList.contains(cn.nativeInteraction)).toBe(false);
   });
+});
+
+it('isolates nested translucency and preserves the produced surface, borders and shadow', () => {
+  const value: KiskadeeContextValue = {
+    ...context,
+    classesMap: {
+      card: {
+        e1: {
+          e: { tr: { 's.medium': 'soft', 'v.medium': 'strong' }, h: 'elevation' },
+          b: { s: { s: { primary: { h: { on: 'edge', off: 'clear', adaptive: true } } } } }
+        }
+      }
+    }
+  };
+  const view = render(
+    <KiskadeeContext.Provider value={value}>
+      <Card intent="primary" emphasis="high" shadow translucencyEffect="medium" data-testid="outer">
+        <SurfaceProbe testId="surface" />
+        <Card data-testid="inner" />
+        <CardAction data-testid="action" translucencyEffect="medium">
+          Action
+        </CardAction>
+      </Card>
+    </KiskadeeContext.Provider>
+  );
+  const outer = view.getByTestId('outer');
+  expect(outer.className.split(' ')).toEqual(
+    expect.arrayContaining(['edge', 'soft', 'k-tlca', 'elevation'])
+  );
+  expect(outer.hasAttribute('translucencyEffect')).toBe(false);
+  expect(view.getByTestId('surface').textContent).toBe('onVivid');
+  expect(view.getByTestId('inner').classList.contains('k-tlca')).toBe(false);
+  expect(view.getByTestId('action').classList.contains('strong')).toBe(true);
+});
+
+it.each([
+  Card,
+  CardAction
+])('applies blur defaults only when requested and lets the instance override them', (Component) => {
+  const value: KiskadeeContextValue = {
+    ...context,
+    classesMap: {
+      card: {
+        e1: {
+          e: {
+            bb: { low: 'blur', 's.auto': 'soft' },
+            tr: { 's.medium': 'soft', 's.high': 'strong' }
+          }
+        }
+      }
+    }
+  };
+  const tree = (blur: false | 'low', level?: false | 'high') => (
+    <KiskadeeContext.Provider value={value}>
+      <Component data-testid="target" backdropBlurEffect={blur} translucencyEffect={level}>
+        Title
+      </Component>
+    </KiskadeeContext.Provider>
+  );
+  const view = render(tree('low'));
+  const el = view.getByTestId('target');
+  expect(el.hasAttribute('backdropBlurEffect')).toBe(false);
+  expect(el.className.split(' ')).toEqual(expect.arrayContaining(['blur', 'soft']));
+  view.rerender(tree('low', 'high'));
+  expect(el.classList.contains('strong')).toBe(true);
+  expect(el.classList.contains('soft')).toBe(false);
+  view.rerender(tree('low', false));
+  expect(el.classList.contains('k-tlca')).toBe(false);
+  expect(el.classList.contains('blur')).toBe(true);
+  view.rerender(tree(false));
+  expect(el.classList.contains('blur')).toBe(false);
+  expect(el.classList.contains('k-tlc')).toBe(true);
 });

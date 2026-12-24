@@ -463,3 +463,30 @@ it.each([
   await waitFor(() => expect(screen.getByRole('button').textContent).toContain('control-color'));
   expect(attempts).toEqual({ core: 1, palette: 2 });
 });
+
+it('retains core shadow classes when a palette provides a translucency catalog', async () => {
+  const value = createContextValue('card-effects-merge', {
+    loadComponentClassMap: async <T,>(component: string, scope: ComponentClassMapScope) =>
+      ({
+        formatVersion: 3,
+        component,
+        classMap: {
+          e1: { e: scope.kind === 'core' ? { h: 'shadow' } : { tr: { 's.high': 'tint' } } }
+        }
+      }) as T
+  });
+  function CardEffects() {
+    const map = useComponentClassMap<{ e1?: { e?: unknown } }>('card', undefined);
+    return <output data-testid="card-effects">{JSON.stringify(map?.e1?.e)}</output>;
+  }
+  render(
+    <KiskadeeContext.Provider value={value}>
+      <CardEffects />
+    </KiskadeeContext.Provider>
+  );
+  await waitFor(() => expect(screen.getByTestId('card-effects').textContent).toContain('tint'));
+  expect(JSON.parse(screen.getByTestId('card-effects').textContent!)).toEqual({
+    h: 'shadow',
+    tr: { 's.high': 'tint' }
+  });
+});

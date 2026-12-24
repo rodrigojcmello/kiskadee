@@ -79,6 +79,7 @@ export function createFluent2MicrosoftContainerSchema({
 }): DerivedContainerComponent {
   const container: DerivedContainerComponent = {
     contentSurfaceContext: { derive: { element: 'e1', property: 'boxColor' } },
+    effects: { backdropBlur: { e1: true }, translucency: { e1: true } },
     elements: structuredClone(elements),
     options: { canonicalSurfaces: structuredClone(canonicalSurfaces) }
   };

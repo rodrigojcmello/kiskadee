@@ -16,6 +16,11 @@ Their palettes accept Standard only; declaring Alternative indicator paint is re
 the indicator contract does not consume it. Separator and Progress retain their required Standard
 coverage while Alternative may override individual allowed intent/emphasis leaves.
 
+Standard never reads Alternative. Omitting an Alternative fill leaf keeps the Standard
+leaf. To remove the fill, author a Rest color with zero alpha in the target variant.
+An omitted property leaves painting unspecified unless a resolution rule supplies it.
+Builders do not synthesize transparent backgrounds for missing coordinates.
+
 Core exports pure `resolveColorVariantLeaves`, `resolveColorVariantPalette` and
 `resolveContentSurfaceContextVariant` helpers. Builders materialize effective recipes before color
 conversion and class emission. Direct state maps are covered by the generic Core inheritance

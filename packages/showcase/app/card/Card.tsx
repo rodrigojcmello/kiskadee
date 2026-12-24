@@ -2,6 +2,7 @@
 
 import { SubtractAlt } from '@carbon/icons-react';
 import {
+  type BackdropBlurLevel,
   type ButtonIntent,
   type CardIntent,
   type CardRadiusMode,
@@ -16,7 +17,9 @@ import {
   type ShadowKind,
   type ShadowLayer,
   type ShadowLayerValue,
-  type SolidColor
+  type SolidColor,
+  surfaceContextBuckets,
+  type TranslucencyLevel
 } from '@kiskadee/core';
 import { Button as KButton, useButtonArtifactConfig } from '@kiskadee/react-components/button';
 import {
@@ -24,6 +27,7 @@ import {
   CardAction as KCardAction,
   useCardArtifactConfig
 } from '@kiskadee/react-components/card';
+import { Container } from '@kiskadee/react-components/container';
 import { Icon } from '@kiskadee/react-components/icon';
 import { Layout } from '@kiskadee/react-components/layout';
 import { useComponentMetadata, useKiskadee } from '@kiskadee/react-components/resources';
@@ -41,6 +45,7 @@ import {
   ShowcaseControlPanel,
   ShowcaseControlStack,
   ShowcaseRouteControls,
+  ShowcaseSegmentedControl,
   ShowcaseSelectControl
 } from '@/components/ShowcaseControls';
 import { useShowcaseDisplayPreferences } from '@/components/ShowcaseDisplayPreferences';
@@ -364,6 +369,131 @@ function resolveDemoButtonProfile(
   return { emphasis: 'medium', intent: 'primary', size };
 }
 
+function TranslucencyExamples({
+  hasBlur,
+  hasTranslucency,
+  radius,
+  hasShadow
+}: {
+  radius: CardRadiusMode;
+  hasShadow: boolean;
+  hasBlur: boolean;
+  hasTranslucency: boolean;
+}) {
+  const [blur, setBlur] = React.useState<BackdropBlurLevel | 'off'>('medium');
+  const [level, setLevel] = React.useState<TranslucencyLevel | 'off' | 'auto'>('auto');
+  const [scene, setScene] = React.useState<'solid' | 'gradient' | 'illustration'>('illustration');
+  const [border, setBorder] = React.useState(false);
+  const [shadowEnabled, setShadowEnabled] = React.useState(true);
+  const [selected, setSelected] = React.useState(false);
+  const { theme } = useKiskadee();
+  const effect: false | TranslucencyLevel | undefined =
+    !hasTranslucency || level === 'auto' ? undefined : level === 'off' ? false : level;
+  const blurEffect: false | BackdropBlurLevel = !hasBlur || blur === 'off' ? false : blur;
+  const shadow = hasShadow && shadowEnabled;
+  const cardShadow = shadow ? 's:md:1' : false;
+  return (
+    <section className={s.exampleSection} aria-labelledby="card-translucency">
+      <SectionHeading
+        id="card-translucency"
+        title={hasBlur ? (hasTranslucency ? 'Translucency & Blur' : 'Blur') : 'Translucency'}
+        description="Compare the original fill with the effects over the same background. Auto follows the preset when blur is active. Off keeps the original fill, which can hide blur."
+        actions={
+          <div className={s.translucencyControls}>
+            {hasBlur && (
+              <ShowcaseSegmentedControl
+                label="Blur"
+                value={blur}
+                options={[
+                  { value: 'off', label: 'Off' },
+                  { value: 'low', label: 'Low' },
+                  { value: 'medium', label: 'Medium' },
+                  { value: 'high', label: 'High' }
+                ]}
+                onValueChange={(next) => setBlur(next as typeof blur)}
+              />
+            )}
+            {hasTranslucency && (
+              <ShowcaseSegmentedControl
+                label="Translucency"
+                value={level}
+                options={[
+                  { value: 'auto', label: 'Auto' },
+                  { value: 'off', label: 'Off' },
+                  { value: 'low', label: 'Low' },
+                  { value: 'medium', label: 'Medium' },
+                  { value: 'high', label: 'High' }
+                ]}
+                onValueChange={(next) => setLevel(next as typeof level)}
+              />
+            )}
+            <ShowcaseContentSelectControl
+              label="Background"
+              width={132}
+              value={scene}
+              options={[
+                { value: 'solid', label: 'Solid' },
+                { value: 'gradient', label: 'Gradient' },
+                { value: 'illustration', label: 'Illustration' }
+              ]}
+              onValueChange={(next) => setScene(next as typeof scene)}
+            />
+            <ShowcaseContentSelectControl
+              label="Border"
+              width={102}
+              value={border ? 'always' : 'never'}
+              options={[
+                { value: 'never', label: 'Hide' },
+                { value: 'always', label: 'Show' }
+              ]}
+              onValueChange={(next) => setBorder(next === 'always')}
+            />
+            <ShowcaseContentSelectControl
+              label="Shadow"
+              width={120}
+              value={shadow ? 'on' : 'off'}
+              disabled={!hasShadow}
+              options={[
+                { value: 'off', label: hasShadow ? 'Off' : 'Not published' },
+                { value: 'on', label: 'On' }
+              ]}
+              onValueChange={(next) => setShadowEnabled(next === 'on')}
+            />
+          </div>
+        }
+      />
+      <div className={s.translucencyScene} data-scene={scene} data-theme={theme}>
+        <KCard radius={radius} border={border} shadow={cardShadow}>
+          <CardContent title="Original" body="Preset fill" />
+        </KCard>
+        <KCard
+          radius={radius}
+          border={border}
+          shadow={cardShadow}
+          translucencyEffect={effect}
+          backdropBlurEffect={blurEffect}
+        >
+          <CardContent title="Card" body="Static surface" />
+        </KCard>
+        <KCardAction
+          radius={radius}
+          border={border}
+          shadow={shadow}
+          translucencyEffect={effect}
+          backdropBlurEffect={blurEffect}
+          controlState={selected}
+          onControlStateChange={setSelected}
+        >
+          <CardContent title="CardAction" body={selected ? 'Selected' : 'Select this card'} />
+        </KCardAction>
+        <Container translucencyEffect={effect} backdropBlurEffect={blurEffect}>
+          <CardContent title="Container" body="Continuous surface" />
+        </Container>
+      </div>
+    </section>
+  );
+}
+
 export function Card() {
   const { global, segment, theme } = useKiskadee();
   const cardMetadata = useComponentMetadata('card');
@@ -371,9 +501,17 @@ export function Card() {
   const { cardClassesMap } = useCardArtifactConfig();
   const { buttonClassesMap } = useButtonArtifactConfig();
   const background = useShowcaseBackground();
+  const hasBlur = Boolean(cardClassesMap?.e1?.e?.bb);
+  const translucency = cardClassesMap?.e1?.e?.tr;
+  const hasTranslucency =
+    typeof translucency === 'object' &&
+    translucency?.[`${surfaceContextBuckets[background.surfaceContext]}.low`];
   const profiles = useShowcaseTextProfiles();
   const { showDescriptions, setShowDescriptions } = useShowcaseDisplayPreferences();
   const cardManifest = manifest?.components?.card;
+  const [alt, setAlt] = React.useState(false);
+  const altCoverage =
+    cardManifest?.colorVariants?.alternative?.[`${segment}.${theme}`]?.[background.surfaceContext];
   const buttonManifest = manifest?.components?.button;
   const cardState = getManifestComponentState(
     cardManifest,
@@ -553,6 +691,13 @@ export function Card() {
                     aria-label="Surface presentation controls"
                   >
                     <div className={s.controlRow}>
+                      {altCoverage && (
+                        <ShowcaseBooleanControl
+                          label="Alt"
+                          checked={alt}
+                          onCheckedChange={setAlt}
+                        />
+                      )}
                       <ShowcaseContentSelectControl
                         label="Border"
                         width={160}
@@ -605,7 +750,11 @@ export function Card() {
                           {available ? (
                             <KCard
                               className={s.cardSurface}
-                              intent={intent}
+                              intent={
+                                alt && altCoverage?.[intent]?.includes(emphasis)
+                                  ? `${intent}-alt`
+                                  : intent
+                              }
                               emphasis={emphasis}
                               radius={radius}
                               shadow={surfaceShadow}
@@ -638,6 +787,15 @@ export function Card() {
                 </div>
               ))}
           </section>
+
+          {hasTranslucency || hasBlur ? (
+            <TranslucencyExamples
+              hasBlur={hasBlur}
+              hasTranslucency={Boolean(hasTranslucency)}
+              radius={radius}
+              hasShadow={hasCardActionShadow && fixedShadowLevels.includes('s:md:1')}
+            />
+          ) : null}
 
           <CardComplementaryExamples radius={radius} />
 

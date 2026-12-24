@@ -125,6 +125,14 @@ Dropdown.Surface used directly in a Select listbox or Menu resolves its regional
 that composition's input. Transparent geometry preserves that input. The closed Select
 resolves the control, then the trigger, for its rich value or placeholder.
 
+## Optional fill translucency
+
+An instance's `translucencyEffect` preserves the published output for the active
+recipe and state. When an application supplies a custom background and the resulting
+composition changes the perceived surface, it may wrap independent children inside
+the Card or Container in `SurfaceContextProvider`. The parent still consumes its
+original context. A nested surface can publish another output.
+
 ## Custom And Mixed Surfaces
 
 Kiskadee does not measure background color. A consumer that creates a uniform custom vivid region
@@ -141,7 +149,7 @@ extended deliberately rather than inferred from pixels.
   component palette, and the consumer decodes it into the shared map shape before React uses it.
 - headless-react owns resolved interaction state but has no visual surface policy.
 - p-react consumes artifacts, resolves the current output, and publishes Providers.
-- Consumers declare semantic context only for surfaces they create outside Kiskadee components.
+- Consumers declare semantic context for custom host surfaces, including the local exception above.
 
 See the cross-package [Badge and Chip contract](../../../../../docs/definitions/badge-chip-contract.md)
 and the repository [Surface Context term](../../../../../docs/definitions/nomenclature.md#surface-context).

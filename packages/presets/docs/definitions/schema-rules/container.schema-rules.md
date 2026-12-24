@@ -23,8 +23,10 @@ from the calculated Rest outputs. Only Card-compatible entries are projected int
 catalog.
 
 An entry can mark `referenceFor: 'onSubtle' | 'onVivid'` to select a representative backdrop
-for compositing translucent fills. Surface Builder requires one opaque Standard Rest reference
-for each role in every participating segment and theme. Its contrast comparison uses the
+for compositing translucent fills. Surface Builder requires one reference per role in each
+participating segment and theme. Use opaque Standard Rest first. If its alpha is below
+one, require an opaque Alternative at the same onSubtle coordinate. A missing or invalid
+Standard remains an error. This lookup supplies only the compositing backdrop. Its contrast comparison uses the
 theme's fixed white or black reference independently of the chosen backdrop.
 
 `neutral` and `primary` are base surface intents. `neutralComplementary` and
@@ -42,3 +44,15 @@ Official presets use the strict color locator workflow and preserve source evide
 mechanical migration of existing Card Rest values does not claim a new upstream color. Newly
 calibrated companion pairs must record their source and adaptation status under the preset's
 design-system documentation. Other component backgrounds remain owned by their components.
+
+## Optional translucency
+
+Declare `effects.translucency: { e1: true }` only with the
+[global catalog](../../../../../docs/definitions/global-effects.md#translucency).
+This enables an instance override. Permanent alpha stays in the authored color.
+
+## Optional backdrop blur
+
+Declare `effects.backdropBlur: { e1: true }` with the
+[global blur catalog](../../../../../docs/definitions/global-effects.md#backdrop-blur).
+Opt into translucency separately to support the optional paired preference.

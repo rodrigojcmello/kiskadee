@@ -116,3 +116,30 @@ Current element-specific contracts include:
 
 For component-by-component notes, see
 [`component-style-emission-overrides.md`](./component-style-emission-overrides.md).
+
+## Translucency
+
+`planTranslucency` derives a per-preset policy without mutating the shared defaults.
+Opted-in paint owners use token emission for `boxColor` in all states. Allocate
+multipliers through the common shortener. Emit a single local utility per distinct
+amount per palette, shared by consumers through normal stylesheet partitioning.
+The palette-local `e.tr` map holds class names by consumed context and level
+(e.g. `s.medium`), alongside core shadow classes. No raw catalog is needed in React.
+
+The presence of this map selects the base `k-tlc` paint bridge even when no level
+is selected. Only a supported local choice adds `k-tlca` and the multiplier.
+Required structural CSS restores the original paint when relative RGB is unavailable.
+Deploy matching Web Builder artifacts, React components and shared styles together.
+The CSS input and consumer have the same owner, so no structural projection is needed.
+
+## Backdrop blur
+
+The same plan allocates shared blur utilities for opted-in roots independently
+of fill emission. Web maps logical radii to CSS pixels in backdrop-filter.
+The `e.bb` bucket stores low, medium and high classes. A geometry-only root
+without any palette entry receives these classes and rules in the core bundle.
+For a root with palette entries, publish blur in each palette even if the
+current entry lacks color classes. Neither path invents a fill. Optional
+`s.auto` and `v.auto` aliases point to the existing contextual multiplier
+when both targets and the configured level are available. Merge these buckets
+with core effects when preparing class maps. No radius calculation runs in React.

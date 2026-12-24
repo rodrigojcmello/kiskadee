@@ -24,6 +24,7 @@ import { validateTabsComponentContract } from '../components/tabs.zod.ts';
 import { validateTextComponentContract } from '../components/text.ts';
 import { validateTextFieldComponentContract } from '../components/text-field.zod.ts';
 import type { Schema } from '../schema.ts';
+import { validateSurfaceEffectCatalogs } from '../types/effects/translucency.ts';
 
 /**
  * Build-time validation for component contracts with strict, element-aware rules.
@@ -46,9 +47,11 @@ import type { Schema } from '../schema.ts';
  * Other components remain unchecked for now.
  */
 export function validateSchemaComponentContracts(schemaLike: {
+  global?: unknown;
   components?: Record<string, unknown>;
 }): void {
   const components = schemaLike?.components;
+  validateSurfaceEffectCatalogs(schemaLike?.global, components ?? {});
   if (!components || typeof components !== 'object') return;
 
   const byName = components as Record<string, unknown>;

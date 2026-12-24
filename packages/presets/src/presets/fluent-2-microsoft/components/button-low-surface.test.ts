@@ -87,7 +87,7 @@ describe('Fluent Button Low contextual surface', () => {
         }
   });
 
-  it('reveals the Light and Dark subtle hosts at Rest and clears Disabled in Light', () => {
+  it('fills Light and Darker Standard Low at Rest and clears Disabled in Light', () => {
     for (const segment of segments)
       for (const theme of themes) {
         const expected =
@@ -97,9 +97,9 @@ describe('Fluent Button Low contextual surface', () => {
           const fill =
             button.elements.e1!.palettes![segment]![theme]!.onSubtle!.standard.boxColor![intent]!
               .low!;
-          if (theme !== 'darker') expect(fill.rest).toMatch(/^#[0-9a-f]{6}00$/);
+          if (theme === 'dark') expect(fill.rest).toMatch(/^#[0-9a-f]{6}00$/);
           else expect(fill.rest).toBe(expected);
-          expect(fill.disabled ?? fill.rest).toBe(theme === 'light' ? fill.rest : expected);
+          expect(fill.disabled ?? fill.rest).toBe(theme === 'light' ? '#ffffff00' : expected);
           expect(fill.hover).toMatch(/^#[a-f0-9]{6}$/);
           expect(fill.pressed).toMatch(/^#[a-f0-9]{6}$/);
           expect(fill.selected!.rest).toBe(fill.pressed);
@@ -107,7 +107,7 @@ describe('Fluent Button Low contextual surface', () => {
       }
   });
 
-  it('keeps the solid Light subtle Low fill in Alt with the same interaction deltas', () => {
+  it('keeps the solid Light subtle Low fill in Standard with the same interaction deltas', () => {
     for (const segment of segments) {
       const variants = button.elements.e1!.palettes![segment]!.light!.onSubtle;
       const alternate = resolveColorVariantPalette(variants, 'alternative');
@@ -115,19 +115,20 @@ describe('Fluent Button Low contextual surface', () => {
         schema.components.container!.elements.e1.palettes![segment]!.light!.onSubtle.standard
           .boxColor!;
       const solid = surfaces.neutral!.low!.rest;
-      const hosts = [surfaces.neutral!.lowest!.rest, solid, surfaces.primary!.low!.rest];
+      const white = surfaces.neutral!.lowest!.rest;
+      const hosts = [white, solid, surfaces.primary!.low!.rest];
       for (const intent of intents) {
         const standardLow = variants.standard.boxColor![intent]!.low!;
         const alternateLow = alternate.boxColor![intent]!.low!;
+        expect(standardLow.rest).toBe(solid);
         expect(alternateLow).toEqual({
           ...standardLow,
-          rest: solid,
-          pending: solid,
-          disabled: '#ffffff00'
+          rest: '#ffffff00',
+          pending: '#ffffff00'
         });
         for (const host of hosts) {
-          expect(composite(standardLow.rest as string, host as string)).toBe(host);
-          expect(composite(alternateLow.rest as string, host as string)).toBe(solid);
+          expect(composite(standardLow.rest as string, host as string)).toBe(solid);
+          expect(composite(alternateLow.rest as string, host as string)).toBe(host);
         }
       }
     }
@@ -149,7 +150,7 @@ describe('Fluent Button Low contextual surface', () => {
       }
   });
 
-  it('uses the vivid Light Card fill in Alt and darkens the Low backing surface when active', () => {
+  it('uses the vivid Light Card fill in Standard and darkens the Low backing surface when active', () => {
     for (const segment of segments) {
       const base = schema.components.container!.elements.e1.palettes![segment]!.light!.onSubtle!
         .standard.boxColor!.primary!.highest!.rest as string;
@@ -157,15 +158,15 @@ describe('Fluent Button Low contextual surface', () => {
       const variants = button.elements.e1!.palettes![segment]!.light!.onVivid!;
       const alternate = resolveColorVariantPalette(variants, 'alternative');
       for (const intent of intents) {
-        const fill = variants.standard.boxColor![intent]!.low!;
+        const fill = alternate.boxColor![intent]!.low!;
         expect(fill.rest).toMatch(/^#[0-9a-f]{6}00$/);
-        const alternateLow = alternate.boxColor![intent]!.low!;
-        expect(alternateLow.rest).toBe(base);
+        const standardLow = variants.standard.boxColor![intent]!.low!;
+        expect(standardLow.rest).toBe(base);
         expect(fill.hover).toBe(composite('#ffffff14', base));
         expect(fill.pressed).toBe('#0000001a');
-        expect(alternateLow.pressed).toBe(composite('#0000001a', base));
+        expect(standardLow.pressed).toBe(composite('#0000001a', base));
         expect(fill.disabled ?? fill.rest).toBe('#ffffff00');
-        for (const recipe of [fill, alternateLow]) {
+        for (const recipe of [fill, standardLow]) {
           expect(recipe.selected!.rest).toBe(recipe.pressed);
           expect(recipe.selected!.hover).toBe(recipe.pressed);
         }

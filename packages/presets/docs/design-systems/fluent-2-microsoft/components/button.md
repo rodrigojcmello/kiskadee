@@ -20,7 +20,7 @@ contour. The Neutral Medium foreground measured 4.47:1 against the shared fill
 in both segments. Pressed and Selected now use the existing Neutral Standard
 High Rest foreground for labels and icons at all three levels on subtle Cards.
 On vivid Cards, all three use the physical black cap at
-10% without a visible active contour. Low Alternative composes that layer over
+10% without a visible active contour. Low Standard composes that layer over
 its solid Card base. The other fills use the actual host.
 
 ## Disabled on Light surfaces (2026-12-13)
@@ -33,7 +33,7 @@ All contours, including the Low bottom edge, are transparent.
 
 Low and Lowest explicitly clear Disabled using the physical light cap of
 `primitive.black.v1` at zero alpha. Pending explicitly restores each Rest fill,
-including the solid Alternative Low. These overrides take precedence over persistent selection.
+including the solid Standard Low. These overrides take precedence over persistent selection.
 Both pass the ambient context to descendants in Disabled. This supersedes the
 earlier Light Disabled fills and contours recorded below.
 
@@ -47,10 +47,10 @@ the relevant Rest or Hover treatment while retaining the emphasis hierarchy.
 | --- | --- |
 | High | The existing darker tone of the solid fill. Neutral High Alternative uses the Light neutral Vivid reference +1 (`#1d1d1d`, L90). |
 | Medium | Physical black cap at 10% over the actual Card. Rest and Hover use white at 10% and 8%. |
-| Low | Physical black cap at 10%. Standard overlays the actual Card. Alternative composes the overlay over its solid Primary Highest Card fill. |
+| Low | Physical black cap at 10%. Alternative overlays the actual Card. Standard composes the overlay over its solid Primary Highest Card fill. |
 | Lowest | Physical black cap at 10% over the actual Card. |
 
-The physical caps use `primitive.black.v1`. The solid Low Alternative uses the
+The physical caps use `primitive.black.v1`. The solid Low Standard uses the
 Light Primary Highest Card reference documented below. High keeps the established
 intent-specific foregrounds. In the approved visual trial, Medium, Low, and Lowest
 inherit their Rest ink in Pressed and Selected in both variants. Their chromatic labels
@@ -74,39 +74,36 @@ that pilot's Dark and Darker coverage. Portable BrandPacks keep their authored f
 
 ## Low fill over vivid Light and subtle Dark Cards (2026-12-05)
 
-**Kiskadee extension.** The owner extended the transparent Standard and solid Alternative
-Low treatment at Rest to Light/onVivid and Dark/onSubtle. Both segments use the reference
+**Kiskadee extension.** Light Low follows the filled Standard and transparent Alternative
+convention used by Light Card Lowest. Dark retains its previous mapping. Both segments use the reference
 Card fills displayed in the Showcase Intents section.
 
 | Context | Standard Rest | Alternative Rest |
 | --- | --- | --- |
-| Light/onVivid | Physical light cap at alpha zero | Primary Highest Card, `exact card.primary L55`. Microsoft `#0059a1`, Teams `#494ca1`. |
+| Light/onVivid | Primary Highest Card, `exact card.primary L55`. Microsoft `#0059a1`, Teams `#494ca1`. | Physical light cap at alpha zero |
 | Dark/onSubtle | Existing physical dark cap at alpha zero | Neutral Low Card, `exact card.neutral D6` (`#202020` in both segments). |
 
-The Light alternative retains its previously authored solid fill. Dark uses the same
+Light Standard uses the previously authored solid fill. Dark uses the same
 neutral fill on the neutral and chromatic Cards, since both supply onSubtle. The
 Card positions reuse `component.card` evidence and the approved primary and
 `primitive.black.v1` tonal assets. Pending follows Rest in each variant. The
 Light active-state recipe above covers Pressed and Selected. Disabled follows the
 Light treatment above and retains the neutral terminal fill in Dark.
-Standard Low Rest passes through the ambient context. Alternative Rest publishes the
+Transparent Low Rest passes through the ambient context. Filled Low Rest publishes the
 context of its solid fill. These are system-intent recipes. Portable BrandPacks keep
 the paint authored by their projector.
 
-## Light onSubtle Low fill trial (2026-12-05)
+## Light onSubtle Low fill
 
-**Kiskadee extension.** The owner approved testing a transparent Standard Low at Rest
-and the previous solid Low as Alternative. The trial applies to the four system intents
-in Microsoft and Teams. Standard uses the physical light cap of `primitive.black.v1`
-at alpha zero, so the Card shows through. Alternative keeps the existing
-`exact card.neutral L1` fill (`#fbfbfb`, evidence `component.card`). That fill visually
-matches Neutral Low but is visible over a pale Primary Card.
+**Kiskadee extension.** In Microsoft and Teams, all four system intents use the
+Neutral Low Card fill for Standard (`exact card.neutral L1`, `#fbfbfb`, evidence
+`component.card`). Alternative uses the physical light cap of `primitive.black.v1`
+at zero alpha. This reverses the original Low trial to align with Card Lowest.
+Button Lowest remains transparent at Rest.
 
-Both variants use the same label, icon, contours, Hover, Pressed, Selected and Disabled
-recipes. Pending follows the Rest fill in each variant. Surface Builder publishes
-`inherit` for Standard Low Rest and `onSubtle` for the solid Alternative. BrandPack
-projections retain their authored solid recipe. This trial supersedes the solid Light/onSubtle
-system-intent Rest mapping below for Standard.
+Both variants share label, icon, contours, Hover, Pressed, Selected and Disabled
+recipes. Pending follows Rest. Surface Builder publishes `onSubtle` for Standard
+Low Rest and `inherit` for Alternative. BrandPack projections retain their solid recipe.
 
 ## Shared Light onVivid paint below High (2026-12-05)
 

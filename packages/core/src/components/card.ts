@@ -19,6 +19,7 @@ import {
   surfaceContexts
 } from '../types/colors/colors.types.ts';
 import type { DecorationSchema } from '../types/decorations/decorations.types.ts';
+import { validateSurfaceEffectTargets } from '../types/effects/translucency.ts';
 import type { ScaleBySize, StandardScaleProperty } from '../types/scales/scales.types.ts';
 import { getElementPaletteValidationIssues } from './palettes.ts';
 
@@ -121,7 +122,7 @@ const CARD_COMPONENT_KEYS = [
   'elements',
   'surfaceSource'
 ] as const;
-const CARD_COMPONENT_EFFECT_KEYS = ['shadow'] as const;
+const CARD_COMPONENT_EFFECT_KEYS = ['shadow', 'translucency', 'backdropBlur'] as const;
 const CARD_COMPONENT_OPTION_KEYS = ['canonicalSurfaces', 'border'] as const;
 const CARD_CANONICAL_SURFACE_KEYS = ['intent', 'emphasis', 'contentSurfaceContext'] as const;
 const CARD_SHADOW_ELEMENT_KEYS = ['e1'] as const;
@@ -260,6 +261,8 @@ function validateComponentEffects(value: unknown, path: string, issues: string[]
 
   validateAllowedKeys(value, CARD_COMPONENT_EFFECT_KEYS, path, issues);
 
+  for (const key of ['translucency', 'backdropBlur'] as const)
+    validateSurfaceEffectTargets(value[key], `${path}.${key}`, CARD_ELEMENTS_KEYS, issues);
   if (value.shadow !== undefined) {
     if (!isRecord(value.shadow)) {
       issues.push(`${path}.shadow: expected object`);

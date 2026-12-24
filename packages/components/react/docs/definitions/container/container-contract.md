@@ -10,6 +10,10 @@ It consumes the explicit `surfaceContext` or the inherited context, then publish
 context to descendants. A transparent surface can publish `inherit`. A missing preset recipe is
 unsupported; Container does not substitute a literal color or another emphasis.
 
+Append `-alt` to request Alternative, for example `intent="neutral-alt"` with
+`emphasis="lowest"`. The published class and the context for children use the same
+variant. When the alternative class is unavailable, both use Standard.
+
 Container's Schema owns the canonical surface catalog. The Web Builder also keeps a resolved
 copy in the Card artifact for existing Card/Showcase consumers; this does not alter Container's
 authorship or require Card to load Container at runtime.
@@ -27,3 +31,14 @@ and compose Layout inside the Container for token-based spacing.
 
 See the [cross-package surface decision](../../../../../../docs/definitions/container-and-card-surfaces.md)
 and [Card contract](../card/card-contract.md).
+
+## Optional translucency
+
+Use `translucencyEffect="low"`, `"medium"` or `"high"` for an opted-in root.
+Use `backdropBlurEffect="low" | "medium" | "high"` to soften the scene behind the root.
+Omitted or false blur leaves explicit translucency independent. With blur active,
+omitting translucency uses the optional preset preference where available.
+Pass `translucencyEffect={false}` to keep the original fill even with blur.
+An opaque fill hides the blur. See [Backdrop blur](../../../../../../docs/definitions/global-effects.md#backdrop-blur).
+The shared CSS bridge changes only background alpha and keeps the original output
+context. See [Translucency](../../../../../../docs/definitions/global-effects.md#translucency).

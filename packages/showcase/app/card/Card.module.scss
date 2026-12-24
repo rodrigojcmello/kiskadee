@@ -293,3 +293,42 @@
 .compositionInner {
   container-type: inline-size;
 }
+
+.translucencyControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 8px;
+  min-inline-size: 0;
+}
+
+/* Demonstration backdrops belong to the host page, outside the preset palette. */
+.translucencyScene {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 16px;
+  padding: clamp(20px, 5cqi, 56px);
+  border-radius: 16px;
+  background: #83add6;
+
+  &[data-scene='gradient'] {
+    background: linear-gradient(180deg, transparent, #f4a1cbcc),
+      linear-gradient(105deg, #f3f3f7, #73a8eb);
+  }
+
+  &[data-scene='illustration'] {
+    background: url('/fixtures/card-landscape.svg') center / cover;
+  }
+
+  &[data-scene='solid']:not([data-theme='light']) {
+    background: #384d80;
+  }
+
+  &[data-scene='gradient']:not([data-theme='light']) {
+    background: linear-gradient(130deg, #172554, #5260bb 50%, #993568);
+  }
+
+  &[data-scene='illustration']:not([data-theme='light']) {
+    background-image: linear-gradient(#10163166, #10163166), url('/fixtures/card-landscape.svg');
+  }
+}

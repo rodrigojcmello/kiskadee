@@ -96,7 +96,7 @@ export function createFluentButtonAlternativeColors(
 ) {
   const result = structuredClone(button);
   const light = result.elements.e1!.palettes!.default!.light!;
-  const solidLowFills: IntentPaint = {};
+  const transparentLowFills: IntentPaint = {};
   const transparent = c.resolve('default', 'l', absoluteCap(primitive('black', 'v1'), 'light', 0));
   for (const intent of intents) {
     const subtle = light.onSubtle.standard.boxColor![intent]!;
@@ -105,22 +105,22 @@ export function createFluentButtonAlternativeColors(
       subtle[emphasis] = withActivePaint(subtle[emphasis]!, active);
     }
     const low = subtle.low!;
-    solidLowFills[intent] = { low: { ...low, pending: low.rest, disabled: transparent } };
+    low.pending = low.rest;
+    low.disabled = transparent;
+    transparentLowFills[intent] = { low: { ...low, rest: transparent, pending: transparent } };
     const vivid = light.onVivid!.standard;
     // Selected remains projected while unavailable. Terminal paint must override it.
     for (const fills of [subtle, vivid.boxColor![intent]!]) {
-      for (const level of ['low', 'lowest'] as const) {
-        const fill = fills[level]!;
-        fill.rest = transparent;
-        fill.pending = transparent;
-        fill.disabled = transparent;
-      }
+      const lowest = fills.lowest!;
+      lowest.rest = transparent;
+      lowest.pending = transparent;
+      lowest.disabled = transparent;
     }
     vivid.borderColor![intent]!.medium!.disabled = transparent;
     vivid.borderColor![intent]!.low!.disabled = transparent;
     vivid.borderBottomColor![intent]!.low!.disabled = transparent;
   }
-  light.onSubtle.alternative = { boxColor: solidLowFills };
+  light.onSubtle.alternative = { boxColor: transparentLowFills };
 
   for (const theme of themes) {
     const standardRoot = standardPaint(button, 'e1', theme);
@@ -256,9 +256,14 @@ export function createFluentButtonAlternativeColors(
           hover: mediumHover,
           pending: mediumPending
         };
-        fills.low = withActivePaint(fills.low!, active);
-        fills.lowest = withActivePaint(fills.lowest!, active);
         rootPaint.boxColor![intent]!.low = {
+          ...withActivePaint(fills.low!, active),
+          rest: transparent,
+          pending: transparent,
+          disabled: transparent
+        };
+        fills.lowest = withActivePaint(fills.lowest!, active);
+        fills.low = {
           ...withActivePaint(solidLow, solidLowActive),
           pending: solidLow.rest,
           disabled: transparent

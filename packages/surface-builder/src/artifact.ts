@@ -491,6 +491,7 @@ export function materializeSurfaceContexts(
     authoredContainer && container?.regions?.e1?.output
       ? {
           elements: authoredContainer.elements,
+          ...(authoredContainer.effects && { effects: authoredContainer.effects }),
           contentSurfaceContext: container.regions.e1.output,
           ...(container.options && {
             options: {

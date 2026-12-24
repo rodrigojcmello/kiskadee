@@ -19,6 +19,18 @@ sufficient contrast. Preserve each design system's hierarchy and source evidence
 independent: a vivid region does not automatically select Dark recipes. This guidance concerns
 paint authorship within the chosen coordinates.
 
+## Unfilled and filled variants
+
+When the same intent and emphasis offer both an unfilled and an opaque treatment,
+prefer Standard for the filled recipe and Alternative for the unfilled one. Fluent
+Button Low and Card Lowest in Light illustrate this convention. Presets may choose
+a different mapping. A filled default keeps the hierarchy visible when the host matches
+another emphasis. Partial translucency and the Translucency effect are independent.
+
+Use an explicit zero-alpha color to clear the fill. An omitted Alternative leaf
+reuses the entire Standard state map. An authored leaf must carry any states it
+needs to retain. See [Shared color variants](../../../core/docs/definitions/color-variants.md).
+
 ## Emphasis and the supporting surface
 
 Use the [surface-relative emphasis guidance](component-intents.md#surface-relative-authoring-guidance)
@@ -45,6 +57,9 @@ Builders and platform components must not introduce automatic opacity conversion
 background-dependent color correction. Use existing shared contour references where
 appropriate; Card and Separator retain their own geometry and intensity selection.
 Apply alpha to the paint, not opacity to a container and all its descendants.
+Permanent translucency belongs in that paint. For additional opt-in attenuation,
+see the [translucency catalog](../../../../docs/definitions/global-effects.md#translucency).
+Evaluate any future default activation individually for each effect.
 
 ## Compare recipes and rendered results separately
 

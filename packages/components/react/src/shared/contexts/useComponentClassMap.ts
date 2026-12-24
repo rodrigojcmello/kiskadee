@@ -61,7 +61,10 @@ function mergeClassElementMaps(
       mergedElement.b = mergeClassMapNode(coreElement.b, paletteElement.b);
     }
 
-    for (const key of ['d', 'e', 's', 'w', 'l', 'rr', 'rp', 'rs']) {
+    if (paletteElement.e) {
+      mergedElement.e = mergeClassMapNode(coreElement.e, paletteElement.e);
+    }
+    for (const key of ['d', 's', 'w', 'l', 'rr', 'rp', 'rs']) {
       if (mergedElement[key] === undefined && paletteElement[key] !== undefined) {
         mergedElement[key] = paletteElement[key];
       }

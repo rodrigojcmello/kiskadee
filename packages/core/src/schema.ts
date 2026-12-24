@@ -52,7 +52,12 @@ import type {
   ActivationFeedbackSetting,
   ActivationFeedbackThemeTokens
 } from './types/effects/activation-feedback/activation-feedback.types.ts';
-import type { ElementEffects } from './types/effects/index.ts';
+import type {
+  BackdropBlurGlobalEffectSchema,
+  ElementEffects,
+  TranslucencyEffectSchema,
+  TranslucencyGlobalEffectSchema
+} from './types/effects/index.ts';
 import type {
   DropdownPresenceEffectSchema,
   PresenceEffectSchema
@@ -244,7 +249,10 @@ type Components<TSegmentName extends SegmentName = never> = Partial<{
   accordion: AccordionComponent;
   card: {
     contentSurfaceContext?: CardContentSurfaceContextMap<TSegmentName>;
-    effects?: ComponentEffects;
+    effects?: ComponentEffects & {
+      translucency?: TranslucencyEffectSchema<'e1'>;
+      backdropBlur?: { e1?: true };
+    };
     options?: CardOptions<TSegmentName>;
     surfaceSource?: 'container';
     elements: CardElements<TSegmentName>;
@@ -325,6 +333,8 @@ export type SchemaGlobalEffects = {
   activationFeedback?: ActivationFeedbackEffectSchema;
   presence?: PresenceEffectSchema;
   shadow?: ShadowGlobalEffectSchema;
+  backdropBlur?: BackdropBlurGlobalEffectSchema;
+  translucency?: TranslucencyGlobalEffectSchema;
 };
 // [EFFECTS] END: Global effect schema section.
 

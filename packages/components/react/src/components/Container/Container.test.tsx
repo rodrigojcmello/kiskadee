@@ -23,7 +23,10 @@ const context: KiskadeeContextValue = {
               neutralComplementary: { m: 'container-complementary' }
             }
           },
-          v: { s: { neutral: { m: 'container-on-vivid', ll: 'transparent-on-vivid' } } }
+          v: {
+            a: { neutral: { ll: 'opaque-alt' } },
+            s: { neutral: { m: 'container-on-vivid', ll: 'transparent-on-vivid' } }
+          }
         }
       }
     }
@@ -49,6 +52,7 @@ const context: KiskadeeContextValue = {
               }
             },
             onVivid: {
+              alternative: { neutral: { lowest: { rest: 'onSubtle' } } },
               standard: {
                 neutral: { medium: { rest: 'onSubtle' }, lowest: { rest: 'inherit' } }
               }
@@ -75,6 +79,26 @@ function SurfaceProbe() {
 afterEach(cleanup);
 
 describe('Container', () => {
+  it('uses matching paint and context for Alt and falls back together without an Alt class', () => {
+    const tree = (emphasis: 'lowest' | 'medium') => (
+      <KiskadeeContext.Provider value={context}>
+        <Container
+          intent="neutral-alt"
+          emphasis={emphasis}
+          surfaceContext="onVivid"
+          data-testid="container"
+        >
+          <SurfaceProbe />
+        </Container>
+      </KiskadeeContext.Provider>
+    );
+    const result = render(tree('lowest'));
+    expect(result.getByTestId('container').className).toContain('opaque-alt');
+    expect(result.getByTestId('surface').textContent).toBe('onSubtle');
+    result.rerender(tree('medium'));
+    expect(result.getByTestId('container').className).toContain('container-on-vivid');
+    expect(result.getByTestId('surface').textContent).toBe('onSubtle');
+  });
   it('renders one passive root with the generated surface class and forwards HTML props and ref', () => {
     const ref = createRef<HTMLDivElement>();
     const result = render(
@@ -165,4 +189,18 @@ describe('Container', () => {
     result.rerender(renderWithTheme('darker'));
     expect(result.getByTestId('surface').textContent).toBe('onSubtle');
   });
+});
+
+it('keeps the original fill if the requested effect is unavailable and never forwards its prop', () => {
+  const { getByTestId } = render(
+    <KiskadeeContext.Provider value={context}>
+      <Container data-testid="surface" translucencyEffect="high">
+        Content
+      </Container>
+    </KiskadeeContext.Provider>
+  );
+  const surface = getByTestId('surface');
+  expect(surface.classList.contains('container-on-subtle')).toBe(true);
+  expect(surface.classList.contains('k-tlc')).toBe(false);
+  expect(surface.hasAttribute('translucencyEffect')).toBe(false);
 });

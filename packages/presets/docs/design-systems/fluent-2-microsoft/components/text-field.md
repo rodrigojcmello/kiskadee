@@ -198,7 +198,7 @@ use `primitive.black.v1`. Light and Dark are authored for onSubtle and onVivid; 
 | Appearance | Upstream relationship | Status | Decision |
 | --- | --- | --- | --- |
 | Standard / Underline, top or inline | Fluent Underline | Official adapted | Transparent shell, neutral bottom line, Brand focus |
-| Standard / Outline, top or inline | Fluent Outline | Official adapted | Default; Button low-neutral transparent surface and contour retained on Focus, independent bottom line: 1 px at Rest, 2 px on Pressed/highlighted Focus; semantic contours stay 1 px |
+| Standard / Outline, top or inline | Fluent Outline | Official adapted | Default; Button Low Alt neutral transparent surface and contour retained on Focus, independent bottom line: 1 px at Rest, 2 px on Pressed/highlighted Focus; semantic contours stay 1 px |
 | Standard / Borderless, top or inline | Filled darker | Official adapted | Canonical Card neutral/medium fill; transparent neutral contour and indicator at Rest; bottom indicator on Pressed/Focus; semantic validation contour |
 | Floating / Notched | Material-derived Kiskadee composition | Kiskadee extension | Fluent colors/type/radius; white shell and existing notch |
 | Floating / Inside | Material-derived Kiskadee composition | Kiskadee extension | Fluent colors/type/radius; subtle fill and existing floating layout |
@@ -291,7 +291,7 @@ Status: Kiskadee extension, approved by the user. Windows Settings and Calculato
 supplied in this conversation establish the visual direction; the user's sampled Input bottom
 color `#cccccc` is a target, not a verified official Microsoft token. Button remains unchanged.
 
-- Standard Outline surface: physical light cap at alpha 0, matching Button low neutral.
+- Standard Outline surface: physical light cap at alpha 0, matching Light Button Low Alt neutral.
 - Outline contour: neutral Vivid reference (Black v1 L85, `#252525`) balanced against the
   physical white cap with target Delta E 0.06, using the existing Button color helper.
   This resolves to `#25252517`, matching Button low neutral. No Hover/Pressed/Focus contour
@@ -386,7 +386,7 @@ Status: **Kiskadee extension** approved from the Showcase comparison with Button
 not an upstream Input specification. Applies to Microsoft and Teams; Button is unchanged.
 This supersedes earlier notes deferring onVivid. Darker remains outside this change.
 
-- Outline keeps the transparent Button low surface and its physical-white contour: 30% in
+- Outline keeps the transparent Button Low Alt surface and its physical-white contour: 30% in
   Light, 85% in Dark, consuming `FLUENT_BUTTON_ON_VIVID_RECIPE.low.borderAlpha`.
 - The bottom contour/e6 uses physical white 38% in Light (Button's existing bottom Rest),
   85% in Dark. Hover becomes opaque white. Focus/Pressed use primary Light `subtle +4`;

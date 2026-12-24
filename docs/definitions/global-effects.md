@@ -59,9 +59,9 @@ p-react selects the tone class using the consumed Surface Context, without inven
 ### Catalog Effects
 
 A catalog effect owns a standardized value library. Its global definition does
-not say which values are active on a component. A component must provide its own
-recipe that maps the component's interaction states to one value from the
-catalog.
+not say which values are active on a component. A component declares its own targets. Stateful effects such as shadow map
+interaction states to catalog levels. Translucency selects a level per instance
+and applies it to the active paint across states.
 
 `shadow` follows this model:
 
@@ -92,7 +92,7 @@ global: {
 For this kind of effect:
 
 - global schema is a catalog, not a default application recipe;
-- components must explicitly choose which level is used for each state;
+- each effect defines how its levels are selected and which states they affect;
 - no component should activate every catalog value just because the catalog
   exists;
 - catalog keys should reuse Kiskadee's canonical size scale where the effect is
@@ -100,6 +100,98 @@ For this kind of effect:
 - global shadow levels are split into `outer` and `inner` catalogs so presets can
   reuse canonical inset shadows without inventing component-local numeric values;
 - local runtime props normally opt into the effect.
+
+## Default activation is an individual effect decision
+
+Evaluate default activation separately for each effect. Check whether the canonical
+appearance can already be expressed by the element's ordinary recipe. Distinguish
+catalog availability, component support and instance activation. A new mechanism
+for default activation must not implicitly activate other effects.
+
+## Backdrop blur
+
+Backdrop blur softens the scene behind a surface while leaving its content sharp.
+Opaque paint hides the result. A uniform backdrop can make it imperceptible.
+The optional cross-platform catalog defines three strictly increasing, positive,
+finite radii in logical units shared across themes, segments and surface contexts.
+Each adapter translates those units for its own renderer.
+
+```ts
+// global.effects
+backdropBlur: {
+  levels: { low: 4, medium: 12, high: 24 },
+  defaultTranslucency: 'medium'
+}
+// components.card.effects or components.container.effects
+backdropBlur: { e1: true }
+```
+
+The catalog alone activates nothing. Card and CardAction share a target. Container
+opts in separately. A supported, explicitly requested blur may also select a
+translucency level through the preset's optional `defaultTranslucency` preference.
+This association only applies to the same element when it supports translucency
+in the consumed context. Without the preference, the two effects are independent.
+
+An explicit translucency level always takes priority. Explicit `false` preserves
+authored alpha, including transparency. Omitting or disabling blur cancels only
+the automatic association. Do not infer eligibility from a pixel sample or the
+original alpha. A surface with authored transparency may need blur alone.
+Both effects preserve the published descendant context. To enable another
+element follow the [target checklist](#adding-another-target) for each effect.
+
+## Translucency
+
+An always-translucent surface authors its alpha directly in the palette. The
+optional `translucency` catalog provides additional attenuation of fill alpha.
+Omitting the effect keeps the original fill unless explicitly associated
+with active [backdrop blur](#backdrop-blur).
+
+```ts
+// global.effects
+translucency: {
+  light: {
+    onSubtle: { low: 0.10, medium: 0.20, high: 0.30 },
+    onVivid: { low: 0.05, medium: 0.10, high: 0.15 }
+  }
+}
+
+// components.card.effects and, independently, components.container.effects
+translucency: { e1: true }
+```
+
+The preset supplies a nonempty subset of themes and consumed surface contexts.
+Each included context requires three finite fractions in [0, 1], strictly increasing
+from low to high. A missing context has no additional effect. Intensities apply to
+all segments and color variants. Only eligible painted elements can opt in.
+Card and CardAction share the Card root. Container opts in independently, even
+when it provides the Card's Rest paint.
+
+For an active level, `outputAlpha = authoredAlpha * (1 - translucency)`. A fill
+at 80% opacity under a 20% effect becomes 64% opaque. RGB, borders, text, icons,
+shadows and child opacity are unchanged. Do not apply opacity to the whole element.
+This treatment covers solid-color fills, including colors with alpha. Background
+images and gradients behind the surface belong to the host.
+
+The Surface Builder still classifies authored paint, including its original alpha.
+The optional instance effect preserves that context. Prefer modest values. Test on
+light, dark and mixed backgrounds because even small changes close to a threshold
+can affect perceived contrast. For an exceptional composition the host can place
+`SurfaceContextProvider` inside the surface around independent children to describe
+their local backdrop. This does not retint the component's own anatomy.
+
+### Adding another target
+
+1. Identify the element that paints the background. Check states, variants,
+   foreground readability and whether the shape is supported by each adapter.
+2. Extend the component's approved Core effect keys, target type and validator.
+   Include the owner in catalog validation. Opt in explicitly in each intended
+   preset and preserve the declaration through any derived surface handoff.
+3. Register the owner in the Web Builder's [emission policy](../../packages/web-builder/docs/definitions/style-emission-policy.md#translucency).
+   Resolve the class on the exact paint owner. Each platform uses its own rendering
+   mechanism and the same per-instance semantics.
+4. Test omitted, unsupported, active, nested and stateful cases. Verify generated
+   size, class deduplication and unchanged surface output. Keep Showcase controls
+   scoped to actual support. Glass materials remain a separate design decision.
 
 ## Shadow Direction
 

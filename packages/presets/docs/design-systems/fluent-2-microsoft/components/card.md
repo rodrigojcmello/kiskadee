@@ -1,5 +1,15 @@
 # Fluent 2 Card Evidence
 
+## Optional translucency pilot — 2026-12-15
+
+Kiskadee extension inspired by the Worktrace 04T gradient composition. These are
+experimental values, independent of Microsoft's published tokens. Both segments
+opt Card and Container into root fill attenuation, initially off. Low/Medium/High
+remove 10/20/30% of the original alpha for Light onSubtle, 8/16/24% for Dark
+and Darker onSubtle, and 5/10/15% for onVivid across themes. Original paints,
+border decisions, shadow and descendant context maps stay unchanged.
+See the [effect contract](../../../../../../docs/definitions/global-effects.md#translucency).
+
 > **2026-11-07 trial:** Primary Highest Rest now follows the approved Light L55 / Dark L60
 > Container pair; Darker remains D18. In Light, Hover moves to L60 and Selected to L65 so Hover
 > remains distinct from the new Rest and the previous state ordering is preserved. Pressed stays
@@ -295,7 +305,13 @@ the Rest color and classification through `surfaceSource: 'container'`. CardActi
 Selected, Pending and Disabled contexts from its own effective fill deltas. Transparent fills
 inherit the consumed context and missing state deltas keep Rest.
 
-The catalog marks `neutral.lowest` in Light and `neutral.low` in Dark and Darker as subtle
+The Light Lowest update supersedes earlier Rest descriptions for Neutral and Primary.
+Both default and Teams use the [Container pair](container.md#light-lowest-variants)
+in both contexts. With Standard white, Lowest remains distinct from Neutral Medium
+on the default Medium canvas. Choose Alt to reveal the host. CardAction preserves all previously authored interaction colors
+in both variants. Borders, elevation and the optional Translucency effect are independent.
+
+The catalog marks `neutral.lowest` (opaque Standard) in Light and `neutral.low` in Dark and Darker as subtle
 compositing backdrops. All three themes mark `primary.highest` as the vivid compositing backdrop.
 These roles select the physical color used to composite translucent fills. The derived
 classification compares the resulting fill against white in Light and black in Dark and Darker
@@ -338,7 +354,7 @@ This user-approved Kiskadee adaptation applies only to Light onVivid Low/Medium 
 The onSubtle Rest and interaction colors retain their previous positions.
 The original Fluent aliases remain provenance, not claims of exact matching for this adjustment.
 The goal is a visible white -> lightly tinted -> tonal progression on vivid backgrounds,
-without changing onSubtle or turning onVivid into another theme. Lowest stays at the physical light cap
+without changing onSubtle or turning onVivid into another theme. The filled Lowest is Standard at the physical light cap
 (`#ffffff`) for both intents; Dark and Darker stay unchanged.
 
 The existing approved primitive assets are reused through `exactColor` with evidence id
@@ -575,7 +591,7 @@ For both Light surface contexts, use existing `component.card` exact locators in
 
 | Emphasis | Rest (unchanged) | Hover | Pressed |
 | --- | --- | --- | --- |
-| Lowest | physical light cap | L1 `#fbfbfb` | L2 `#f6f6f6` |
+| Lowest | physical light cap Standard / transparent Alternative | L1 `#fbfbfb` | L2 `#f6f6f6` |
 | Low | L1 | L2 `#f6f6f6` | L3 `#f2f2f2` |
 | Medium | L3 | L4 `#ededed` | L5 `#e9e9e9` |
 | High | L5 | L6 | L7 |
@@ -588,3 +604,11 @@ Dark and Darker are unchanged. Final visual acceptance remains user-owned.
 
 The follow-up refinement includes High in the same Light neutral progression: L5
 at Rest, L6 on Hover and L7 on Pressed. Both surface contexts inherit this recipe.
+
+## Backdrop blur
+
+**Kiskadee extension.** The approved comparison uses 4, 12 and 24 logical units
+for Low, Medium and High on e1 across both segments and all themes. The pilot
+pairs active blur with Medium translucency unless overridden. These trial radii
+were selected for visual evaluation over the Showcase illustration and do not
+claim upstream Fluent material fidelity.

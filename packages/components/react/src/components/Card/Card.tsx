@@ -1,3 +1,4 @@
+import type { CardSurfaceIntent, ColorVariant } from '@kiskadee/core';
 import { withComponentResources } from '../../shared/contexts/ComponentResourceBoundary.tsx';
 import { useControlCursorStyle } from '../../shared/contexts/useControlCursorStyle.ts';
 import './Card.structural.scss';
@@ -26,8 +27,12 @@ export type {
 const EMPTY_CARD_CLASS_NAMES: NonNullable<CardProps['classNames']> = {};
 
 function useCardClassNames(
-  props: Pick<CardProps, 'className' | 'classNames' | 'radius' | 'emphasis' | 'intent'> & {
+  props: Pick<CardProps, 'className' | 'classNames' | 'radius' | 'emphasis'> & {
+    intent: CardSurfaceIntent;
+    colorVariant: ColorVariant;
     surfaceContext: NonNullable<CardProps['surfaceContext']>;
+    backdropBlurEffect?: CardProps['backdropBlurEffect'];
+    translucencyEffect?: CardProps['translucencyEffect'];
     shadow?: CardProps['shadow'] | CardActionProps['shadow'];
     border?: CardProps['border'];
     clipContent?: CardProps['clipContent'];
@@ -40,8 +45,11 @@ function useCardClassNames(
     classNames = EMPTY_CARD_CLASS_NAMES,
     radius,
     emphasis,
-    intent = DEFAULT_CARD_INTENT,
+    intent,
+    colorVariant,
     surfaceContext,
+    backdropBlurEffect,
+    translucencyEffect,
     shadow,
     border,
     clipContent
@@ -56,11 +64,14 @@ function useCardClassNames(
         className,
         classNames,
         radius,
+        backdropBlurEffect,
+        translucencyEffect,
         shadow,
         border,
         clipContent,
         emphasis,
         intent,
+        colorVariant,
         surfaceContext,
         globalRadius: artifactOptions.radius,
         action: options.action
@@ -70,11 +81,14 @@ function useCardClassNames(
       className,
       classNames,
       radius,
+      backdropBlurEffect,
+      translucencyEffect,
       shadow,
       border,
       clipContent,
       emphasis,
       intent,
+      colorVariant,
       surfaceContext,
       artifactOptions.radius,
       options.action
@@ -89,6 +103,8 @@ const CardRoot = forwardRef<HTMLDivElement, CardProps>(function Card(props, ref)
     radius,
     border,
     clipContent,
+    backdropBlurEffect,
+    translucencyEffect,
     shadow,
     emphasis,
     intent,
@@ -99,8 +115,14 @@ const CardRoot = forwardRef<HTMLDivElement, CardProps>(function Card(props, ref)
   const { status: _status, ...restProps } = restPropsWithPotentialStatus;
   void _status;
   const artifactConfig = useCardArtifactConfig();
-  const { consumedSurfaceContext, resolveProducedSurfaceContext } = useProducedSurfaceContext({
+  const {
+    intent: paintIntent,
+    colorVariant,
+    consumedSurfaceContext,
+    resolveProducedSurfaceContext
+  } = useProducedSurfaceContext({
     map: artifactConfig.contentSurfaceContext,
+    element: artifactConfig.cardClassesMap?.e1,
     surfaceContext,
     intent: intent ?? DEFAULT_CARD_INTENT,
     emphasis: emphasis ?? DEFAULT_CARD_EMPHASIS
@@ -110,10 +132,13 @@ const CardRoot = forwardRef<HTMLDivElement, CardProps>(function Card(props, ref)
       className,
       classNames,
       radius,
+      backdropBlurEffect,
+      translucencyEffect,
       shadow,
       border,
       emphasis,
-      intent,
+      intent: paintIntent,
+      colorVariant,
       surfaceContext: consumedSurfaceContext,
       clipContent
     },
@@ -138,6 +163,8 @@ const CardActionRoot = forwardRef<HTMLButtonElement, CardActionProps>(function C
     radius,
     border,
     clipContent,
+    backdropBlurEffect,
+    translucencyEffect,
     shadow,
     emphasis,
     intent,
@@ -150,8 +177,14 @@ const CardActionRoot = forwardRef<HTMLButtonElement, CardActionProps>(function C
 ) {
   const cursorStyle = useControlCursorStyle();
   const artifactConfig = useCardArtifactConfig();
-  const { consumedSurfaceContext, resolveProducedSurfaceContext } = useProducedSurfaceContext({
+  const {
+    intent: paintIntent,
+    colorVariant,
+    consumedSurfaceContext,
+    resolveProducedSurfaceContext
+  } = useProducedSurfaceContext({
     map: artifactConfig.contentSurfaceContext,
+    element: artifactConfig.cardClassesMap?.e1,
     surfaceContext,
     intent: intent ?? DEFAULT_CARD_INTENT,
     emphasis: emphasis ?? DEFAULT_CARD_EMPHASIS
@@ -161,11 +194,14 @@ const CardActionRoot = forwardRef<HTMLButtonElement, CardActionProps>(function C
       className,
       classNames,
       radius,
+      backdropBlurEffect,
+      translucencyEffect,
       shadow,
       border,
       clipContent,
       emphasis,
-      intent,
+      intent: paintIntent,
+      colorVariant,
       surfaceContext: consumedSurfaceContext
     },
     { action: true },

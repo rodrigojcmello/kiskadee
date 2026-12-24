@@ -158,3 +158,15 @@ States remain sparse. Elegant's former Rest-equal shadow Focus override is omitt
 retains Rest and Hover plus Focus retains Hover with the external ring. Carbon and iOS Button
 shadow absence does not restrict their independent Card recipes. Sandbox catalogs likewise do not
 imply a Card or Button shadow recipe.
+
+## Optional translucency
+
+Declare `effects.translucency: { e1: true }` only with the
+[global catalog](../../../../../docs/definitions/global-effects.md#translucency).
+This enables an instance override. Permanent alpha stays in the authored color.
+
+## Optional backdrop blur
+
+Declare `effects.backdropBlur: { e1: true }` with the
+[global blur catalog](../../../../../docs/definitions/global-effects.md#backdrop-blur).
+Opt into translucency separately to support the optional paired preference.

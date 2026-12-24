@@ -366,7 +366,7 @@ describe('Fluent TextField canonical surfaces', () => {
       );
     }
   });
-  it('shares the Standard Low outline and stays transparent beside a filled Alt Low Button', () => {
+  it('shares the Standard Low outline and stays transparent beside a filled Standard Low Button', () => {
     for (const segment of ['default', 'teams'] as const) {
       const fieldPaint =
         field.variants!.standard!.modes.outline!.elements.e3!.palettes![segment]!.light!.onSubtle!
@@ -376,8 +376,8 @@ describe('Fluent TextField canonical surfaces', () => {
         button.standard.borderColor!.neutral!.low!.rest
       );
       expect(fieldPaint.boxColor!.neutral!.medium!.rest).toBe('#ffffff00');
-      expect(button.standard.boxColor!.neutral!.low!.rest).toBe('#ffffff00');
-      expect(button.alternative!.boxColor!.neutral!.low!.rest).toBe(
+      expect(button.alternative!.boxColor!.neutral!.low!.rest).toBe('#ffffff00');
+      expect(button.standard.boxColor!.neutral!.low!.rest).toBe(
         schema.components.container!.elements.e1.palettes![segment]!.light!.onSubtle.standard
           .boxColor!.neutral!.low!.rest
       );

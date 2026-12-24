@@ -508,6 +508,24 @@ function createCardPalette(
   };
 }
 
+function lightVariants(
+  c: Fluent2MicrosoftColorResolver,
+  segment: Fluent2MicrosoftSegmentName,
+  context: SurfaceContext
+) {
+  const standard = createCardPalette(c, segment, 'light', context);
+  const transparent = resolveColor(c, segment, 'l', lightTransparent);
+  // Alternative replaces the whole state map, so retain the action deltas.
+  const { neutral, primary } = standard.boxColor;
+  const alternative = {
+    boxColor: {
+      neutral: { lowest: { ...neutral.lowest, rest: transparent } },
+      primary: { lowest: { ...primary.lowest, rest: transparent } }
+    }
+  };
+  return { standard, alternative };
+}
+
 export function createFluent2MicrosoftCardSchema({
   c,
   segmentNames,
@@ -535,6 +553,8 @@ export function createFluent2MicrosoftCardSchema({
       }
     },
     effects: {
+      backdropBlur: { e1: true },
+      translucency: { e1: true },
       shadow: {
         e1: {
           kind: 'outer',
@@ -567,8 +587,8 @@ export function createFluent2MicrosoftCardSchema({
         },
         palettes: buildBySegment(segmentNames, (segmentName) => ({
           light: {
-            onSubtle: { standard: createCardPalette(c, segmentName, 'light', 'onSubtle') },
-            onVivid: { standard: createCardPalette(c, segmentName, 'light', 'onVivid') }
+            onSubtle: lightVariants(c, segmentName, 'onSubtle'),
+            onVivid: lightVariants(c, segmentName, 'onVivid')
           },
           dark: {
             onSubtle: {

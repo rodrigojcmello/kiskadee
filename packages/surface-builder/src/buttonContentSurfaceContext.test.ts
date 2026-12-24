@@ -2,6 +2,7 @@ import {
   type Color,
   isButtonDerivedContentSurfaceContext,
   isDerivedContainerComponent,
+  resolveContainerBackdrop,
   type Schema
 } from '@kiskadee/core';
 import { schema as fluent } from '@kiskadee/presets/src/presets/fluent-2-microsoft/index.ts';
@@ -60,12 +61,14 @@ describe('Button content surface derivation', () => {
       ] as const) {
         const palette = output[segment]![theme]![context]!;
         for (const intent of ['primary', 'neutral', 'destructive', 'positive'] as const) {
-          expect(palette.standard[intent]!.low).toEqual({
+          const transparent = theme === 'light' ? palette.alternative! : palette.standard;
+          const solid = theme === 'light' ? palette.standard : palette.alternative!;
+          expect(transparent[intent]!.low).toEqual({
             rest: 'inherit',
             selected: context,
             ...(theme === 'dark' ? { disabled: context } : {})
           });
-          expect(palette.alternative![intent]!.low).toEqual({
+          expect(solid[intent]!.low).toEqual({
             rest: context,
             ...(theme === 'light' ? { disabled: 'inherit' } : {})
           });
@@ -178,6 +181,23 @@ describe('Button content surface derivation', () => {
       artifact.components.button!.regions!.e1!.output!.default!.light!.onSubtle!.standard.primary!
         .high!.rest
     ).toBe('inherit');
+  });
+
+  it('uses an opaque alternative for the backdrop only when Standard is not opaque', () => {
+    const schema = structuredClone(fluent);
+    const variants = schema.components.container!.elements.e1.palettes.default!.light!.onSubtle;
+    const reference = () => resolveContainerBackdrop(variants, 'neutral', 'lowest');
+    expect(reference()).toBe('#ffffff');
+    variants.alternative!.boxColor!.neutral!.lowest!.rest = '#ffffff';
+    variants.standard.boxColor.neutral!.lowest!.rest = '#000000';
+    expect(reference()).toBe('#000000');
+    variants.standard.boxColor.neutral!.lowest!.rest = '#00000080';
+    expect(reference()).toBe('#ffffff');
+    variants.alternative!.boxColor!.neutral!.lowest!.rest = '#ffffff80';
+    expect(reference()).toBeUndefined();
+    expect(() =>
+      buildSurfaceContextsArtifact({ key: 'test', schema, schemaPath: 'test.ts' })
+    ).toThrow(/canonicalSurfaces.*opaque/);
   });
 
   it('requires one opaque reference per context in each derived segment and theme', () => {

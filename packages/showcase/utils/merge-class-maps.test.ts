@@ -96,3 +96,13 @@ describe('mergeMaps', () => {
     });
   });
 });
+
+it('preloads palette surface effects alongside the core shadow', () => {
+  const merged = mergeMaps(
+    { card: { e1: { e: { h: 'shadow' } } } },
+    { card: { e1: { e: { tr: { 's.medium': 'soft' }, bb: { medium: 'blur' } } } } }
+  );
+  expect(merged.card).toEqual({
+    e1: { e: { h: 'shadow', tr: { 's.medium': 'soft' }, bb: { medium: 'blur' } } }
+  });
+});

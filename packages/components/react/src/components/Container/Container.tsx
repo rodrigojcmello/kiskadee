@@ -6,6 +6,7 @@ import {
   joinClassNames,
   resolveSchemaElementClassName
 } from '../../shared/class-resolution/classNames.ts';
+import { resolveSurfaceEffectClasses } from '../../shared/class-resolution/translucency.ts';
 import { withComponentResources } from '../../shared/contexts/ComponentResourceBoundary.tsx';
 import { useKiskadee } from '../../shared/contexts/KiskadeeContext.tsx';
 import { SurfaceContextProvider } from '../../shared/contexts/SurfaceContext.tsx';
@@ -26,6 +27,8 @@ const ContainerRoot = forwardRef<HTMLDivElement, ContainerProps>(function Contai
     intent = DEFAULT_CONTAINER_INTENT,
     emphasis = DEFAULT_CONTAINER_EMPHASIS,
     surfaceContext,
+    backdropBlurEffect,
+    translucencyEffect,
     ...restProps
   },
   ref
@@ -36,7 +39,13 @@ const ContainerRoot = forwardRef<HTMLDivElement, ContainerProps>(function Contai
     classesMap.container as ContainerClassesMap | undefined
   );
   const containerMetadata = useComponentMetadata('container');
-  const { consumedSurfaceContext, resolveProducedSurfaceContext } = useProducedSurfaceContext({
+  const {
+    intent: paintIntent,
+    colorVariant,
+    consumedSurfaceContext,
+    resolveProducedSurfaceContext
+  } = useProducedSurfaceContext({
+    element: containerClassesMap?.e1,
     map: containerMetadata?.contentSurfaceContext,
     surfaceContext,
     intent,
@@ -44,11 +53,18 @@ const ContainerRoot = forwardRef<HTMLDivElement, ContainerProps>(function Contai
   });
   const resolvedClassName = joinClassNames(
     resolveSchemaElementClassName(containerClassesMap?.e1, {
-      intent,
+      intent: paintIntent,
+      colorVariant,
       emphasis,
       surfaceContext: consumedSurfaceContext
     }),
     className,
+    resolveSurfaceEffectClasses(
+      containerClassesMap?.e1,
+      consumedSurfaceContext,
+      translucencyEffect,
+      backdropBlurEffect
+    ),
     'k-cnt',
     'k-trn'
   );

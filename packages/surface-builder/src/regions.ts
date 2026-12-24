@@ -13,6 +13,7 @@ import {
   type InteractionStateColorMap,
   isButtonDerivedContentSurfaceContext,
   normalizeHexColor,
+  resolveContainerBackdrop,
   type Schema,
   type SurfaceContext,
   surfaceContexts,
@@ -226,12 +227,11 @@ function backdrop(
   const entries = catalog?.filter((entry) => entry.referenceFor === input);
   if (entries?.length !== 1) return undefined;
   const entry = entries[0]!;
-  const value =
-    container?.elements.e1.palettes?.[segment]?.[theme]?.onSubtle.standard.boxColor[entry.intent]?.[
-      entry.emphasis
-    ]?.rest;
-  const hex = typeof value === 'string' ? knownHex(value) : undefined;
-  return hex && alphaOf(hex) === 1 ? hex.slice(0, 7) : undefined;
+  return resolveContainerBackdrop(
+    container?.elements.e1.palettes?.[segment]?.[theme]?.onSubtle,
+    entry.intent,
+    entry.emphasis
+  );
 }
 
 function getLeaf(

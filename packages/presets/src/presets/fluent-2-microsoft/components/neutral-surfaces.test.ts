@@ -132,6 +132,11 @@ describe('Fluent achromatic surfaces', () => {
             context === 'onSubtle' ? '#00000018' : '#ffffff26'
           );
         }
+        for (const intent of ['neutral', 'primary'] as const) {
+          const variants = container.elements.e1.palettes![segment]!.light![context]!;
+          expect(variants.standard.boxColor[intent]?.lowest?.rest).toBe('#ffffff');
+          expect(variants.alternative?.boxColor?.[intent]?.lowest?.rest).toBe('#ffffff00');
+        }
         expect(surfaces?.boxColor?.neutral?.highest).toBeUndefined();
       }
       expect(container.options?.canonicalSurfaces?.[segment]?.light).toContainEqual({

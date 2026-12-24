@@ -3,6 +3,20 @@
 The `/card` content is an inspection sequence for the existing public Card contract. It must make
 missing or similar visual treatments visible before a new border or surface mechanism is designed.
 
+## Translucency & Blur preview
+
+The Fluent pilot follows Surfaces. It appears with an available Card scale in
+the consumed context. Compare Original with Card, CardAction and Container at
+Neutral Medium. Start at Medium blur and Auto translucency over Illustration.
+Auto omits the prop. With blur active Fluent selects Medium translucency.
+Off passes false and preserves authored alpha. Low, Medium and High explicitly
+override the preference. Blur offers Off and the same three named intensities.
+Compare on Solid, Gradient or Illustration. Border offers only
+Hide (initial) and Show. Shadow starts at On and requires both the fixed Medium 1 level and the
+CardAction state recipe. On applies Medium 1 to both static Cards and enables
+the action's own recipe. Container stays independent of both controls.
+The local artwork preserves the semantic input context selected in the panel.
+
 ## Reading order
 
 1. **Surfaces** groups Neutral and Primary separately, with the same ordered emphasis positions
@@ -107,3 +121,11 @@ See [Showcase Content](./showcase-content.md) and
 The Background picker is hidden on `/card`; Surface Context remains available. The Shell still
 resolves the shared preset-derived canvas, including the default subtle surface when returning
 from On vivid. The inline border and shadow controls remain independent.
+
+## Surface variants
+
+Surfaces starts in Standard. The Alt switch appears when the active segment, theme
+and context publish alternatives and applies only to covered coordinates. In Fluent
+Light, Neutral and Primary Lowest start white so that they stay distinct from
+Neutral Medium on the default gray canvas. Alt reveals the canvas. The separate
+Translucency preview controls partial opacity independently.

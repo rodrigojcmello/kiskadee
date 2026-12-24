@@ -1,5 +1,15 @@
 # Fluent 2 Container surfaces and companion calibration
 
+## Light Lowest variants
+
+Kiskadee adaptation of the [Card calibration](card.md) following the Fluent Button Low
+convention. In both Light contexts for Microsoft and Teams, Neutral and Primary Lowest
+retain the physical white cap for Standard (`#ffffff`) and use the same cap at
+zero alpha for Alternative (`#ffffff00`). Standard produces onSubtle and remains
+visible on the Neutral Medium canvas. Alternative forwards the surrounding context.
+The Light subtle reference stays on neutral.lowest and uses opaque Standard for
+compositing. Dark and Darker keep their own recipes.
+
 ## Dark Blue Composition A
 
 For the Microsoft segment, Primary Highest Rest now uses the approved blue.v1 Dark scale:
@@ -109,3 +119,11 @@ The generated `primaryComplementary.medium` colors are:
 
 Light `primaryComplementary.low` stays at L3: Blue `#e9f3ff`, Indigo `#eff1ff`.
 These are generated asset values, not official Microsoft token values.
+
+## Backdrop blur
+
+**Kiskadee extension.** The approved comparison uses 4, 12 and 24 logical units
+for Low, Medium and High on e1 across both segments and all themes. The pilot
+pairs active blur with Medium translucency unless overridden. These trial radii
+were selected for visual evaluation over the Showcase illustration and do not
+claim upstream Fluent material fidelity.

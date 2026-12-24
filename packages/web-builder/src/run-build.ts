@@ -38,6 +38,7 @@ import {
 import { persistBuildArtifacts } from './phase-6-persist-build-artifacts/persistBuildArtifacts.ts';
 import { publishMetadata } from './phase-7-publish-metadata/publishMetadata.ts';
 import { writeExtraArtifacts } from './phase-8-write-extra-artifacts/writeExtraArtifacts.ts';
+import { planTranslucency } from './style-emission/translucency.ts';
 import {
   DEFAULT_WEB_STYLE_EMISSION_POLICY,
   validateSeparatorStyleEmissionPolicy
@@ -220,10 +221,12 @@ export async function runBuild(): Promise<void> {
     const presetAuthor = schema.author ? ` by ${schema.author}` : '';
     console.log(`[web-builder] ${schema.name} ${presetVersion}${presetAuthor}`);
 
+    const translucency = planTranslucency(schema, DEFAULT_WEB_STYLE_EMISSION_POLICY);
+    const policy = translucency.policy;
     // Phase 1 - Convert Element Schema to Style Keys
     const { styleKeys, toneMetadataByPalette, typographyBuild } = convertElementSchemaToStyleKeys(
       schema,
-      DEFAULT_WEB_STYLE_EMISSION_POLICY
+      policy
     );
     const additionalCoreStyleKeys = [
       ...(typographyBuild?.additionalCoreStyleKeys ?? []),
@@ -235,9 +238,9 @@ export async function runBuild(): Promise<void> {
 
     // Phase 2 - Map style key usage
     const styleKeyUsage: StyleKeyUsageMap = mapStyleKeyUsage(styleKeys, {
-      webStyleEmissionPolicy: DEFAULT_WEB_STYLE_EMISSION_POLICY,
+      webStyleEmissionPolicy: policy,
       collapseDirectIntoMirrored: ENABLE_COLLAPSE_DIRECT_INTO_MIRRORED,
-      additionalStyleKeys: additionalCoreStyleKeys
+      additionalStyleKeys: [...additionalCoreStyleKeys, ...translucency.styleKeys]
     });
     // console.log('phase  2', { name: schema.name, styleKeyUsage });
 
@@ -261,7 +264,7 @@ export async function runBuild(): Promise<void> {
       // Projected state selectors are production runtime selectors, not showcase-only output.
       forceState: true,
       enableSolidBoxColorAsGradient: ENABLE_SOLID_BOX_COLOR_AS_GRADIENT,
-      webStyleEmissionPolicy: DEFAULT_WEB_STYLE_EMISSION_POLICY,
+      webStyleEmissionPolicy: policy,
       collapseDirectIntoMirrored: ENABLE_COLLAPSE_DIRECT_INTO_MIRRORED,
       breakpoints: schema.breakpoints,
       additionalCoreStyleKeys
@@ -275,11 +278,13 @@ export async function runBuild(): Promise<void> {
       toneMetadataByPalette,
       {
         cardBorderPolicy: schema.components.card?.options?.border,
-        webStyleEmissionPolicy: DEFAULT_WEB_STYLE_EMISSION_POLICY,
+        webStyleEmissionPolicy: policy,
         collapseDirectIntoMirrored: ENABLE_COLLAPSE_DIRECT_INTO_MIRRORED
       }
     );
     // console.log('phrase 5', { name: schema.name, classNamesMapSplit });
+
+    translucency.publish(cssGenerated, classNamesMapSplit, shortenCssClassNameMap);
 
     cssGenerated.coreCss += compileLayoutArtifacts({
       styleKeys,
@@ -287,7 +292,7 @@ export async function runBuild(): Promise<void> {
       shortenMap: shortenCssClassNameMap,
       breakpoints: schema.breakpoints,
       classNamePrefix,
-      webStyleEmissionPolicy: DEFAULT_WEB_STYLE_EMISSION_POLICY,
+      webStyleEmissionPolicy: policy,
       collapseDirectIntoMirrored: ENABLE_COLLAPSE_DIRECT_INTO_MIRRORED
     });
 

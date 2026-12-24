@@ -3,8 +3,10 @@ import {
   type CardRadiusMode,
   type CardSurfaceIntent,
   type ClassNameByElementJSON,
+  type ColorVariant,
   type ComponentEmphasis,
   stateActivator as cn,
+  colorVariantBuckets,
   componentEmphasisBuckets,
   type EffectClassBucketJSON,
   type ElementSizeValue,
@@ -20,6 +22,7 @@ import {
   resolveRadiusClassName,
   resolveSchemaElementClassName
 } from '../../shared/class-resolution/classNames.ts';
+import { resolveSurfaceEffectClasses } from '../../shared/class-resolution/translucency.ts';
 import type { CardActionVisualProps, CardProps, CardVisualProps } from './Card.types.ts';
 
 export const DEFAULT_CARD_SCALE = 's:md:1';
@@ -53,11 +56,13 @@ function collectElementClasses(
   element: ClassNameByElementJSON | undefined,
   emphasis: ComponentEmphasis | undefined = DEFAULT_CARD_EMPHASIS,
   intent: CardSurfaceIntent | undefined = DEFAULT_CARD_INTENT,
-  surfaceContext: SurfaceContext = 'onSubtle'
+  surfaceContext: SurfaceContext = 'onSubtle',
+  colorVariant: ColorVariant = 'standard'
 ): string {
   return resolveSchemaElementClassName(element, {
     intent,
     emphasis,
+    colorVariant,
     surfaceContext
   });
 }
@@ -82,10 +87,13 @@ export function resolveCardClassNames({
   classNames,
   radius,
   shadow,
+  backdropBlurEffect,
+  translucencyEffect,
   border,
   clipContent,
   emphasis,
   intent,
+  colorVariant = 'standard',
   surfaceContext,
   globalRadius,
   action
@@ -95,10 +103,13 @@ export function resolveCardClassNames({
   classNames: NonNullable<CardProps['classNames']>;
   radius: CardVisualProps['radius'];
   shadow: CardVisualProps['shadow'] | CardActionVisualProps['shadow'];
+  backdropBlurEffect?: CardVisualProps['backdropBlurEffect'];
+  translucencyEffect?: CardVisualProps['translucencyEffect'];
   border?: CardVisualProps['border'];
   clipContent?: CardVisualProps['clipContent'];
   emphasis: CardVisualProps['emphasis'];
-  intent: CardVisualProps['intent'];
+  intent: CardSurfaceIntent | undefined;
+  colorVariant?: ColorVariant;
   surfaceContext: SurfaceContext;
   globalRadius: RadiusMode | undefined;
   action: boolean;
@@ -118,9 +129,9 @@ export function resolveCardClassNames({
   const e1RadiusClassName = resolveRadiusClassName(e1, DEFAULT_CARD_SCALE, radiusMode);
   const shadowEffect = resolveCardShadowClassName(e1?.e?.h, shadow);
   const borderRecipe =
-    e1?.b?.[surfaceContextBuckets[surfaceContext]]?.s?.[frameIntent]?.[
-      componentEmphasisBuckets[resolvedEmphasis]
-    ];
+    e1?.b?.[surfaceContextBuckets[surfaceContext]]?.[colorVariantBuckets[colorVariant]]?.[
+      frameIntent
+    ]?.[componentEmphasisBuckets[resolvedEmphasis]];
   const borderEnabled = border ?? borderRecipe?.adaptive;
   const borderClass = borderRecipe
     ? borderEnabled
@@ -134,8 +145,9 @@ export function resolveCardClassNames({
     classNames: {
       e1:
         join(
-          collectElementClasses(e1, resolvedEmphasis, resolvedIntent, surfaceContext),
+          collectElementClasses(e1, resolvedEmphasis, resolvedIntent, surfaceContext, colorVariant),
           borderClass,
+          resolveSurfaceEffectClasses(e1, surfaceContext, translucencyEffect, backdropBlurEffect),
           e1?.s?.all,
           e1?.s?.[scaleKey],
           e1RadiusClassName,

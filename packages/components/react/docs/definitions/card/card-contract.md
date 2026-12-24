@@ -142,18 +142,26 @@ When Showcase examples need bounded Card surfaces, they should render `Card`/`Ca
 Continuous regions such as page bands and internal footers use `Container`; local CSS must not
 invent their colors.
 
-For visual background pickers, the color source is the generated schema, not
-CSS and not a local tonal-scale JSON:
+Card and CardAction accept an `-alt` suffix on supported intents, for example
+`intent="primary-alt"`. The base intent continues to select the frame family.
+The fill, contour and descendant map use the same variant. A missing Alternative
+class selects Standard for that coordinate.
 
-```txt
-packages/showcase/public/build/<design-system-key>/schema.json
-components.container.elements.e1.palettes[segment][theme][surfaceContext].standard.boxColor[intent][emphasis].rest
-```
-
-`manifest.json` may be used to check whether a component supports the requested
-intent, emphasis, and state. It is not the color source.
+Visual pickers use canonical Standard Rest from the loaded palette. Selecting
+Alternative in a Card example leaves the canvas and supporting surfaces unchanged.
 
 If two semantic Card combinations resolve to the same visible background, a
 picker should show one visual option instead of duplicate swatches. For example,
 in the current light theme, `neutral.low` and `primary.low` may both resolve to
 the same white/base surface.
+
+## Optional translucency
+
+Use `translucencyEffect="low"`, `"medium"` or `"high"` for an opted-in root.
+Use `backdropBlurEffect="low" | "medium" | "high"` to soften the scene behind the root.
+Omitted or false blur leaves explicit translucency independent. With blur active,
+omitting translucency uses the optional preset preference where available.
+Pass `translucencyEffect={false}` to keep the original fill even with blur.
+An opaque fill hides the blur. See [Backdrop blur](../../../../../../docs/definitions/global-effects.md#backdrop-blur).
+The shared CSS bridge changes only background alpha and keeps the original output
+context. See [Translucency](../../../../../../docs/definitions/global-effects.md#translucency).
