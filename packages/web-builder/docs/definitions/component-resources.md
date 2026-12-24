@@ -31,6 +31,34 @@ inheritance alone does not advertise support. When class maps are supplied, cove
 the effective classes. The summary remains in component metadata for discovery before loading
 palette maps or CSS. `surfaceContexts` continues to describe Standard states.
 
+## Tabs options
+
+The [Tabs publisher](../../src/component-artifacts/tabsComponentArtifact.ts) writes
+root defaults and authored variant overrides to common metadata in
+`components/tabs.kiskadee.json`. This excerpt shows an available Segmented
+divider disabled by default alongside a recommended Line presentation.
+
+```json
+{
+  "component": "tabs",
+  "options": { "variant": "line", "tabWidth": "content" },
+  "variants": {
+    "segmented": { "options": { "separator": false } }
+  }
+}
+```
+
+Root `options` and the local `variants` map can each be absent. Publish only
+nonempty branches. A variant without an override can still be available. Never
+discover coverage by enumerating these overrides. Density uses the existing
+size and density handoff. Surface regions stay in the palette configuration and
+coexist with variant options after decoding.
+
+The consumer applies [option precedence](../../../../docs/definitions/composition-strategies.md#preset-defaults-and-instance-overrides).
+An explicit `false` suppresses divider insertion. The builder still emits available
+e6 styles so an instance can enable it. This [publication test](../../src/component-artifacts/tabsComponentArtifact.test.ts)
+also covers local-only settings and older root-only metadata.
+
 ## Palette surface configuration
 
 The [Surface Builder](../../../surface-builder/README.md) pre-build emits one readable

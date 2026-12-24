@@ -12,6 +12,8 @@ Headless React primitives for the Kiskadee design-system framework. Ships compil
 
 ## Docs
 
+- [Interaction state ownership](../../../docs/definitions/interaction-state-ownership.md) - controlled
+  inputs, local values, focus and the handoff to styled components.
 - [Interaction state projection hook](docs/concepts/interaction-state-projection-hook.md) - state
   projection ownership and TextField pilot rules.
 - [Technical debt](docs/technical-debt/README.md) - deferred cleanup and follow-up work.

@@ -270,6 +270,10 @@ Do not remove global fields still consumed by other components as part of an unr
 
 ## Operational and projected states
 
+Apply [interaction state ownership](../../../../../docs/definitions/interaction-state-ownership.md)
+before choosing a hook or provider. A styled component can keep measurement and motion
+state while consuming the same effective selection used by Headless for semantics.
+
 | Component | Pending input | Interaction consequence |
 | --- | --- | --- |
 | Button | `pending` (or its documented busy input) | Operational pending is translated by the interaction resolver, including activation blocking and ARIA busy. |

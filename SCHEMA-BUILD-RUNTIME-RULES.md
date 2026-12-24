@@ -370,7 +370,9 @@ Examples:
 Rule:
 
 - `options` values should map to structural behavior/classes at runtime (usually structural Sass selectors + small runtime branching).
-- `options` are defaults; component props may override when that override is intentionally supported.
+- Resolve supported options per field in [precedence order](docs/definitions/composition-strategies.md#preset-defaults-and-instance-overrides).
+  Preserve explicit booleans in metadata, including `false`. A boolean can control
+  the presence of a node without rewriting its CSS.
 
 ### 3.2.1 Variant defaults vs variant-local options
 
@@ -400,6 +402,34 @@ Consequence:
   branch (for example Tabs `indicatorShape`, `separator`, `lowerCurve`).
 - TextField now uses variant-local `options.mode` as the default named presentation for a given
   variant branch (for example `standard -> outline`, `floating -> notched`).
+
+#### Tabs option contract
+
+When a preset declares Tabs, [Core](packages/core/src/components/tabs.contract.zod.ts)
+requires at least one published branch and checks that an explicit recommendation
+names one of them. Both `density` and the optional `variant` belong at the component
+root. Local `options` can set `tabWidth` on every branch. The remaining accepted
+[options](packages/core/src/components/tabs.options.zod.ts) depend on the variant.
+
+| Variant | Optional `indicatorShape` values | Other local options |
+| --- | --- | --- |
+| `line` | `square`, `rounded`, `roundedClip` | `indicatorPosition`, `indicatorWidth` |
+| `dot` | `dot` | `indicatorPosition` |
+| `box` | `square`, `rounded`, `pill` | `separator` |
+| `segmented` | `segmented` | `separator` |
+| `bridge` | `bridge` | `lowerCurve` |
+
+Root options accompanying a recommendation must also fit that variant. When an
+explicit consumer selects another branch, it can use only compatible root defaults.
+An optional fixed shape in the preset does not imply that consumers can change it.
+
+[Tabs element validation](packages/core/src/components/tabs.values.zod.ts) accepts
+finite scale numbers or sparse size maps with numeric or breakpoint-specific values.
+Unknown scale keys and malformed effect structures fail contract validation. This
+validates the existing effect types independently of platform rendering support.
+
+See [Web publication](packages/web-builder/docs/definitions/component-resources.md#tabs-options)
+and the [React guide](packages/components/react/src/components/Tabs/Tabs.GUIDE.md#shared-configuration).
 
 ### 3.2.2 `variant` vs `mode`
 
@@ -709,8 +739,8 @@ Consequence:
   resolved viewport under the existing `s` bucket.
 - `global.kiskadee.json` publishes the small catalog as descriptive metadata for consumers such as
   the Showcase; styled components do not read it at runtime.
-- Slider, Switch, Tabs, and other specialized icon slots adopt this contract only after their own
-  geometry is audited; they must not be migrated by assuming an identity mapping.
+- When present, Tabs e4 authors `iconSize`. Each other specialized slot requires
+  its own geometry audit before migration. Do not assume an identity mapping.
 
 ## 4) What belongs in structural Sass
 
@@ -1035,10 +1065,10 @@ Use this before implementing any new value:
 
 ## 8) Tabs indicator example (applied)
 
-- Theme color/height -> schema element `tabs.e5` (artifact-driven).
-- Shape variant (`square`, `rounded`, `roundedClip`) -> `tabs.options.indicatorShape`.
-- Position (`top`/`bottom`) -> `tabs.options.indicatorPosition`.
-- Concrete selector behavior -> structural Sass (`k-tab-e5-*`) + runtime class composition.
+For Line, `components.tabs.variants.line.elements.e5` authors indicator color and
+height. `indicatorShape` and `indicatorPosition` select presentation through the
+[Tabs option contract](#tabs-option-contract).
+Structural Sass (`k-tab-e5-*`) and runtime class composition apply the resolved choice.
 
 This split keeps the component flexible while preserving build-time optimization.
 

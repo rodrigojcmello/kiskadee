@@ -1,6 +1,7 @@
-import { HeadlessTabs } from '@kiskadee/react-headless';
+import { HeadlessTabs } from '@kiskadee/react-headless/tabs';
 import { joinClassNames } from '../Tabs.class-names.ts';
 import { useTabsVisualContext } from '../Tabs.context.ts';
+import { TabsMeasuredContent } from '../Tabs.measured-content.tsx';
 import { getTabsSlot } from '../Tabs.structural.ts';
 import type { TabsBarProps } from '../Tabs.types.ts';
 
@@ -12,8 +13,7 @@ import type { TabsBarProps } from '../Tabs.types.ts';
  *     fixed, adaptive, or distributed widths overflow the available inline space.
  */
 export function TabsSegmentedBarBase({ className, children, ...props }: TabsBarProps) {
-  const { barRef, listClassName, structural, StaticEnhancer } = useTabsVisualContext();
-  const content = StaticEnhancer ? <StaticEnhancer>{children}</StaticEnhancer> : children;
+  const { barRef, listClassName, structural } = useTabsVisualContext();
 
   return (
     <div className={joinClassNames(listClassName, className)}>
@@ -22,7 +22,7 @@ export function TabsSegmentedBarBase({ className, children, ...props }: TabsBarP
         {...props}
         className={joinClassNames(getTabsSlot(structural, 'x2'))}
       >
-        {content}
+        <TabsMeasuredContent>{children}</TabsMeasuredContent>
       </HeadlessTabs.Bar>
     </div>
   );

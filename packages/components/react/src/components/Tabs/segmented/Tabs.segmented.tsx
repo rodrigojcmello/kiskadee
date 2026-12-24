@@ -14,7 +14,6 @@ import type {
 } from '../Tabs.types';
 import TabsSegmentedBarBase from './Tabs.segmented.parts.tsx';
 import { useResolvedTabsSegmentedRootState } from './Tabs.segmented.root-state.tsx';
-import TabsSegmentedStaticBarEnhancer from './Tabs.segmented.static.tsx';
 import { tabsSegmentedStructural } from './Tabs.segmented.structural.ts';
 
 /**
@@ -29,7 +28,6 @@ export const TabsSegmented = createTabsComponent<TabsSegmentedRootProps>({
   displayName: 'TabsSegmented',
   structural: tabsSegmentedStructural,
   BarComponent: TabsSegmentedBarBase,
-  StaticEnhancer: TabsSegmentedStaticBarEnhancer,
   useResolvedRootState: useResolvedTabsSegmentedRootState
 });
 

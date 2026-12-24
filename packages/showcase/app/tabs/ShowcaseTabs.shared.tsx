@@ -10,9 +10,14 @@ import type {
 } from '@kiskadee/core';
 import type { TabsIndicatorMotionStyle, TabsSpringPreset } from '@kiskadee/react-components';
 import { FamilyResolvedIcon } from '@kiskadee/react-components/icon';
+import {
+  type TabsArtifactConfig,
+  useTabsArtifactConfig
+} from '@kiskadee/react-components/tabs/config';
 import Link from 'next/link';
-import type { ComponentType, ReactNode } from 'react';
-import { ShowcaseRouteControls } from '@/components/ShowcaseControls';
+import { usePathname } from 'next/navigation';
+import { type ComponentType, createContext, type ReactNode, useContext, useState } from 'react';
+import { ShowcaseRouteControls, ShowcaseSelectControl } from '@/components/ShowcaseControls';
 
 export type TabsShowcaseVariant = 'line' | 'dot' | 'box' | 'segmented' | 'bridge';
 export type TabsMode = 'animated' | 'static';
@@ -23,7 +28,17 @@ export type TabsLineWidthControl = 'default' | TabsIndicatorWidth;
 export type TabsTabWidthControl = 'default' | TabsTabWidth;
 export type TabsSizeControl = 'preset' | 's:md:1' | 's:sm:1';
 
-export const DEFAULT_TAB_VALUE = 'locations';
+const Selection = createContext<[string, (value: string) => void] | null>(null);
+export function TabsExampleSelection({ children }: { children: ReactNode }) {
+  const selection = useState('locations');
+  return <Selection.Provider value={selection}>{children}</Selection.Provider>;
+}
+
+export function useTabsExampleSelection() {
+  const selection = useContext(Selection);
+  if (!selection) throw new Error('Missing Tabs example layout');
+  return selection;
+}
 export const DEFAULT_TAB_SIZE: TabsSizeControl = 'preset';
 
 export const loremByValue: Record<string, string> = {
@@ -53,7 +68,7 @@ export const tabItems: ReadonlyArray<{
   {
     value: 'icon-only',
     icon: <FamilyResolvedIcon name="sun" />,
-    accessibilityLabel: 'Home'
+    accessibilityLabel: 'Appearance'
   },
   { value: 'single-letter', label: 'A' },
   { value: 'fifteen-letters', label: 'ABCDEFGHIJKLMNO' }
@@ -121,7 +136,7 @@ export const tabsShowcaseDescriptionStyle = {
 };
 
 type TabsCompoundSlots = {
-  Bar: ComponentType<{ children?: ReactNode }>;
+  Bar: ComponentType<{ children?: ReactNode; 'aria-label'?: string }>;
   Tab: ComponentType<{
     value: string;
     label?: ReactNode;
@@ -142,7 +157,7 @@ const tabsShowcaseMenuItems: Array<{ href: string; label: string; variant: TabsS
 
 export function renderTabsSlots(Component: TabsCompoundSlots, keyBase: string) {
   const tabs = (
-    <Component.Bar>
+    <Component.Bar aria-label="Sections">
       {tabItems.map((tab) => (
         <Component.Tab
           key={`${keyBase}-${tab.value}`}
@@ -163,7 +178,8 @@ export function renderTabsSlots(Component: TabsCompoundSlots, keyBase: string) {
   return { tabs, contents };
 }
 
-export function TabsShowcaseMenu({ activeVariant }: { activeVariant?: TabsShowcaseVariant }) {
+function TabsShowcaseMenu({ available }: { available: TabsArtifactConfig['tabsClassesMap'] }) {
+  const pathname = usePathname();
   return (
     <nav aria-label="Tabs variants" style={{ marginBottom: 24 }}>
       <ul
@@ -176,18 +192,32 @@ export function TabsShowcaseMenu({ activeVariant }: { activeVariant?: TabsShowca
           listStyle: 'none'
         }}
       >
-        {tabsShowcaseMenuItems.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              style={{
-                fontWeight: activeVariant === item.variant ? 700 : 400
-              }}
-            >
-              {item.label}
-            </Link>
-          </li>
-        ))}
+        <li>
+          <Link
+            href="/tabs"
+            prefetch={false}
+            aria-current={pathname === '/tabs' ? 'page' : undefined}
+            style={{ fontWeight: pathname === '/tabs' ? 700 : 400 }}
+          >
+            Preset default
+          </Link>
+        </li>
+        {tabsShowcaseMenuItems
+          .filter((item) => available?.[item.variant])
+          .map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                prefetch={false}
+                aria-current={pathname === item.href ? 'page' : undefined}
+                style={{
+                  fontWeight: pathname === item.href ? 700 : 400
+                }}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
       </ul>
     </nav>
   );
@@ -206,11 +236,35 @@ export function TabsShowcasePageShell({
   controls?: ReactNode;
   children?: ReactNode;
 }) {
+  const { tabsClassesMap, pending, error, retry } = useTabsArtifactConfig();
   const panelId = activeVariant ? `tabs-${activeVariant}` : 'tabs';
 
+  if (error)
+    return (
+      <p role="alert">
+        Unable to load Tabs for this preset.{' '}
+        <button type="button" onClick={retry}>
+          Retry
+        </button>
+      </p>
+    );
+  if (pending) return <p role="status">Loading Tabs…</p>;
+  if (!activeVariant || !tabsClassesMap?.[activeVariant])
+    return (
+      <section>
+        <h2>{title}</h2>
+        {tabsClassesMap && <TabsShowcaseMenu available={tabsClassesMap} />}
+        <p role="status">
+          {activeVariant
+            ? 'This variant is unavailable in the selected preset.'
+            : 'The selected preset does not publish Tabs.'}{' '}
+          Choose another design system to preview it.
+        </p>
+      </section>
+    );
   return (
     <section>
-      <TabsShowcaseMenu activeVariant={activeVariant} />
+      <TabsShowcaseMenu available={tabsClassesMap} />
       <h2>{title}</h2>
       {description ? <div style={tabsShowcaseDescriptionStyle}>{description}</div> : null}
       {controls ? (
@@ -220,5 +274,29 @@ export function TabsShowcasePageShell({
       ) : null}
       {children}
     </section>
+  );
+}
+
+export type SeparatorChoice = 'default' | 'show' | 'hide';
+export function TabsSeparatorControl({
+  value,
+  onChange,
+  enabled
+}: {
+  value: SeparatorChoice;
+  onChange: (value: SeparatorChoice) => void;
+  enabled: boolean;
+}) {
+  return (
+    <ShowcaseSelectControl
+      label="Separator"
+      options={[
+        { value: 'default', label: `Schema Default (${enabled ? 'Show' : 'Hide'})` },
+        { value: 'show', label: 'Show' },
+        { value: 'hide', label: 'Hide' }
+      ]}
+      value={value}
+      onValueChange={(v) => onChange(v as SeparatorChoice)}
+    />
   );
 }

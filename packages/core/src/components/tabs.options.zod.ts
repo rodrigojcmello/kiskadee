@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { densityScaleMapSchema } from '../density.contract.zod.ts';
+import { tabsIndicatorShapesByVariant } from './tabs.ts';
 
 export const tabsVariantSchema = z.enum(['line', 'box', 'segmented', 'dot', 'bridge']);
 export const tabsIndicatorPositionSchema = z.enum(['top', 'bottom']);
@@ -24,184 +25,74 @@ export const tabsBridgeLowerCurveSchema = z.enum([
 
 export type TabsVariantSchemaValue = z.infer<typeof tabsVariantSchema>;
 
-type TabsOptionsSchemaValue = {
-  variant?: TabsVariantSchemaValue;
-  indicatorPosition?: z.infer<typeof tabsIndicatorPositionSchema>;
-  indicatorShape?: z.infer<typeof tabsIndicatorShapeSchema>;
-  indicatorWidth?: z.infer<typeof tabsIndicatorWidthSchema>;
-  tabWidth?: z.infer<typeof tabsTabWidthSchema>;
-  separator?: boolean;
-  lowerCurve?: z.infer<typeof tabsBridgeLowerCurveSchema>;
-};
+const common = { tabWidth: tabsTabWidthSchema.optional() };
+const edge = { ...common, indicatorPosition: tabsIndicatorPositionSchema.optional() };
+const grouped = { ...common, separator: z.boolean().optional() };
 
-function refineTabsOptions(
-  value: TabsOptionsSchemaValue,
-  ctx: z.RefinementCtx,
-  expectedVariant?: TabsVariantSchemaValue
-) {
-  if (
-    expectedVariant !== undefined &&
-    value.variant !== undefined &&
-    value.variant !== expectedVariant
-  ) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['variant'],
-      message: `expected "${expectedVariant}" when used inside variants.${expectedVariant}`
-    });
-  }
+// One capability table for both authored branches and an explicit root preference.
+const byVariant = {
+  line: z.strictObject({
+    ...edge,
+    indicatorShape: z.enum(tabsIndicatorShapesByVariant.line).optional(),
+    indicatorWidth: tabsIndicatorWidthSchema.optional()
+  }),
+  dot: z.strictObject({
+    ...edge,
+    indicatorShape: z.enum(tabsIndicatorShapesByVariant.dot).optional()
+  }),
+  box: z.strictObject({
+    ...grouped,
+    indicatorShape: z.enum(tabsIndicatorShapesByVariant.box).optional()
+  }),
+  segmented: z.strictObject({
+    ...grouped,
+    indicatorShape: z.enum(tabsIndicatorShapesByVariant.segmented).optional()
+  }),
+  bridge: z.strictObject({
+    ...common,
+    indicatorShape: z.enum(tabsIndicatorShapesByVariant.bridge).optional(),
+    lowerCurve: tabsBridgeLowerCurveSchema.optional()
+  })
+} satisfies Record<TabsVariantSchemaValue, z.ZodType>;
 
-  const resolvedVariant = value.variant ?? expectedVariant;
+export type TabsVariantOptionsFromSchema<V extends TabsVariantSchemaValue> = z.input<
+  (typeof byVariant)[V]
+>;
 
-  if (
-    resolvedVariant === 'line' &&
-    (value.indicatorShape === 'pill' || value.indicatorShape === 'dot')
-  ) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorShape'],
-      message: '"line" supports only "square", "rounded", or "roundedClip"'
-    });
-  }
-
-  if (
-    resolvedVariant === 'box' &&
-    (value.indicatorShape === 'roundedClip' || value.indicatorShape === 'dot')
-  ) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorShape'],
-      message: '"box" supports only "square", "rounded", or "pill"'
-    });
-  }
-
-  if (
-    resolvedVariant === 'segmented' &&
-    value.indicatorShape !== undefined &&
-    value.indicatorShape !== 'segmented'
-  ) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorShape'],
-      message: '"segmented" does not accept alternate shapes'
-    });
-  }
-
-  if (
-    (resolvedVariant === 'box' || resolvedVariant === 'segmented') &&
-    value.indicatorPosition !== undefined
-  ) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorPosition'],
-      message: `"${resolvedVariant}" does not support indicatorPosition`
-    });
-  }
-
-  if (
-    resolvedVariant === 'dot' &&
-    value.indicatorShape !== undefined &&
-    value.indicatorShape !== 'dot'
-  ) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorShape'],
-      message: '"dot" does not accept alternate shapes'
-    });
-  }
-
-  if (resolvedVariant === 'dot' && value.indicatorWidth !== undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorWidth'],
-      message: '"dot" does not support indicatorWidth'
-    });
-  }
-
-  if (resolvedVariant === 'segmented' && value.indicatorWidth !== undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorWidth'],
-      message: '"segmented" does not support indicatorWidth'
-    });
-  }
-
-  if (
-    resolvedVariant === 'bridge' &&
-    value.indicatorShape !== undefined &&
-    value.indicatorShape !== 'bridge'
-  ) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorShape'],
-      message: '"bridge" does not accept alternate shapes'
-    });
-  }
-
-  if (resolvedVariant === 'bridge' && value.indicatorPosition !== undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorPosition'],
-      message: '"bridge" does not support indicatorPosition'
-    });
-  }
-
-  if (resolvedVariant === 'bridge' && value.indicatorWidth !== undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['indicatorWidth'],
-      message: '"bridge" does not support indicatorWidth'
-    });
-  }
-
-  if (resolvedVariant === 'bridge' && value.separator !== undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['separator'],
-      message: '"bridge" does not support separator'
-    });
-  }
-
-  if (resolvedVariant !== 'bridge' && value.lowerCurve !== undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['lowerCurve'],
-      message: '"lowerCurve" is only supported by "bridge"'
-    });
-  }
+export function createTabsVariantOptionsSchema<V extends TabsVariantSchemaValue>(variant: V) {
+  return byVariant[variant];
 }
 
 export function createTabsOptionsSchema() {
   return z
-    .object({
+    .strictObject({
+      ...edge,
       density: densityScaleMapSchema.optional(),
       variant: tabsVariantSchema.optional(),
-      indicatorPosition: tabsIndicatorPositionSchema.optional(),
       indicatorShape: tabsIndicatorShapeSchema.optional(),
       indicatorWidth: tabsIndicatorWidthSchema.optional(),
-      tabWidth: tabsTabWidthSchema.optional(),
       separator: z.boolean().optional(),
       lowerCurve: tabsBridgeLowerCurveSchema.optional()
     })
-    .strict()
-    .superRefine((value, ctx) => {
-      refineTabsOptions(value, ctx);
-    });
-}
-
-export function createTabsVariantOptionsSchema(expectedVariant: TabsVariantSchemaValue) {
-  return z
-    .object({
-      indicatorPosition: tabsIndicatorPositionSchema.optional(),
-      indicatorShape: tabsIndicatorShapeSchema.optional(),
-      indicatorWidth: tabsIndicatorWidthSchema.optional(),
-      tabWidth: tabsTabWidthSchema.optional(),
-      separator: z.boolean().optional(),
-      lowerCurve: tabsBridgeLowerCurveSchema.optional()
-    })
-    .strict()
-    .superRefine((value, ctx) => {
-      refineTabsOptions(value, ctx, expectedVariant);
+    .superRefine(({ variant, density: _density, ...options }, ctx) => {
+      if (!variant) {
+        if (options.lowerCurve !== undefined)
+          ctx.addIssue({
+            code: 'custom',
+            path: ['lowerCurve'],
+            message: '"lowerCurve" is only supported by "bridge"'
+          });
+        return;
+      }
+      const result = byVariant[variant].safeParse(options);
+      if (!result.success)
+        for (const issue of result.error.issues) {
+          ctx.addIssue({
+            code: 'custom',
+            path: issue.path,
+            message: `${variant}: ${issue.message}`
+          });
+        }
     });
 }
 

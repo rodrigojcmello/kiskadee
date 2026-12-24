@@ -1,3 +1,4 @@
+import { createMotionBar } from '../Tabs.motion-bar.tsx';
 import './Tabs.box.css';
 import { createTabsComponent } from '../Tabs.runtime.tsx';
 import type {
@@ -13,7 +14,6 @@ import type {
   TabsTabProps
 } from '../Tabs.types';
 import { useResolvedTabsBoxRootState } from './Tabs.box.root-state.tsx';
-import TabsBoxStaticBarEnhancer from './Tabs.box.static.tsx';
 import { tabsBoxStructural } from './Tabs.box.structural.ts';
 
 /**
@@ -26,8 +26,7 @@ import { tabsBoxStructural } from './Tabs.box.structural.ts';
 export const TabsBox = createTabsComponent<TabsBoxRootProps>({
   displayName: 'TabsBox',
   structural: tabsBoxStructural,
-  StaticEnhancer: TabsBoxStaticBarEnhancer,
-  loadMotionEnhancer: () => import('./Tabs.box.motion.tsx'),
+  BarComponent: createMotionBar(() => import('./Tabs.box.motion.tsx')),
   useResolvedRootState: useResolvedTabsBoxRootState
 });
 

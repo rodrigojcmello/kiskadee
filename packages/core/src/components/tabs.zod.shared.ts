@@ -29,53 +29,68 @@ export const scaleValueSchema = z.custom<ScaleBySize | number>(
   { message: 'expected number or object' }
 );
 
-export const borderRadiusScaleSchema = z
-  .object({
-    rounded: scaleValueSchema.optional(),
-    pill: scaleValueSchema.optional(),
-    square: scaleValueSchema.optional()
-  })
-  .strict();
-
-export const roundedOnlyBorderRadiusScaleSchema = z
-  .object({
-    rounded: scaleValueSchema.optional()
-  })
-  .strict();
-
-// TODO: Validate Tabs element.effects with type-specific restrictions before merging this feature.
 export const elementEffectsSchema = z.custom<ElementEffects>();
 
-export function createScalesSchema<const TKeys extends readonly StandardScaleProperty[]>(
-  keys: TKeys
-) {
-  const shape = Object.fromEntries(keys.map((key) => [key, scaleValueSchema.optional()])) as Record<
-    TKeys[number],
-    z.ZodOptional<typeof scaleValueSchema>
-  >;
-
-  return z.object(shape).strict();
-}
-
-export function createScalesSchemaWithBorderRadius<
-  const TKeys extends readonly StandardScaleProperty[]
->(keys: TKeys) {
-  return createScalesSchema(keys)
-    .extend({
-      borderRadius: borderRadiusScaleSchema.optional()
+export function createScaleSchemas(numeric: z.ZodType<ScaleBySize | number, ScaleBySize | number>) {
+  const borderRadiusScaleSchema = z
+    .object({
+      rounded: numeric.optional(),
+      pill: numeric.optional(),
+      square: numeric.optional()
     })
     .strict();
-}
 
-export function createScalesSchemaWithRoundedOnlyBorderRadius<
-  const TKeys extends readonly StandardScaleProperty[]
->(keys: TKeys) {
-  return createScalesSchema(keys)
-    .extend({
-      borderRadius: roundedOnlyBorderRadiusScaleSchema.optional()
+  const roundedOnlyBorderRadiusScaleSchema = z
+    .object({
+      rounded: numeric.optional()
     })
     .strict();
+
+  function createScalesSchema<const TKeys extends readonly StandardScaleProperty[]>(keys: TKeys) {
+    const shape = Object.fromEntries(keys.map((key) => [key, numeric.optional()])) as Record<
+      TKeys[number],
+      z.ZodOptional<typeof numeric>
+    >;
+
+    return z.object(shape).strict();
+  }
+
+  function createScalesSchemaWithBorderRadius<const TKeys extends readonly StandardScaleProperty[]>(
+    keys: TKeys
+  ) {
+    return createScalesSchema(keys)
+      .extend({
+        borderRadius: borderRadiusScaleSchema.optional()
+      })
+      .strict();
+  }
+
+  function createScalesSchemaWithRoundedOnlyBorderRadius<
+    const TKeys extends readonly StandardScaleProperty[]
+  >(keys: TKeys) {
+    return createScalesSchema(keys)
+      .extend({
+        borderRadius: roundedOnlyBorderRadiusScaleSchema.optional()
+      })
+      .strict();
+  }
+
+  return {
+    borderRadiusScaleSchema,
+    roundedOnlyBorderRadiusScaleSchema,
+    createScalesSchema,
+    createScalesSchemaWithBorderRadius,
+    createScalesSchemaWithRoundedOnlyBorderRadius
+  };
 }
+
+export const {
+  borderRadiusScaleSchema,
+  roundedOnlyBorderRadiusScaleSchema,
+  createScalesSchema,
+  createScalesSchemaWithBorderRadius,
+  createScalesSchemaWithRoundedOnlyBorderRadius
+} = createScaleSchemas(scaleValueSchema);
 
 export function createPalettesSchema<
   TSegmentName extends SegmentName,

@@ -2,7 +2,8 @@
 
 import type { TabsTabWidth } from '@kiskadee/core';
 import { componentScaleToSize } from '@kiskadee/core';
-import { TabsSegmented, useTabsArtifactConfig } from '@kiskadee/react-components/tabs';
+import { useTabsArtifactConfig } from '@kiskadee/react-components/tabs/config';
+import { TabsSegmented } from '@kiskadee/react-components/tabs/segmented';
 import { useState } from 'react';
 import {
   ShowcaseControlGrid,
@@ -12,20 +13,24 @@ import {
 } from '@/components/ShowcaseControls';
 import {
   DEFAULT_TAB_SIZE,
-  DEFAULT_TAB_VALUE,
   renderTabsSlots,
+  type SeparatorChoice,
+  TabsSeparatorControl,
   TabsShowcasePageShell,
   type TabsSizeControl,
   type TabsTabWidthControl,
   tabSizeOptions,
-  tabWidthLabels
+  tabWidthLabels,
+  useTabsExampleSelection
 } from '../ShowcaseTabs.shared';
 
 export default function TabsSegmentedPage() {
-  const { options: tabsArtifactOptions } = useTabsArtifactConfig();
+  const { options: tabsArtifactOptions, tabsClassesMap } = useTabsArtifactConfig('segmented');
   const [tabWidth, setTabWidth] = useState<TabsTabWidthControl>('default');
   const [tabSize, setTabSize] = useState<TabsSizeControl>(DEFAULT_TAB_SIZE);
-  const [selectedValue, setSelectedValue] = useState(DEFAULT_TAB_VALUE);
+  const [separator, setSeparator] = useState<SeparatorChoice>('default');
+  const schemaSeparator = tabsArtifactOptions.separator ?? true;
+  const [selectedValue, setSelectedValue] = useTabsExampleSelection();
 
   const schemaTabWidth = tabsArtifactOptions.tabWidth ?? 'content';
   const tabWidthOptions = [
@@ -56,6 +61,13 @@ export default function TabsSegmentedPage() {
             value={tabWidth}
             onValueChange={(value) => setTabWidth(value as TabsTabWidthControl)}
           />
+          {tabsClassesMap?.segmented?.e6 && (
+            <TabsSeparatorControl
+              value={separator}
+              onChange={setSeparator}
+              enabled={schemaSeparator}
+            />
+          )}
         </ShowcaseControlGrid>
       </ShowcaseControlGroup>
     </ShowcaseControlPanel>
@@ -65,7 +77,7 @@ export default function TabsSegmentedPage() {
     <TabsShowcasePageShell
       activeVariant="segmented"
       title="Tabs / Segmented"
-      description="Segmented does not expose indicator controls, so this page focuses only on tab width behavior."
+      description="Compare width and separator defaults with local overrides."
       controls={tabsSegmentedControls}
     >
       <TabsSegmented.Root
@@ -73,6 +85,7 @@ export default function TabsSegmentedPage() {
         onValueChange={setSelectedValue}
         activationMode="manual"
         size={componentScaleToSize(tabSize === 'preset' ? undefined : tabSize)}
+        separator={separator === 'default' ? undefined : separator === 'show'}
         tabWidth={tabWidthProp}
       >
         {tabs}

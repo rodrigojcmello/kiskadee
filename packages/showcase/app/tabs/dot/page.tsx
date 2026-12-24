@@ -2,7 +2,8 @@
 
 import type { TabsIndicatorPosition, TabsTabWidth } from '@kiskadee/core';
 import { componentScaleToSize } from '@kiskadee/core';
-import { TabsDot, useTabsArtifactConfig } from '@kiskadee/react-components/tabs';
+import { useTabsArtifactConfig } from '@kiskadee/react-components/tabs/config';
+import { TabsDot } from '@kiskadee/react-components/tabs/dot';
 import { useState } from 'react';
 import {
   ShowcaseBooleanControl,
@@ -14,7 +15,6 @@ import {
 } from '@/components/ShowcaseControls';
 import {
   DEFAULT_TAB_SIZE,
-  DEFAULT_TAB_VALUE,
   indicatorPositionLabels,
   renderTabsSlots,
   type TabsIndicatorPositionControl,
@@ -23,17 +23,18 @@ import {
   type TabsSizeControl,
   type TabsTabWidthControl,
   tabSizeOptions,
-  tabWidthLabels
+  tabWidthLabels,
+  useTabsExampleSelection
 } from '../ShowcaseTabs.shared';
 
 export default function TabsDotPage() {
-  const { options: tabsArtifactOptions } = useTabsArtifactConfig();
+  const { options: tabsArtifactOptions } = useTabsArtifactConfig('dot');
   const [mode, setMode] = useState<TabsMode>('animated');
   const [indicatorPosition, setIndicatorPosition] =
     useState<TabsIndicatorPositionControl>('default');
   const [tabWidth, setTabWidth] = useState<TabsTabWidthControl>('default');
   const [tabSize, setTabSize] = useState<TabsSizeControl>(DEFAULT_TAB_SIZE);
-  const [selectedValue, setSelectedValue] = useState(DEFAULT_TAB_VALUE);
+  const [selectedValue, setSelectedValue] = useTabsExampleSelection();
 
   const schemaIndicatorPosition = tabsArtifactOptions.indicatorPosition ?? 'bottom';
   const schemaTabWidth = tabsArtifactOptions.tabWidth ?? 'content';
@@ -56,8 +57,8 @@ export default function TabsDotPage() {
     { value: 'distributed', label: tabWidthLabels.distributed }
   ];
 
-  const indicatorPositionProp: TabsIndicatorPosition =
-    indicatorPosition === 'default' ? schemaIndicatorPosition : indicatorPosition;
+  const indicatorPositionProp: TabsIndicatorPosition | undefined =
+    indicatorPosition === 'default' ? undefined : indicatorPosition;
   const tabWidthProp: TabsTabWidth | undefined = tabWidth === 'default' ? undefined : tabWidth;
   const { tabs, contents } = renderTabsSlots(TabsDot, 'dot');
   const tabsDotControls = (

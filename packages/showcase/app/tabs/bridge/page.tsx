@@ -2,7 +2,8 @@
 
 import type { TabsBridgeLowerCurve, TabsTabWidth } from '@kiskadee/core';
 import { componentScaleToSize } from '@kiskadee/core';
-import { TabsBridge, useTabsArtifactConfig } from '@kiskadee/react-components/tabs';
+import { TabsBridge } from '@kiskadee/react-components/tabs/bridge';
+import { useTabsArtifactConfig } from '@kiskadee/react-components/tabs/config';
 import { useState } from 'react';
 import {
   ShowcaseControlGrid,
@@ -13,21 +14,23 @@ import {
 import {
   bridgeLowerCurveLabels,
   DEFAULT_TAB_SIZE,
-  DEFAULT_TAB_VALUE,
   renderTabsSlots,
   TabsShowcasePageShell,
   type TabsSizeControl,
   type TabsTabWidthControl,
   tabSizeOptions,
-  tabWidthLabels
+  tabWidthLabels,
+  useTabsExampleSelection
 } from '../ShowcaseTabs.shared';
 
 export default function TabsBridgePage() {
-  const { options: tabsArtifactOptions } = useTabsArtifactConfig();
+  const { options: tabsArtifactOptions } = useTabsArtifactConfig('bridge');
   const [tabWidth, setTabWidth] = useState<TabsTabWidthControl>('default');
   const [tabSize, setTabSize] = useState<TabsSizeControl>(DEFAULT_TAB_SIZE);
-  const [bridgeLowerCurve, setBridgeLowerCurve] = useState<TabsBridgeLowerCurve>('curved');
-  const [selectedValue, setSelectedValue] = useState(DEFAULT_TAB_VALUE);
+  const [bridgeLowerCurve, setBridgeLowerCurve] = useState<TabsBridgeLowerCurve | 'default'>(
+    'default'
+  );
+  const [selectedValue, setSelectedValue] = useTabsExampleSelection();
 
   const schemaTabWidth = tabsArtifactOptions.tabWidth ?? 'content';
   const tabWidthOptions = [
@@ -41,6 +44,10 @@ export default function TabsBridgePage() {
     { value: 'distributed', label: tabWidthLabels.distributed }
   ];
   const bridgeLowerCurveOptions = [
+    {
+      value: 'default',
+      label: `Schema Default (${bridgeLowerCurveLabels[tabsArtifactOptions.lowerCurve ?? 'curved']})`
+    },
     { value: 'curved', label: bridgeLowerCurveLabels.curved },
     { value: 'flush-start', label: bridgeLowerCurveLabels['flush-start'] },
     { value: 'flush-end', label: bridgeLowerCurveLabels['flush-end'] },
@@ -70,7 +77,7 @@ export default function TabsBridgePage() {
             label="Lower Curve"
             options={bridgeLowerCurveOptions}
             value={bridgeLowerCurve}
-            onValueChange={(value) => setBridgeLowerCurve(value as TabsBridgeLowerCurve)}
+            onValueChange={(value) => setBridgeLowerCurve(value as typeof bridgeLowerCurve)}
           />
         </ShowcaseControlGrid>
       </ShowcaseControlGroup>
@@ -90,7 +97,7 @@ export default function TabsBridgePage() {
         activationMode="manual"
         size={componentScaleToSize(tabSize === 'preset' ? undefined : tabSize)}
         tabWidth={tabWidthProp}
-        lowerCurve={bridgeLowerCurve}
+        lowerCurve={bridgeLowerCurve === 'default' ? undefined : bridgeLowerCurve}
       >
         {tabs}
         {contents}

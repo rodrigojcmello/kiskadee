@@ -141,11 +141,17 @@ const tabsComponentContractSchema = z
       });
     }
 
-    if (value.variants === undefined) {
+    if (!value.variants || !Object.values(value.variants).some(Boolean)) {
       ctx.addIssue({
         code: 'custom',
         path: ['variants'],
-        message: 'expected "variants"'
+        message: 'expected at least one published variant'
+      });
+    } else if (value.options?.variant && !value.variants[value.options.variant]) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['options', 'variant'],
+        message: `unpublished Tabs variant "${value.options.variant}"`
       });
     }
   });

@@ -94,11 +94,25 @@ The disclosure icon remains `button.elements.e5`. Its contract no longer accepts
 
 ## Tabs
 
-Current scope:
+[Web policy](../../src/style-emission/web-build-policy.ts) applies shared overrides
+where an element publishes the corresponding property, then specializes Bridge and
+Segmented. These policies do not select variants or turn dividers on or off.
+[Options](component-resources.md#tabs-options) drive those decisions.
 
-- `tabs.variants.bridge.elements.e4`, the Bridge icon slot.
+| Owner | Property | Emission | Consumer |
+| --- | --- | --- | --- |
+| All e2 | Box width | `token` | Fixed, adaptive and distributed width classes consume `--k-bxw` through the dedicated `w` bucket. |
+| All e2 and e5 | Radius and shadow | `token` | Structural classes apply the geometry and elevation to the appropriate trigger or selected shell. |
+| Bridge e1 and e2 | Padding | `token` | The bar and overlapping shoulders combine edge spacing with the resolved radius. |
+| Segmented e1 | Border color and width | `mirrored` | The shell uses border color as its backing and width to derive inner radii. |
+| Segmented e1 | Padding | `compensated` | The frame accounts for its border in the emitted padding. |
+
+The `w` width path remains independent of the [projection registry](structural-utility-projections.md).
 
 ### Bridge icon `e4`
+
+The Web Builder expands the authored `iconSize` references before applying these
+dimension overrides.
 
 | Property family | Policy | Default | CSS shape | Reason |
 | --- | --- | --- | --- | --- |

@@ -1,7 +1,6 @@
 import './Tabs.box.motion.css';
 import { motion } from 'motion/react';
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { buildTabsChildrenWithSeparators } from '../Tabs.bar.helpers.tsx';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { resolveIndicatorClassName } from '../Tabs.class-names.ts';
 import { useTabsVisualContext } from '../Tabs.context.ts';
 import type { IndicatorRect } from '../Tabs.measurements.ts';
@@ -12,12 +11,15 @@ type StretchIndicatorPhase = 'idle' | 'stretch' | 'settle';
 
 /**
  * What
- *     Renders the box tab bar enhancer with lazy-loaded motion support for the box indicator.
+ *     Renders the box indicator with lazy-loaded motion support for the box indicator.
  * Why
  *     Box tabs combine indicator animation with runtime separator behavior, so this keeps that
  *     heavier client-only logic out of the default static path.
  */
-export default function TabsBoxMotionBarEnhancer({ children }: TabsMotionEngineProps) {
+export default function TabsBoxMotionIndicator({
+  indicatorRect,
+  onMovingChange
+}: TabsMotionEngineProps) {
   const {
     barSurface,
     selected,
@@ -30,20 +32,16 @@ export default function TabsBoxMotionBarEnhancer({ children }: TabsMotionEngineP
     classNames,
     elements,
     structural,
-    barRef,
-    separator,
-    separatorClassName
+    barRef
   } = useTabsVisualContext();
-  const [indicatorRect, setIndicatorRect] = useState<IndicatorRect | null>(null);
   const [stretchDisplayRect, setStretchDisplayRect] = useState<IndicatorRect | null>(null);
   const [stretchPhase, setStretchPhase] = useState<StretchIndicatorPhase>('idle');
-  const [settledSelected, setSettledSelected] = useState<string | undefined>(selected);
-  const [isIndicatorAnimating, setIsIndicatorAnimating] = useState(false);
   const indicatorRef = useRef<HTMLSpanElement | null>(null);
   const latestSelectedRef = useRef<string | undefined>(selected);
   const previousSelectedRef = useRef<string | undefined>(selected);
   const lastSettledIndicatorRectRef = useRef<IndicatorRect | null>(null);
   const supportsStretchMotion = indicator.motion !== 'none' && indicator.motionStyle === 'stretch';
+  useEffect(() => () => onMovingChange(false), [onMovingChange]);
 
   const measureRenderedIndicatorRect = useCallback(
     () =>
@@ -63,14 +61,6 @@ export default function TabsBoxMotionBarEnhancer({ children }: TabsMotionEngineP
       }),
     [barRef, indicator.width]
   );
-
-  const updateIndicatorRect = useCallback(() => {
-    setIndicatorRect(measureAnimatedIndicatorRect(selected));
-  }, [measureAnimatedIndicatorRect, selected]);
-
-  useEffect(() => {
-    updateIndicatorRect();
-  }, [updateIndicatorRect, children]);
 
   useEffect(() => {
     if (!supportsStretchMotion) {
@@ -97,8 +87,7 @@ export default function TabsBoxMotionBarEnhancer({ children }: TabsMotionEngineP
   useEffect(() => {
     latestSelectedRef.current = selected;
     if (indicator.motion === 'none') {
-      setSettledSelected(selected);
-      setIsIndicatorAnimating(false);
+      onMovingChange(false);
       setStretchPhase('idle');
       setStretchDisplayRect(measureAnimatedIndicatorRect(selected) ?? indicatorRect);
       previousSelectedRef.current = selected;
@@ -106,8 +95,7 @@ export default function TabsBoxMotionBarEnhancer({ children }: TabsMotionEngineP
     }
 
     if (previousSelectedRef.current === undefined || selected === undefined) {
-      setSettledSelected(selected);
-      setIsIndicatorAnimating(false);
+      onMovingChange(false);
       setStretchPhase('idle');
       setStretchDisplayRect(measureAnimatedIndicatorRect(selected) ?? indicatorRect);
       previousSelectedRef.current = selected;
@@ -115,7 +103,7 @@ export default function TabsBoxMotionBarEnhancer({ children }: TabsMotionEngineP
     }
 
     if (previousSelectedRef.current !== selected) {
-      setIsIndicatorAnimating(true);
+      onMovingChange(true);
       if (supportsStretchMotion) {
         const currentRenderedRect = measureRenderedIndicatorRect();
         const finalRect = measureAnimatedIndicatorRect(selected);
@@ -138,6 +126,7 @@ export default function TabsBoxMotionBarEnhancer({ children }: TabsMotionEngineP
       previousSelectedRef.current = selected;
     }
   }, [
+    onMovingChange,
     indicator.motion,
     indicatorRect,
     measureAnimatedIndicatorRect,
@@ -146,64 +135,6 @@ export default function TabsBoxMotionBarEnhancer({ children }: TabsMotionEngineP
     stretchDisplayRect,
     supportsStretchMotion
   ]);
-
-  useEffect(() => {
-    const barElement = barRef.current;
-    if (!barElement) return;
-    const selectedTab = barElement.querySelector<HTMLElement>(
-      `[role="tab"][data-tab-value="${selected ?? ''}"]`
-    );
-
-    const onResize = () => updateIndicatorRect();
-    barElement.addEventListener('scroll', onResize, { passive: true });
-    window.addEventListener('resize', onResize);
-
-    let resizeObserver: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(onResize);
-      resizeObserver.observe(barElement);
-      if (selectedTab) resizeObserver.observe(selectedTab);
-    }
-
-    return () => {
-      barElement.removeEventListener('scroll', onResize);
-      window.removeEventListener('resize', onResize);
-      resizeObserver?.disconnect();
-    };
-  }, [barRef, selected, updateIndicatorRect]);
-
-  const separatorSelected =
-    indicator.motion === 'none' ? selected : isIndicatorAnimating ? undefined : settledSelected;
-  const childrenWithSeparators = useMemo(
-    () =>
-      buildTabsChildrenWithSeparators({
-        children,
-        variant: 'box',
-        structural,
-        separator,
-        separatorClassName,
-        getSeparatorState: (leftValue, rightValue) => {
-          const willHideOnSettle =
-            selected !== undefined && (selected === leftValue || selected === rightValue);
-          return {
-            hidden:
-              separatorSelected !== undefined &&
-              (separatorSelected === leftValue || separatorSelected === rightValue),
-            dimmed: indicator.motion !== 'none' && isIndicatorAnimating && willHideOnSettle
-          };
-        }
-      }),
-    [
-      children,
-      indicator.motion,
-      isIndicatorAnimating,
-      selected,
-      separator,
-      separatorClassName,
-      separatorSelected,
-      structural
-    ]
-  );
 
   const renderedIndicatorRect = supportsStretchMotion
     ? (stretchDisplayRect ?? indicatorRect)
@@ -235,39 +166,33 @@ export default function TabsBoxMotionBarEnhancer({ children }: TabsMotionEngineP
   };
 
   return (
-    <>
-      {childrenWithSeparators}
-      {indicatorAnimate ? (
-        <motion.span
-          ref={indicatorRef}
-          initial={false}
-          animate={indicatorAnimate}
-          transition={indicatorTransition}
-          style={indicatorStyle}
-          onAnimationComplete={() => {
-            if (supportsStretchMotion && stretchPhase === 'stretch') {
-              const finalRect =
-                measureAnimatedIndicatorRect(latestSelectedRef.current) ?? indicatorRect;
-              if (finalRect) {
-                setStretchDisplayRect(finalRect);
-                setStretchPhase('settle');
-                return;
-              }
-            }
-            if (supportsStretchMotion && stretchPhase === 'settle') {
-              setStretchPhase('idle');
-              lastSettledIndicatorRectRef.current = measureRenderedIndicatorRect() ?? indicatorRect;
-              setSettledSelected(latestSelectedRef.current);
-              setIsIndicatorAnimating(false);
-              return;
-            }
-            lastSettledIndicatorRectRef.current = measureRenderedIndicatorRect() ?? indicatorRect;
-            setSettledSelected(latestSelectedRef.current);
-            setIsIndicatorAnimating(false);
-          }}
-          className={indicatorClassName}
-        />
-      ) : null}
-    </>
+    <motion.span
+      aria-hidden="true"
+      ref={indicatorRef}
+      initial={false}
+      animate={indicatorAnimate}
+      transition={indicatorTransition}
+      style={indicatorStyle}
+      onAnimationComplete={() => {
+        if (supportsStretchMotion && stretchPhase === 'stretch') {
+          const finalRect =
+            measureAnimatedIndicatorRect(latestSelectedRef.current) ?? indicatorRect;
+          if (finalRect) {
+            setStretchDisplayRect(finalRect);
+            setStretchPhase('settle');
+            return;
+          }
+        }
+        if (supportsStretchMotion && stretchPhase === 'settle') {
+          setStretchPhase('idle');
+          lastSettledIndicatorRectRef.current = measureRenderedIndicatorRect() ?? indicatorRect;
+          onMovingChange(false);
+          return;
+        }
+        lastSettledIndicatorRectRef.current = measureRenderedIndicatorRect() ?? indicatorRect;
+        onMovingChange(false);
+      }}
+      className={indicatorClassName}
+    />
   );
 }

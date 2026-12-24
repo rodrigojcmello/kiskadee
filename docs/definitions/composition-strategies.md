@@ -38,6 +38,14 @@ decision for the current context. Supplying a prop affects only that instance. S
 controls start with the prop omitted unless an example explicitly demonstrates an override.
 Keep capability discovery separate from selecting a default among available recipes.
 
+Resolve each supported option independently, starting with the instance override,
+then the active variant's local option, then a compatible component default, and
+finally the documented framework fallback. Skip scopes the component does not
+declare. An explicit `false` wins over a less specific `true`. An unsupported option
+cannot introduce missing anatomy, geometry or paint. For example, Tabs can disable
+a divider by default while keeping its e6 recipe available for an instance.
+See the [Tabs handoff](../../packages/web-builder/docs/definitions/component-resources.md#tabs-options).
+
 Before introducing a mode above an authored map, identify which independent decision
 it represents. A switch that merely masks the map creates two competing defaults.
 Keep an axis only when the decision varies along it. Different colors can share a
@@ -49,6 +57,10 @@ border in `border.adaptive.default.light.onSubtle.neutral.medium`. Now
 for every supported intent. The consumer can request a visible border on one Card
 with `border={true}`. The preset still owns each intent's color and available emphases.
 See the [Card schema rules](../../packages/presets/docs/definitions/schema-rules/card.schema-rules.md).
+
+For live selection, focus and activation, follow
+[interaction state ownership](interaction-state-ownership.md). Preset defaults and
+instance overrides configure the control. Its behavior owner resolves the current state.
 
 ## Strategies compose
 

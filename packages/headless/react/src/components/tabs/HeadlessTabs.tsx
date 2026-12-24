@@ -12,10 +12,13 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState
 } from 'react';
+import { useControllableState } from '../../internal/controllable-state.ts';
 
 // -------------------------------------------------------------------------------------------------
 // Types
@@ -43,7 +46,10 @@ export type TabsRootProps = TabsRootDivProps & {
   classNames?: Partial<Record<'e1' | 'e2' | 'e3' | 'e3a' | 'e4' | 'e5', string>>;
 };
 
-export type TabsBarProps = {
+export type TabsBarProps = Pick<
+  ComponentPropsWithoutRef<'div'>,
+  'aria-label' | 'aria-labelledby' | 'onKeyDown'
+> & {
   children?: ReactNode;
   className?: string;
 };
@@ -60,6 +66,7 @@ export type TabsTabProps = Omit<
 };
 
 export type TabsContentProps = {
+  tabIndex?: number;
   value: string;
   children?: ReactNode;
   className?: string;
@@ -73,11 +80,6 @@ export type TabsIndicatorProps = Omit<ComponentPropsWithoutRef<'div'>, 'children
 // Context
 // -------------------------------------------------------------------------------------------------
 
-type TabsRegistration = {
-  value: string;
-  disabled: boolean;
-};
-
 type TabsContextValue = {
   selected: string | undefined;
   setSelected: (value: string) => void;
@@ -85,11 +87,11 @@ type TabsContextValue = {
   activationMode: 'automatic' | 'manual';
   baseId: string;
   classNames?: TabsRootProps['classNames'];
-  tabs: TabsRegistration[];
-  registerTab: (value: string) => void;
-  unregisterTab: (value: string) => void;
-  setTabDisabled: (value: string, disabled: boolean) => void;
-  tabRefs: RefObject<Map<string, HTMLButtonElement | null>>;
+  revision: number;
+  tabStop: string | undefined;
+  setFocused: (value: string | undefined) => void;
+  registerTab: (value: string, node: HTMLButtonElement | null) => void;
+  tabRefs: RefObject<Map<string, HTMLButtonElement>>;
   listRef: RefObject<HTMLDivElement | null>;
 };
 
@@ -107,6 +109,23 @@ function useTabsContext() {
 // Root Element
 // -------------------------------------------------------------------------------------------------
 
+// Public presentation adapters read the committed value without mirroring it locally.
+function useSelectedValue() {
+  return useTabsContext().selected;
+}
+
+function enabledTabs(list: HTMLDivElement) {
+  // Keyed children can move without remounting. Exclude any nested lists.
+  return Array.from(
+    list.querySelectorAll<HTMLButtonElement>('[role="tab"][data-tab-value]')
+  ).filter(
+    (tab) =>
+      tab.closest('[role="tablist"]') === list &&
+      !tab.disabled &&
+      tab.getAttribute('aria-disabled') !== 'true'
+  );
+}
+
 function TabsRoot({
   children,
   value,
@@ -121,67 +140,80 @@ function TabsRoot({
   const internalId = useId();
   const baseId = idPrefix ?? `tabs-${internalId}`;
 
-  // Controlled/uncontrolled selected value
-  const isControlled = value !== undefined;
-  const [uncontrolled, setUncontrolled] = useState<string | undefined>(defaultValue);
-  const selected = isControlled ? value : uncontrolled;
+  const [selected, commit] = useControllableState<string | undefined>({ value, defaultValue });
+  const [focused, setFocused] = useState<string>();
+  const [fallbackEntry, setFallbackEntry] = useState<string>();
+  const restoringFocus = useRef(false);
+  const detachedFocus = useRef<string | undefined>(undefined);
+  const tabRefs = useRef(new Map<string, HTMLButtonElement>());
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const [revision, changed] = useReducer((n: number) => n + 1, 0);
+  const registerTab = useCallback((key: string, node: HTMLButtonElement | null) => {
+    if (node) tabRefs.current.set(key, node);
+    else {
+      const previous = tabRefs.current.get(key);
+      if (previous && previous.ownerDocument.activeElement === previous)
+        detachedFocus.current = key;
+      tabRefs.current.delete(key);
+    }
+    changed();
+  }, []);
 
   const setSelected = useCallback(
-    (nextValue: string) => {
-      if (!isControlled) setUncontrolled(nextValue);
-      onValueChange?.(nextValue);
+    (next: string) => {
+      if (next === selected || restoringFocus.current) return;
+      commit(next);
+      onValueChange?.(next);
     },
-    [isControlled, onValueChange]
+    [commit, onValueChange, selected]
   );
 
-  // Tabs registration keeps keyboard navigation order independent of children shape.
-  const [tabs, setTabs] = useState<TabsRegistration[]>([]);
-
-  const registerTab = useCallback((tabValue: string) => {
-    setTabs((prev) => {
-      if (prev.some((tab) => tab.value === tabValue)) return prev;
-      return [...prev, { value: tabValue, disabled: false }];
-    });
-  }, []);
-
-  const unregisterTab = useCallback((tabValue: string) => {
-    setTabs((prev) => prev.filter((tab) => tab.value !== tabValue));
-  }, []);
-
-  const setTabDisabled = useCallback((tabValue: string, disabled: boolean) => {
-    setTabs((prev) => {
-      const index = prev.findIndex((tab) => tab.value === tabValue);
-      if (index < 0) return [...prev, { value: tabValue, disabled }];
-      if (prev[index]?.disabled === disabled) return prev;
-      const next = [...prev];
-      next[index] = { ...next[index], disabled };
-      return next;
-    });
-  }, []);
-
-  const enabledValues = useMemo(
-    () => tabs.filter((tab) => !tab.disabled).map((tab) => tab.value),
-    [tabs]
-  );
-
-  // Ensure there is always a valid selected tab when possible.
-  useEffect(() => {
-    if (enabledValues.length === 0) return;
-    if (selected && enabledValues.includes(selected)) return;
-
-    const fallback = enabledValues[0];
-
-    if (!isControlled && selected === undefined) {
-      setUncontrolled(fallback);
-      return;
+  // Consumers may defer a controlled update. Only request a given repair once.
+  const lastRepair = useRef<{ from: string; to: string } | undefined>(undefined);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    // An empty initial bar may still be waiting for its first batch of triggers.
+    // After registration, removing the last trigger must clear a local selection.
+    if (!list || (revision === 0 && tabRefs.current.size === 0)) return;
+    const enabled = (key: string | undefined) => {
+      const node = key === undefined ? undefined : tabRefs.current.get(key);
+      return node && !node.disabled && node.getAttribute('aria-disabled') !== 'true'
+        ? node
+        : undefined;
+    };
+    const current = enabled(selected);
+    const fallback = current ?? enabledTabs(list)[0];
+    const next = fallback?.dataset.tabValue;
+    // Only an unavailable controlled key needs a separate keyboard entry point.
+    setFallbackEntry(value !== undefined && !current ? next : undefined);
+    if (current || next === undefined || selected === undefined) {
+      lastRepair.current = undefined;
+      if (value === undefined && selected !== next) commit(next);
+    } else if (lastRepair.current?.from !== selected || lastRepair.current.to !== next) {
+      lastRepair.current = { from: selected, to: next };
+      setSelected(next);
     }
+    // A presentation change may replace a focused trigger without changing its key.
+    const detached = detachedFocus.current;
+    detachedFocus.current = undefined;
+    const focusedTab = enabled(focused);
+    if (focused !== undefined && (!focusedTab || detached === focused)) {
+      if (!focusedTab) setFocused(undefined);
+      const destination = focusedTab ?? fallback;
+      const active = list.ownerDocument.activeElement;
+      if (destination && (active === list.ownerDocument.body || list.contains(active))) {
+        // Focus follows reconciliation, it must not activate the replacement again.
+        restoringFocus.current = true;
+        try {
+          destination.focus();
+        } finally {
+          restoringFocus.current = false;
+        }
+      }
+    }
+  }, [revision, focused, selected, value, commit, setSelected]);
 
-    setSelected(fallback);
-  }, [enabledValues, isControlled, selected, setSelected]);
-
-  const tabRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
-  const listRef = useRef<HTMLDivElement | null>(null);
-
+  const tabStop = focused ?? fallbackEntry ?? selected;
   const contextValue = useMemo<TabsContextValue>(
     () => ({
       selected,
@@ -190,10 +222,10 @@ function TabsRoot({
       activationMode,
       baseId,
       classNames,
-      tabs,
+      revision,
+      tabStop,
+      setFocused,
       registerTab,
-      unregisterTab,
-      setTabDisabled,
       tabRefs,
       listRef
     }),
@@ -204,11 +236,9 @@ function TabsRoot({
       activationMode,
       baseId,
       classNames,
-      tabs,
-      registerTab,
-      unregisterTab,
-      setTabDisabled,
-      listRef
+      revision,
+      tabStop,
+      registerTab
     ]
   );
 
@@ -226,100 +256,46 @@ function TabsRoot({
 // -------------------------------------------------------------------------------------------------
 
 const TabsBar = forwardRef<HTMLDivElement, TabsBarProps>(function TabsBar(
-  { children, className },
+  { children, className, onKeyDown: onConsumerKeyDown, ...label },
   forwardedRef
 ) {
-  const { tabs, orientation, activationMode, setSelected, classNames, tabRefs, listRef } =
-    useTabsContext();
+  const { orientation, classNames, listRef } = useTabsContext();
 
-  const enabledValues = useMemo(
-    () => tabs.filter((tab) => !tab.disabled).map((tab) => tab.value),
-    [tabs]
-  );
-
-  const focusTab = useCallback(
-    (tabValue: string) => {
-      const el = tabRefs.current.get(tabValue);
-      el?.focus();
-      if (activationMode === 'automatic') setSelected(tabValue);
-    },
-    [activationMode, setSelected, tabRefs]
-  );
-
-  const moveFocus = useCallback(
-    (currentValue: string, direction: 1 | -1) => {
-      if (enabledValues.length === 0) return;
-      const currentIndex = enabledValues.indexOf(currentValue);
-      if (currentIndex < 0) return;
-      const nextValue =
-        enabledValues[(currentIndex + direction + enabledValues.length) % enabledValues.length];
-      if (nextValue) {
-        focusTab(nextValue);
-      }
-    },
-    [enabledValues, focusTab]
-  );
-
-  const focusFirst = useCallback(() => {
-    const first = enabledValues[0];
-    if (first) focusTab(first);
-  }, [enabledValues, focusTab]);
-
-  const focusLast = useCallback(() => {
-    const last = enabledValues[enabledValues.length - 1];
-    if (last) focusTab(last);
-  }, [enabledValues, focusTab]);
-
-  const onKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLDivElement>) => {
-      const active = document.activeElement as HTMLElement | null;
-      const currentValue = active?.getAttribute('data-tab-value') || undefined;
-
-      const horizontal = orientation === 'horizontal';
-      switch (e.key) {
-        case 'ArrowRight':
-          if (horizontal && currentValue) {
-            e.preventDefault();
-            moveFocus(currentValue, 1);
-          }
-          break;
-        case 'ArrowLeft':
-          if (horizontal && currentValue) {
-            e.preventDefault();
-            moveFocus(currentValue, -1);
-          }
-          break;
-        case 'ArrowDown':
-          if (!horizontal && currentValue) {
-            e.preventDefault();
-            moveFocus(currentValue, 1);
-          }
-          break;
-        case 'ArrowUp':
-          if (!horizontal && currentValue) {
-            e.preventDefault();
-            moveFocus(currentValue, -1);
-          }
-          break;
-        case 'Home':
-          e.preventDefault();
-          focusFirst();
-          break;
-        case 'End':
-          e.preventDefault();
-          focusLast();
-          break;
-        case 'Enter':
-        case ' ': // Space
-          if (activationMode === 'manual' && currentValue) {
-            e.preventDefault();
-            setSelected(currentValue);
-          }
-          break;
-      }
-    },
-    [orientation, activationMode, moveFocus, focusFirst, focusLast, setSelected]
-  );
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    onConsumerKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    const horizontal = orientation === 'horizontal';
+    const nextKey = horizontal ? 'ArrowRight' : 'ArrowDown';
+    const previousKey = horizontal ? 'ArrowLeft' : 'ArrowUp';
+    const key = event.key;
+    if (
+      key !== nextKey &&
+      key !== previousKey &&
+      key !== 'Home' &&
+      key !== 'End' &&
+      key !== 'Enter' &&
+      key !== ' '
+    )
+      return;
+    const tabs = enabledTabs(event.currentTarget);
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    const index = tabs.indexOf(event.target);
+    if (index === -1) return;
+    event.preventDefault();
+    if (key === 'Enter' || key === ' ') {
+      // Use the same cancelable activation path as a pointer.
+      tabs[index]?.click();
+      return;
+    }
+    const target =
+      key === 'Home'
+        ? 0
+        : key === 'End'
+          ? tabs.length - 1
+          : (index + (key === nextKey ? 1 : -1) + tabs.length) % tabs.length;
+    // Automatic activation is handled only by focus.
+    tabs[target]?.focus();
+  }
 
   const listClassName = className ?? classNames?.e2;
 
@@ -335,6 +311,7 @@ const TabsBar = forwardRef<HTMLDivElement, TabsBarProps>(function TabsBar(
           forwardedRef.current = node;
         }
       }}
+      {...label}
       role="tablist"
       aria-orientation={orientation}
       className={listClassName}
@@ -355,6 +332,11 @@ function TabsTab({
   className,
   disabled = false,
   accessibilityLabel,
+  onClick,
+  onFocus,
+  onMouseDown,
+  onMouseUp,
+  onBlur,
   ...buttonProps
 }: TabsTabProps) {
   const {
@@ -364,22 +346,16 @@ function TabsTab({
     classNames,
     baseId,
     registerTab,
-    unregisterTab,
-    setTabDisabled,
-    tabRefs
+    tabStop,
+    setFocused
   } = useTabsContext();
-
-  useEffect(() => {
-    registerTab(value);
-    return () => {
-      unregisterTab(value);
-      tabRefs.current.delete(value);
-    };
-  }, [value, registerTab, unregisterTab, tabRefs]);
-
-  useEffect(() => {
-    setTabDisabled(value, disabled);
-  }, [value, disabled, setTabDisabled]);
+  // Native button focus from a press occurs before the cancelable click.
+  const pointerFocus = useRef(false);
+  const ref = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    registerTab(value, ref.current);
+    return () => registerTab(value, null);
+  }, [registerTab, value, disabled]);
 
   const isSelected = selected === value;
 
@@ -389,9 +365,7 @@ function TabsTab({
   return (
     <button
       {...buttonProps}
-      ref={(el) => {
-        tabRefs.current.set(value, el);
-      }}
+      ref={ref}
       id={`${baseId}-tab-${value}`}
       data-tab-value={value}
       role="tab"
@@ -401,13 +375,37 @@ function TabsTab({
       aria-selected={isSelected}
       aria-controls={`${baseId}-panel-${value}`}
       aria-disabled={disabled || undefined}
-      tabIndex={disabled ? -1 : 0}
-      onFocus={() => {
-        if (!disabled && activationMode === 'automatic') {
+      disabled={disabled}
+      tabIndex={!disabled && tabStop === value ? 0 : -1}
+      onMouseDown={(event) => {
+        onMouseDown?.(event);
+        pointerFocus.current = !event.defaultPrevented;
+      }}
+      onMouseUp={(event) => {
+        pointerFocus.current = false;
+        onMouseUp?.(event);
+      }}
+      onFocus={(event) => {
+        if (disabled) return;
+        const fromPointer = pointerFocus.current;
+        pointerFocus.current = false;
+        setFocused(value);
+        onFocus?.(event);
+        if (!fromPointer && !event.defaultPrevented && activationMode === 'automatic') {
           setSelected(value);
         }
       }}
-      onClick={() => !disabled && setSelected(value)}
+      onBlur={(event) => {
+        pointerFocus.current = false;
+        setFocused(undefined);
+        onBlur?.(event);
+      }}
+      onClick={(event) => {
+        if (disabled) return;
+        pointerFocus.current = false;
+        onClick?.(event);
+        if (!event.defaultPrevented) setSelected(value);
+      }}
     >
       {children}
     </button>
@@ -442,7 +440,7 @@ function computeIndicatorMotionMs(previous: IndicatorRect | null, next: Indicato
 }
 
 function TabsIndicator({ className, style, ...indicatorDivProps }: TabsIndicatorProps) {
-  const { selected, orientation, classNames, listRef, tabRefs, tabs } = useTabsContext();
+  const { selected, orientation, classNames, listRef, tabRefs, revision } = useTabsContext();
   const [rect, setRect] = useState<IndicatorRect | null>(null);
   const previousRectRef = useRef<IndicatorRect | null>(null);
 
@@ -482,7 +480,7 @@ function TabsIndicator({ className, style, ...indicatorDivProps }: TabsIndicator
 
   useEffect(() => {
     updateRect();
-  }, [updateRect, tabs]);
+  }, [updateRect, revision]);
 
   useEffect(() => {
     const listEl = listRef.current;
@@ -539,7 +537,7 @@ function TabsIndicator({ className, style, ...indicatorDivProps }: TabsIndicator
 // Content Element
 // -------------------------------------------------------------------------------------------------
 
-function TabsContent({ value, children, className }: TabsContentProps) {
+function TabsContent({ value, children, className, tabIndex = 0 }: TabsContentProps) {
   const { selected, classNames, baseId } = useTabsContext();
 
   const isSelected = selected === value;
@@ -548,6 +546,7 @@ function TabsContent({ value, children, className }: TabsContentProps) {
   return (
     <div
       role="tabpanel"
+      tabIndex={tabIndex}
       id={`${baseId}-panel-${value}`}
       aria-labelledby={`${baseId}-tab-${value}`}
       hidden={!isSelected}
@@ -563,6 +562,7 @@ function TabsContent({ value, children, className }: TabsContentProps) {
 // -------------------------------------------------------------------------------------------------
 
 export const HeadlessTabs = {
+  useSelectedValue,
   Root: TabsRoot,
   Bar: TabsBar,
   Tab: TabsTab,

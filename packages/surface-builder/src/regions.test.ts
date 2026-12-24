@@ -127,6 +127,20 @@ describe('region-resolved portable surfaces', () => {
     ).toBe('onVivid');
   });
 
+  it('derives a disabled tab surface without changing the selected recipe', () => {
+    const schema = structuredClone(material);
+    const paint =
+      schema.components.tabs!.variants.line!.elements.e2!.palettes!.default!.light!.onSubtle
+        .standard.boxColor!.neutral!.medium!;
+    paint.disabled = '#000000';
+    const root = buildSurfaceContextsArtifact({ key: 'material', schema, schemaPath: 'test' })
+      .components.tabs!.variants!.line!.regions!.e2!;
+    expect(root.output.default!.light!.onSubtle!.standard.neutral!.medium).toMatchObject({
+      rest: 'inherit',
+      disabled: 'onVivid'
+    });
+  });
+
   it('uses the border paint for the interior of the segmented Tabs bar', () => {
     const bar = buildSurfaceContextsArtifact({
       key: 'material',

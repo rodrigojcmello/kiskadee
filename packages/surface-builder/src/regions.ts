@@ -96,7 +96,7 @@ const anatomy: Record<string, readonly RegionSpec[]> = {
     { element: 'e3', states: statesForDisabled },
     { element: 'e8', parent: 'e3', states: statesForDisabled }
   ],
-  tabs: [{ element: 'e1' }, { element: 'e2', parent: 'e1', states: ['selected'] }]
+  tabs: [{ element: 'e1' }, { element: 'e2', parent: 'e1', states: statesForSelectable }]
 };
 
 export const surfaceProducerNames = Object.keys(anatomy);

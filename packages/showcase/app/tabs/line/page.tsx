@@ -8,7 +8,8 @@ import {
   type TabsTabWidth,
   tabsIndicatorShapesByVariant
 } from '@kiskadee/core';
-import { TabsLine, useTabsArtifactConfig } from '@kiskadee/react-components/tabs';
+import { useTabsArtifactConfig } from '@kiskadee/react-components/tabs/config';
+import { TabsLine } from '@kiskadee/react-components/tabs/line';
 import { useState } from 'react';
 import {
   ShowcaseBooleanControl,
@@ -20,7 +21,6 @@ import {
 } from '@/components/ShowcaseControls';
 import {
   DEFAULT_TAB_SIZE,
-  DEFAULT_TAB_VALUE,
   indicatorMotionStyleLabels,
   indicatorPositionLabels,
   lineIndicatorShapeLabels,
@@ -36,11 +36,12 @@ import {
   type TabsSpring,
   type TabsTabWidthControl,
   tabSizeOptions,
-  tabWidthLabels
+  tabWidthLabels,
+  useTabsExampleSelection
 } from '../ShowcaseTabs.shared';
 
 export default function TabsLinePage() {
-  const { options: tabsArtifactOptions } = useTabsArtifactConfig();
+  const { options: tabsArtifactOptions } = useTabsArtifactConfig('line');
   const [mode, setMode] = useState<TabsMode>('animated');
   const [spring, setSpring] = useState<TabsSpring>('snappy');
   const [indicatorMotionStyle, setIndicatorMotionStyle] =
@@ -50,17 +51,26 @@ export default function TabsLinePage() {
   const [lineWidth, setLineWidth] = useState<TabsLineWidthControl>('default');
   const [tabWidth, setTabWidth] = useState<TabsTabWidthControl>('default');
   const [tabSize, setTabSize] = useState<TabsSizeControl>(DEFAULT_TAB_SIZE);
-  const [indicatorShape, setIndicatorShape] = useState<TabsLineIndicatorShape>('square');
-  const [selectedValue, setSelectedValue] = useState(DEFAULT_TAB_VALUE);
+  const [indicatorShape, setIndicatorShape] = useState<TabsLineIndicatorShape | 'default'>(
+    'default'
+  );
+  const [selectedValue, setSelectedValue] = useTabsExampleSelection();
 
   const schemaLineWidth = tabsArtifactOptions.indicatorWidth ?? 'tab';
   const schemaIndicatorPosition = tabsArtifactOptions.indicatorPosition ?? 'bottom';
   const schemaTabWidth = tabsArtifactOptions.tabWidth ?? 'content';
 
-  const lineShapeOptions = tabsIndicatorShapesByVariant.line.map((value) => ({
-    value,
-    label: lineIndicatorShapeLabels[value]
-  }));
+  const schemaShape =
+    tabsIndicatorShapesByVariant.line.find(
+      (shape) => shape === tabsArtifactOptions.indicatorShape
+    ) ?? 'square';
+  const lineShapeOptions = [
+    { value: 'default', label: `Schema Default (${lineIndicatorShapeLabels[schemaShape]})` },
+    ...tabsIndicatorShapesByVariant.line.map((value) => ({
+      value,
+      label: lineIndicatorShapeLabels[value]
+    }))
+  ];
   const indicatorMotionStyleOptions = [
     { value: 'direct', label: indicatorMotionStyleLabels.direct },
     { value: 'stretch', label: indicatorMotionStyleLabels.stretch }
@@ -94,17 +104,17 @@ export default function TabsLinePage() {
   ];
 
   const lineWidthProp = lineWidth === 'default' ? undefined : lineWidth;
-  const indicatorPositionProp: TabsIndicatorPosition =
-    indicatorPosition === 'default' ? schemaIndicatorPosition : indicatorPosition;
+  const indicatorPositionProp: TabsIndicatorPosition | undefined =
+    indicatorPosition === 'default' ? undefined : indicatorPosition;
   const tabWidthProp: TabsTabWidth | undefined = tabWidth === 'default' ? undefined : tabWidth;
   const resolvedIndicator = {
     motion: mode === 'animated' ? ('auto' as const) : ('none' as const),
     motionStyle: indicatorMotionStyle,
     position: indicatorPositionProp,
-    shape: indicatorShape,
+    shape: indicatorShape === 'default' ? undefined : indicatorShape,
     ...(lineWidthProp ? { width: lineWidthProp as TabsIndicatorWidth } : {})
   };
-  const { tabs, contents } = renderTabsSlots(TabsLine, `line-${indicatorShape}`);
+  const { tabs, contents } = renderTabsSlots(TabsLine, 'line');
   const tabsLineControls = (
     <ShowcaseControlPanel>
       <ShowcaseControlGroup title="Layout">
@@ -119,7 +129,7 @@ export default function TabsLinePage() {
             label="Indicator Shape"
             options={lineShapeOptions}
             value={indicatorShape}
-            onValueChange={(value) => setIndicatorShape(value as TabsLineIndicatorShape)}
+            onValueChange={(value) => setIndicatorShape(value as typeof indicatorShape)}
           />
           <ShowcaseSelectControl
             label="Indicator Side"

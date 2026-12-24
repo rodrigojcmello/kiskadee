@@ -33,7 +33,7 @@ scope, `n/a` means the family has no such owner and `?` is reserved for a pendin
 | [Select](components/select.md) | Recipe | Explicit | Structural | SEP | Yes | Field plus Dropdown visual rows |
 | [Slider](components/slider.md) | Recipe | Boundary | Structural | SEP | Yes | Standard track, thumb and marks |
 | [Switch](components/switch.md) | Recipe | Boundary | Structural | SEP | Yes | Track, thumb and optional control text |
-| [Tabs](components/tabs.md) | Recipe | Boundary | Structural | SEP | Yes | Five variants with shared panel parts |
+| [Tabs](components/tabs.md) | Recipe | Boundary | Structural | SEP | Yes | Individual entries, shared JSON and local option defaults |
 | [TextField](components/text-field.md) | Recipe | Boundary | Structural | SEP | Yes | Variant and mode-specific slots |
 | [Accordion](components/accordion.md) | Recipe | Boundary | Structural | SEP | Yes | Card frame and action, Container body, Separator |
 | [Text](components/text.md) | Recipe | Boundary | Structural | Base | — | Global typography and optional foreground |
@@ -77,7 +77,7 @@ A shared dependency can still cost bytes. These entries describe source paths, n
 | [Select](components/select.md) | Active vs committed value | Style read + RO | Via Dropdown | Separate overlay retry |
 | [Slider](components/slider.md) | Numeric value | Track hit test + RO | Feedback | Label reservation |
 | [Switch](components/switch.md) | Boolean | Thumb + RO | Motion, feedback, shrink | Independent effect gates |
-| [Tabs](components/tabs.md) | Selected key and registration | Indicator + RO | Line, Box, Dot motion | Unmount inactive children |
+| [Tabs](components/tabs.md) | Headless selected key and roving focus | Shared measurement + RO except Bridge | Cached Line, Box, Dot motion | Stable triggers, inactive panel children unmount |
 | [TextField](components/text-field.md) | Value, focus and terminal state | Content + RO + frames | Floating typography | Observe content and direction |
 | [Accordion](components/accordion.md) | Expansion keys | Panel height + RO | Panel motion | Retain children through collapse |
 | [Text](components/text.md) | — | CSS | — | Inherited foreground bypasses inner lookup |

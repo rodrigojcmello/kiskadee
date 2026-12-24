@@ -13,7 +13,7 @@ and domain definitions remain authoritative. Examples may have known gaps.
 | Who uses generated resources, local CSS, projections, DOM reads or deferred code? | [Comparison matrices](matrix.md) |
 | When did each family start and what changed most recently? | [History, newest work first](history.md) |
 | Which differences deserve a check? | [Cross-component findings](../../technical-debt/component-architecture.md) |
-| Where should the next Tabs audit start? | [Tabs](components/tabs.md) and [audit inputs](../../technical-debt/component-architecture.md#tabs-audit-inputs) |
+| Which Tabs decisions and regressions should a review cover? | [Tabs](components/tabs.md) and [review checkpoints](../../technical-debt/component-architecture.md#tabs-audit-inputs) |
 
 ## Choosing a precedent
 

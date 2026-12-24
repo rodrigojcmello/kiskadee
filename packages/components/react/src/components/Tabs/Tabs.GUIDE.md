@@ -5,9 +5,35 @@ for `Tabs`.
 
 For structural slot ownership and naming, see [Tabs.STRUCTURE.md](./Tabs.STRUCTURE.md).
 
+## Imports and delivery
+
+Use a dedicated entry when the presentation is known. It imports only that
+variant's structural styles. The optional motion renderer has a separate module.
+
+| Export | Entry |
+| --- | --- |
+| `TabsLine` | `@kiskadee/react-components/tabs/line` |
+| `TabsBox` | `@kiskadee/react-components/tabs/box` |
+| `TabsDot` | `@kiskadee/react-components/tabs/dot` |
+| `TabsSegmented` | `@kiskadee/react-components/tabs/segmented` |
+| `TabsBridge` | `@kiskadee/react-components/tabs/bridge` |
+| `useTabsArtifactConfig` | `@kiskadee/react-components/tabs/config` |
+
+The family entry `@kiskadee/react-components/tabs` still exports all five
+presentations and the hook. An import through the family can retain other
+variants' CSS depending on the bundler. The config entry reads component
+metadata and class maps without importing the visual entries. All presentations
+continue to share the Tabs preset resources.
+
+The [Showcase example](../../../../../showcase/app/tabs/ShowcaseTabs.tsx) owns
+the choice to load the recommended variant dynamically at `/tabs`. The explicit
+routes such as `/tabs/line` keep the requested presentation. A fixed application
+can import its variant directly without implementing this routing policy.
+
 ## Composition
 
-`Tabs` are built from these public pieces:
+`Tabs` below stands for a concrete import such as `TabsLine`, `TabsBox`, `TabsDot`,
+`TabsSegmented` or `TabsBridge`. Each entry provides these pieces:
 
 - `Tabs.Root`
 - `Tabs.Bar`
@@ -21,6 +47,64 @@ Default tab composition supports:
 - `accessibilityLabel`
 - fully custom children inside `Tabs.Tab`
 
+## Selection and focus
+
+Use a unique, stable string for each tab and give its content the same value.
+Name the bar with `aria-label` or use `aria-labelledby` to refer to a visible heading.
+
+```tsx
+import { TabsLine } from '@kiskadee/react-components/tabs/line';
+
+<TabsLine.Root>
+  <TabsLine.Bar aria-label="Settings">
+    <TabsLine.Tab value="general" label="General" />
+    <TabsLine.Tab value="privacy" label="Privacy" />
+  </TabsLine.Bar>
+  <TabsLine.Content value="general">General settings</TabsLine.Content>
+  <TabsLine.Content value="privacy">Privacy settings</TabsLine.Content>
+</TabsLine.Root>
+```
+
+The [Headless root](../../../../../headless/react/src/components/tabs/HeadlessTabs.tsx)
+resolves the selection for the group. The panel, `aria-selected`, selected styling,
+child surface and indicator all read that decision. See
+[interaction state ownership](../../../../../../docs/definitions/interaction-state-ownership.md).
+
+- **Uncontrolled.** Use `defaultValue` to choose an initial tab. Without an initial
+  value the first enabled tab becomes active without firing `onValueChange`. An
+  initially empty bar retains its default until the first triggers register. If
+  the active tab disappears or becomes disabled, selection falls back to the first
+  enabled tab. With no enabled items there is no local selection.
+- **Controlled.** Supply `value` and update it in response to `onValueChange`.
+  The consumer retains the value until it accepts a change. If that key becomes
+  unavailable, Headless can request the first enabled key once. Keep a route
+  or other external selection synchronized with the available items.
+- **Panels.** Inactive panels keep their hidden shell and unmount their children.
+  Keep drafts that must survive a tab switch outside the panel. Active content
+  participates in tab order by default. Use `tabIndex={-1}` on `Tabs.Content`
+  when the first meaningful child already provides a keyboard stop.
+
+### Keyboard and events
+
+- One enabled trigger is in the page tab order at a time. Tab leaves the bar.
+  Arrow keys move between enabled triggers in their current order, wrapping at
+  the ends. Home and End move to the first and last enabled triggers.
+- Styled Tabs are horizontal. Use Left and Right. Standalone Headless also supports
+  vertical bars with Up and Down.
+- In `activationMode="manual"` (the default), moving focus leaves the selected
+  panel unchanged until Enter, Space or a click. In `"automatic"` mode keyboard
+  focus selects the new tab. One activation produces at most one change request.
+- Disabled triggers cannot be activated. If a focused trigger is disabled or
+  removed, restore focus to the enabled selection or first enabled tab. Updating
+  items while focus is elsewhere must leave that focus alone. When the presentation
+  replaces the focused node with the same enabled key, restore focus to that key
+  without activating it again. This preserves focus, not the child component's state.
+- Consumer handlers run before the corresponding internal behavior. Call
+  `preventDefault()` in `onKeyDown` to cancel keyboard navigation, `onClick` to
+  cancel click activation or `onFocus` to suppress focus-driven selection.
+  A pointer press can move focus before the click. Selection waits for the click
+  so the consumer can cancel it without also preventing focus.
+
 ## Current Contract
 
 - `Tabs` labels are single-line.
@@ -33,26 +117,50 @@ Default tab composition supports:
 
 ## Shared Configuration
 
-These options are shared across the component family, but not every variant uses every option.
+Each component import selects its own structural variant. The preset's
+`options.variant` recommends a presentation for tools and default-aware consumers.
+It cannot change an explicit `TabsBox` into `TabsLine`.
+
+Resolve each supported field from the instance prop, the active branch's
+`variants.<variant>.options`, compatible root `options`, then the framework fallback.
+For example, `useTabsArtifactConfig('segmented')` reads the applicable preset defaults.
+Calling the hook without a variant returns the root defaults. See the
+[Core option contract](../../../../../../SCHEMA-BUILD-RUNTIME-RULES.md#tabs-option-contract)
+and [published metadata](../../../../../web-builder/docs/definitions/component-resources.md#tabs-options).
+
+The preset keys `indicatorPosition`, `indicatorShape` and `indicatorWidth` map to
+`indicator.position`, `indicator.shape` and `indicator.width` on compatible React
+entries. Fixed-shape variants do not expose a shape override.
 
 ### `tabWidth`
 
-Supported by all variants.
+Supported by all variants. The fallback is `content`.
 
 - `content`: tab width follows content.
-- `fixed`: tab width uses the emitted `e2.boxWidth`.
-- `adaptive`: `e2.boxWidth` is a minimum width and the tab may grow with content.
+- `fixed`: tab width uses the emitted `e2.scales.boxWidth`.
+- `adaptive`: `e2.scales.boxWidth` is a minimum width and the tab may grow with content.
 - `distributed`: tabs divide the available inline space while preserving emitted minimum width.
 
 ### `separator`
 
-Only meaningful in variants that render runtime separators.
+Only Box and Segmented support this option. With no applicable default or override,
+Box omits dividers and Segmented inserts them. React decides whether to render the
+decorative spans between adjacent triggers. e6 supplies their appearance. A preset
+can publish `separator: false` and still offer an e6 recipe. With that preset,
+`<TabsSegmented.Root separator>` enables dividers for that instance only.
 
-- `box`: supported.
-- `segmented`: supported and defaults to `true` when not overridden.
-- `line`: ignored.
-- `dot`: ignored.
-- `bridge`: unsupported.
+### Indicator motion
+
+Line, Dot and Box default to a static indicator. Request `indicator={{ motion: 'auto' }}`
+to enable the optional renderer. The bar stays static while the module loads,
+when loading fails or when reduced motion is requested. Concurrent instances
+share the load per variant. Enabling motion again after a failed request can
+retry the import.
+
+The triggers stay mounted when this renderer changes. Selection and keyboard
+focus remain available throughout loading. Segmented uses a static measured
+indicator. Bridge draws the selected shell directly. See
+[measurement and motion](Tabs.STRUCTURE.md#measurement-and-motion).
 
 ### `spring`
 
@@ -62,20 +170,27 @@ Shared spring config used by variants that animate indicators at runtime.
 - not used by `segmented`
 - not used by `bridge`
 
-### `intent`, `emphasis`, `scale`, `classNames`
+### `intent`, `emphasis`, `size`, `classNames`
 
 These are shared styling/runtime inputs across all variants.
 
 - `intent`: semantic color family
 - `emphasis`: component emphasis bucket
-- `scale`: schema scale lookup key
+- `size`: public size override, resolved to a component scale using the active density
 - `classNames`: local class overrides by element slot
+
+A suffix such as `intent="neutral-alt"` requests Alternative paint independently
+of the structural variant. Each slot checks for that intent and emphasis in its
+consumed surface context. Without the exact Alternative coordinate, the slot uses
+Standard. The bar and trigger pass the corresponding surface contexts to their
+children. See the [color variant tests](Tabs.color-variants.test.tsx).
 
 ## Icon Slot Ownership
 
 - `e4` owns icon sizing inside `Tabs`.
-- Schema `e4.boxWidth` and `e4.boxHeight` define the icon slot box.
-- Schema `e4.marginRight` defines the inline gap between icon and label in the default composition.
+- When e4 is present, the preset supplies `e4.iconSize` references into `global.iconSizes`.
+  The Web Builder expands these to matching width and height utilities.
+- Schema `e4.scales.marginRight` defines the inline gap between icon and label in the default composition.
 - Direct `svg` children inside `e4` are normalized by component CSS to fill that slot box.
 - This rule exists so asset-level intrinsic sizes such as inline `width` and `height` do not
   silently change tab height.
@@ -84,7 +199,7 @@ These are shared styling/runtime inputs across all variants.
 
 ## Typography And Height
 
-- `e3.textHeight` must not be smaller than the effective icon height used by `e4`.
+- The resolved line height from `e3.typography` should not be smaller than the effective icon height used by `e4`.
 - If the icon is taller than the label line height, mixed tabs with and without icons can render
   with inconsistent heights.
 - When a preset supports icons as part of the default `Tabs` composition, label height and icon
@@ -113,7 +228,7 @@ Not supported:
 
 Notes:
 
-- `line` is the default variant when no variant is provided.
+- The Material 3 preset recommends Line. Import `TabsLine` to select it explicitly.
 - `indicator.width="content"` measures the rendered tab content instead of using the full tab box.
 - `roundedClip` is structural geometry, not a schema-driven free radius.
 
@@ -184,7 +299,7 @@ Not supported:
 
 Notes:
 
-- `separator` defaults to `true` in the runtime when not explicitly overridden.
+- The separator fallback is `true` only when both instance and preset leave it unspecified.
 - The selected fill is structural to the variant and does not expose the line/box indicator API.
 
 ### Bridge

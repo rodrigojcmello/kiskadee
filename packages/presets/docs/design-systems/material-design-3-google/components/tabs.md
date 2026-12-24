@@ -10,9 +10,14 @@
 
 All authored Tab variants (`line`, `dot`, `box`, `bridge`, and `segmented`) emit `default` and
 `dynamic` segments with independent `light` and `dark` palettes. Each authored palette has matching
-`onSubtle` and `onVivid` contexts. `onVivid` reuses the same approved Material recipe because the
-source component describes the tab relationship and does not publish a second Kiskadee surface
-recipe.
+`onSubtle` and `onVivid` contexts. The actual bar and selected surfaces determine whether
+these recipes can share paint. Transparent bars allow the ambient surface to show through,
+so the vivid recipe adjusts foregrounds and state layers as described below.
+
+The [preset](../../../../src/presets/material-3-google/components/tabs.schema.ts)
+recommends Line with a square bottom indicator and content-sized tabs. Segmented
+authors its separator preference locally and Bridge selects its own lower curve.
+These choices follow the [Tabs option contract](../../../../../../SCHEMA-BUILD-RUNTIME-RULES.md#tabs-option-contract).
 
 The existing line and bridge icon viewports remain `20px` at `s:sm:1` and `24px` at `s:md:1`.
 They are represented through `e4.iconSize` references into `global.iconSizes`, with the existing

@@ -1,3 +1,4 @@
+import { createMotionBar } from '../Tabs.motion-bar.tsx';
 import './Tabs.line.css';
 import { createTabsComponent } from '../Tabs.runtime.tsx';
 import type {
@@ -13,7 +14,6 @@ import type {
   TabsTabProps
 } from '../Tabs.types';
 import { useResolvedTabsLineRootState } from './Tabs.line.root-state.tsx';
-import TabsLineStaticBarEnhancer from './Tabs.line.static.tsx';
 import { tabsLineStructural } from './Tabs.line.structural.ts';
 
 /**
@@ -26,8 +26,7 @@ import { tabsLineStructural } from './Tabs.line.structural.ts';
 export const TabsLine = createTabsComponent<TabsLineRootProps>({
   displayName: 'TabsLine',
   structural: tabsLineStructural,
-  StaticEnhancer: TabsLineStaticBarEnhancer,
-  loadMotionEnhancer: () => import('./Tabs.line.motion.tsx'),
+  BarComponent: createMotionBar(() => import('./Tabs.line.motion.tsx')),
   useResolvedRootState: useResolvedTabsLineRootState
 });
 

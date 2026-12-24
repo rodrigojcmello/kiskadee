@@ -109,21 +109,33 @@ Each file is responsible for its own:
 - extra structural nodes, when the variant needs them
 - panel wrapper, when the variant needs local layering
 
-## Shared runtime classes still exist
+## Measurement and motion
 
-The runtime still emits shared semantic slot classes such as:
+The [shared measured subtree](Tabs.measured-content.tsx) keeps the triggers and
+the indicator as siblings. Line, Box and Dot use a [motion-capable bar](Tabs.motion-bar.tsx).
+A loaded module can replace the indicator while the trigger tree and the
+measurement hook remain mounted. Segmented mounts the same measured subtree
+inside its [inner scroller](segmented/Tabs.segmented.parts.tsx) with the static
+indicator. [Bridge](bridge/Tabs.bridge.parts.tsx) applies selected geometry
+to the tab itself and skips this measured subtree.
 
-- `k-tab-x1`
+- [Target lookup](Tabs.measurements.ts) compares a tab's value directly against
+  `data-tab-value`. Do not interpolate user values into CSS selectors. For
+  content width, the shared `k-tab-x1` wrapper identifies the label and icon box.
+- [Measurement](useTabsIndicatorRect.ts) is relative to the scrolling bar. One
+  ResizeObserver per measured bar can track the bar, sibling triggers and the
+  active content box. A sibling can shift the selected tab without resizing it.
+  A MutationObserver detects changes to the trigger structure or value.
+- Resize, scroll and font loading notifications share a pending animation frame.
+  A new selection retargets the measurement. Identical geometry avoids a React
+  state write. Unmount releases listeners and observers and cancels pending work.
+- The static renderer consumes the measured rectangle through `--k-tab-x`,
+  `--k-tab-y`, `--k-tab-w` and `--k-tab-h`. Variant-local styles still own the
+  appearance. Box and Segmented use [separator composition](Tabs.bar.helpers.tsx)
+  independent of the choice of indicator renderer.
 
-Currently `k-tab-x1` remains shared because indicator content measurement still queries that wrapper
-across variants. The remaining structural ownership stays variant-local.
-
-In practice:
-
-- the runtime keeps one shared measurement hook where it is still useful
-- the structural ownership lives in the variant-local Sass files
-- the runtime-side structural lookup data also lives with each variant descriptor
-- variant-owned modifiers such as distributed bar width use the same trailing variant suffix
+See [geometry tests](useTabsIndicatorRect.test.tsx) and [motion tests](Tabs.motion.test.tsx)
+for simulated resize, target changes, focus preservation, optional loading and cleanup.
 
 ## Why Tabs no longer has a common structural file
 

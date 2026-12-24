@@ -20,7 +20,7 @@ export function findTabElement(
   barElement: HTMLDivElement | null,
   value: string | undefined
 ): HTMLElement | null {
-  if (!barElement || !value) return null;
+  if (!barElement || value === undefined) return null;
   const tabs = Array.from(barElement.querySelectorAll<HTMLElement>('[role="tab"]'));
   return tabs.find((tab) => tab.getAttribute('data-tab-value') === value) ?? null;
 }
@@ -58,8 +58,12 @@ export function measureElementRectRelativeToBar(options: {
  * Why
  *     `content` width mode should measure the label/icon wrapper, not the full trigger box.
  */
-function findMeasuredTabContentElement(selectedTab: HTMLElement): HTMLElement | null {
-  return selectedTab.querySelector<HTMLElement>(TAB_CONTENT_SELECTOR);
+export function indicatorTarget(
+  selectedTab: HTMLElement | null,
+  width: TabsVisualContextValue['indicator']['width']
+): HTMLElement | null {
+  if (!selectedTab || width !== 'content') return selectedTab;
+  return selectedTab.querySelector<HTMLElement>(TAB_CONTENT_SELECTOR) ?? selectedTab;
 }
 
 /**
@@ -76,20 +80,10 @@ export function measureIndicatorRect(options: {
 }): IndicatorRect | null {
   const { barElement, selected, width } = options;
   const selectedTab = findTabElement(barElement, selected);
-  if (!barElement || !selectedTab) {
-    return null;
-  }
-
-  const tabRect = measureElementRectRelativeToBar({
+  return measureElementRectRelativeToBar({
     barElement,
-    element: selectedTab
+    element: indicatorTarget(selectedTab, width)
   });
-  return width === 'content'
-    ? (measureElementRectRelativeToBar({
-        barElement,
-        element: findMeasuredTabContentElement(selectedTab)
-      }) ?? tabRect)
-    : tabRect;
 }
 
 /**

@@ -6,14 +6,18 @@ import type {
   TabsTabWidth,
   TabsVariant
 } from '@kiskadee/core';
+import { tabsIndicatorShapesByVariant } from '@kiskadee/core';
 import type { TabsComponentArtifactJSON } from '@kiskadee/web-builder/types';
+import { useMemo } from 'react';
 import { useKiskadee } from '../../shared/contexts/KiskadeeContext.tsx';
-import { useComponentClassMap } from '../../shared/contexts/useComponentClassMap.ts';
-import { useComponentMetadata } from '../../shared/contexts/useComponentMetadata.ts';
+import { useComponentClassMapResolution } from '../../shared/contexts/useComponentClassMap.ts';
 import { useLoadedComponentArtifact } from '../../shared/contexts/useLoadedComponentArtifact.ts';
 import type { TabsVariantClassesMap } from './Tabs.types.ts';
 
 export type TabsArtifactConfig = {
+  pending: boolean;
+  error: unknown;
+  retry: () => void;
   tabsClassesMap: TabsVariantClassesMap | undefined;
   options: {
     variant?: TabsVariant;
@@ -60,21 +64,51 @@ function normalizeTabsOptions(
   };
 }
 
-export function useTabsArtifactConfig(): TabsArtifactConfig {
+// The default variant is a recommendation, not an override of the explicit entry.
+export function resolveTabsOptions(
+  artifact: TabsComponentArtifactJSON | undefined,
+  variant?: TabsVariant
+): TabsArtifactConfig['options'] {
+  const root = normalizeTabsOptions(artifact?.options);
+  if (!variant) return root;
+  const local = artifact?.variants?.[variant]?.options;
+  const options = { ...root, ...local };
+  if (variant !== 'line') delete options.indicatorWidth;
+  if (variant !== 'line' && variant !== 'dot') delete options.indicatorPosition;
+  if (variant !== 'bridge') delete options.lowerCurve;
+  if (variant !== 'box' && variant !== 'segmented') delete options.separator;
+  if (!tabsIndicatorShapesByVariant[variant].some((shape) => shape === options.indicatorShape))
+    delete options.indicatorShape;
+  return options;
+}
+
+export function useTabsArtifactConfig(variant?: TabsVariant): TabsArtifactConfig {
   const { classesMap } = useKiskadee();
-  const tabsMetadata = useComponentMetadata('tabs');
-  const { currentArtifact: tabsComponentArtifact } = useLoadedComponentArtifact({
+  const {
+    currentArtifact,
+    status,
+    error,
+    retry: retryMetadata
+  } = useLoadedComponentArtifact({
     componentName: 'tabs',
     isArtifact: isTabsComponentArtifact
   });
-  const legacyTabsConfig = tabsMetadata;
-  const tabsClassesMap = useComponentClassMap(
+  const map = useComponentClassMapResolution(
     'tabs',
     classesMap.tabs as TabsVariantClassesMap | undefined
   );
-
+  const options = useMemo(
+    () => resolveTabsOptions(currentArtifact, variant),
+    [currentArtifact, variant]
+  );
   return {
-    tabsClassesMap,
-    options: tabsComponentArtifact?.options ?? normalizeTabsOptions(legacyTabsConfig?.options)
+    tabsClassesMap: map.classMap,
+    options,
+    pending: status === 'pending' || map.pending,
+    error: error ?? map.error,
+    retry() {
+      if (error) retryMetadata();
+      if (map.error) map.retry();
+    }
   };
 }

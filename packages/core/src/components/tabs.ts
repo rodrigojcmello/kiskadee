@@ -1,4 +1,5 @@
 import type { SegmentName } from '../types/colors/colors.types.ts';
+import type { TabsVariantOptionsFromSchema } from './tabs.options.zod.ts';
 import type {
   TabsBarElementStyleFromSchema,
   TabsBoxBarElementStyleFromSchema,
@@ -57,7 +58,8 @@ export type TabsIndicatorShape =
   | TabsBridgeIndicatorShape;
 
 export type TabsOptions = TabsOptionsFromSchema;
-export type TabsVariantOptions = Omit<TabsOptions, 'variant'>;
+export type TabsVariantOptions<V extends TabsVariant = TabsVariant> =
+  TabsVariantOptionsFromSchema<V>;
 
 /**
  * e1 — bar
@@ -245,33 +247,38 @@ export type TabsBridgeElements<TSegmentName extends SegmentName = never> = Omit<
 
 export type TabsVariantConfig<
   TSegmentName extends SegmentName = never,
-  TElements extends TabsElements<TSegmentName> = TabsElements<TSegmentName>
+  TElements extends TabsElements<TSegmentName> = TabsElements<TSegmentName>,
+  V extends TabsVariant = TabsVariant
 > = {
   elements: TElements;
-  options?: TabsVariantOptions;
+  options?: TabsVariantOptions<V>;
 };
 
 export type TabsLineVariantConfig<TSegmentName extends SegmentName = never> = TabsVariantConfig<
   TSegmentName,
-  TabsLineElements<TSegmentName>
+  TabsLineElements<TSegmentName>,
+  'line'
 >;
 
 export type TabsBoxVariantConfig<TSegmentName extends SegmentName = never> = TabsVariantConfig<
   TSegmentName,
-  TabsBoxElements<TSegmentName>
+  TabsBoxElements<TSegmentName>,
+  'box'
 >;
 
 export type TabsSegmentedVariantConfig<TSegmentName extends SegmentName = never> =
-  TabsVariantConfig<TSegmentName, TabsSegmentedElements<TSegmentName>>;
+  TabsVariantConfig<TSegmentName, TabsSegmentedElements<TSegmentName>, 'segmented'>;
 
 export type TabsDotVariantConfig<TSegmentName extends SegmentName = never> = TabsVariantConfig<
   TSegmentName,
-  TabsDotElements<TSegmentName>
+  TabsDotElements<TSegmentName>,
+  'dot'
 >;
 
 export type TabsBridgeVariantConfig<TSegmentName extends SegmentName = never> = TabsVariantConfig<
   TSegmentName,
-  TabsBridgeElements<TSegmentName>
+  TabsBridgeElements<TSegmentName>,
+  'bridge'
 >;
 
 export type TabsVariants<TSegmentName extends SegmentName = never> = Partial<{

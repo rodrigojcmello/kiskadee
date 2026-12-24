@@ -7,6 +7,12 @@ Each hash links to the corresponding Git revision. Age is elapsed calendar days 
 the earliest listed source to that snapshot. It will not silently change with today's date.
 A prototype counts for provenance. See the notes below before estimating maintenance risk.
 
+**Pending revision, KIS-124 phases 3A–3D.** [Tabs](components/tabs.md) now shares
+Headless selection, uses roving focus, publishes variant defaults, supports
+Alternative paint and keeps measured triggers stable while motion loads.
+Individual entry points isolate the visual imports. The dated tables below
+retain the original snapshot until integration.
+
 | Family | Last substantive change | First React | First Headless | Age in days | Change inspected |
 | --- | --- | --- | --- | ---: | --- |
 | [Card](components/card.md) | 2026-12-24 [`4081b52a`](https://github.com/rodrigojcmello/kiskadee/commit/4081b52adeb6a5e5772c233cb2a8be13a530351b) | 2026-06-14 [`2d5af9cd`](https://github.com/rodrigojcmello/kiskadee/commit/2d5af9cdb27603a2ea428a4dff0668e0744268d2) | 2026-06-14 [`2d5af9cd`](https://github.com/rodrigojcmello/kiskadee/commit/2d5af9cdb27603a2ea428a4dff0668e0744268d2) | 193 | Alternative paint, surface context and optional fill effects. |

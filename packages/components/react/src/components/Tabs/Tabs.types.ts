@@ -209,8 +209,6 @@ export type TabsVisualContextValue<TMotion extends TabsIndicatorMotion = TabsInd
   separatorClassName: string | undefined;
   classNames: TabsClassNames;
   elements: TabsClassesMap;
-  StaticEnhancer?: (props: { children?: ReactNode }) => ReactNode;
-  loadMotionEnhancer?: () => Promise<{ default: (props: { children?: ReactNode }) => ReactNode }>;
 };
 
 export type TabsTabContextValue = {

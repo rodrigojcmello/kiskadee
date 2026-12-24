@@ -40,7 +40,7 @@ export function buildTabsChildrenWithSeparators(options: {
     const item = items[index];
     const currentTabValue = extractTabValue(item);
 
-    if (currentTabValue && previousTabValue) {
+    if (currentTabValue !== undefined && previousTabValue !== undefined) {
       const state = options.getSeparatorState?.(previousTabValue, currentTabValue) ?? {};
       output.push(
         <span
@@ -57,7 +57,7 @@ export function buildTabsChildrenWithSeparators(options: {
     }
 
     output.push(item);
-    if (currentTabValue) {
+    if (currentTabValue !== undefined) {
       previousTabValue = currentTabValue;
     }
   }

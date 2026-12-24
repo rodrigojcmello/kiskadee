@@ -6,22 +6,11 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { Badge } from '../../components/Badge/Badge.tsx';
 import { Slider } from '../../components/Slider/Slider.tsx';
 import { Switch } from '../../components/Switch/Switch.tsx';
-import { useResolvedTabsBoxRootState } from '../../components/Tabs/box/Tabs.box.root-state.tsx';
-import TabsBoxStaticBarEnhancer from '../../components/Tabs/box/Tabs.box.static.tsx';
-import { tabsBoxStructural } from '../../components/Tabs/box/Tabs.box.structural.ts';
-import { createTabsComponent } from '../../components/Tabs/Tabs.runtime.tsx';
-import type { TabsBoxRootProps } from '../../components/Tabs/Tabs.types.ts';
+import { TabsBox } from '../../components/Tabs/box/Tabs.box.tsx';
 import { KiskadeeContext, type KiskadeeContextValue } from './KiskadeeContext.tsx';
 import { SurfaceContextProvider, useSurfaceContext } from './SurfaceContext.tsx';
 
 vi.mock('../../components/RollingNumber/RollingNumber.tsx', () => ({ RollingNumber: () => null }));
-
-const TabsBox = createTabsComponent<TabsBoxRootProps>({
-  displayName: 'TabsBox',
-  structural: tabsBoxStructural,
-  StaticEnhancer: TabsBoxStaticBarEnhancer,
-  useResolvedRootState: useResolvedTabsBoxRootState
-});
 
 afterEach(cleanup);
 
@@ -140,7 +129,7 @@ it.each([
 ])('publishes the selected tab surface inside the bar when disabled=%s', (disabled) => {
   const regions = {
     e1: region({ rest: 'onSubtle' }),
-    e2: region({ rest: 'inherit', selected: 'onVivid' })
+    e2: region({ rest: 'inherit', selected: 'onVivid', disabled: 'onVivid' })
   };
   const classes = {
     tabs: {
@@ -159,7 +148,7 @@ it.each([
         <TabsBox.Tab value="a" disabled={disabled}>
           <Probe name="selected" />
         </TabsBox.Tab>
-        <TabsBox.Tab value="b">
+        <TabsBox.Tab value="b" disabled={disabled}>
           <Probe name="idle" />
         </TabsBox.Tab>
       </TabsBox.Bar>
@@ -172,6 +161,6 @@ it.each([
   expect(tree.getAllByRole('tab')[0].classList).toContain('subtle-trigger');
   expect(tree.getAllByRole('tab')[0].getAttribute('aria-disabled')).toBe(disabled ? 'true' : null);
   expect(tree.getByTestId('selected').textContent).toBe('onVivid');
-  expect(tree.getByTestId('idle').textContent).toBe('onSubtle');
+  expect(tree.getByTestId('idle').textContent).toBe(disabled ? 'onVivid' : 'onSubtle');
   expect(tree.getByTestId('panel').textContent).toBe('onVivid');
 });

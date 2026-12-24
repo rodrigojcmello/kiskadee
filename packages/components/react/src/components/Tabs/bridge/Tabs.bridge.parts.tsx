@@ -1,4 +1,4 @@
-import { HeadlessTabs } from '@kiskadee/react-headless';
+import { HeadlessTabs } from '@kiskadee/react-headless/tabs';
 import {
   Children,
   type CSSProperties,
@@ -99,6 +99,7 @@ export function TabsBridgeTabBase({
     tabWidth,
     tabShape,
     selected: isSelected,
+    disabled: restProps.disabled,
     className
   });
   const itemStyle =
@@ -111,7 +112,7 @@ export function TabsBridgeTabBase({
       <HeadlessTabs.Tab {...restProps} value={value} className={triggerClassName}>
         {withTabsTabContext(
           isSelected,
-          <TabsSlotContent label={label} icon={icon}>
+          <TabsSlotContent label={label} icon={icon} disabled={restProps.disabled}>
             {children}
           </TabsSlotContent>
         )}

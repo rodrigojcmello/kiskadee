@@ -14,7 +14,6 @@ import type {
 } from '../Tabs.types';
 import { TabsBridgeBarBase, TabsBridgeContentBase, TabsBridgeTabBase } from './Tabs.bridge.parts';
 import { useResolvedTabsBridgeRootState } from './Tabs.bridge.root-state.tsx';
-import TabsBridgeStaticBarEnhancer from './Tabs.bridge.static.tsx';
 import { tabsBridgeStructural } from './Tabs.bridge.structural.ts';
 
 /**
@@ -26,7 +25,6 @@ import { tabsBridgeStructural } from './Tabs.bridge.structural.ts';
 export const TabsBridge = createTabsComponent<TabsBridgeRootProps>({
   displayName: 'TabsBridge',
   structural: tabsBridgeStructural,
-  StaticEnhancer: TabsBridgeStaticBarEnhancer,
   BarComponent: TabsBridgeBarBase,
   TabComponent: TabsBridgeTabBase,
   ContentComponent: TabsBridgeContentBase,

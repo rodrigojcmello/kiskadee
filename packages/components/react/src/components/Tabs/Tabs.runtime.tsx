@@ -1,5 +1,5 @@
-import { HeadlessTabs } from '@kiskadee/react-headless';
-import { memo, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { HeadlessTabs } from '@kiskadee/react-headless/tabs';
+import { memo, type ReactNode, useMemo } from 'react';
 import { resolveRegionPaint } from '../../shared/class-resolution/regionPaint.ts';
 import { withComponentResources } from '../../shared/contexts/ComponentResourceBoundary.tsx';
 import {
@@ -10,9 +10,9 @@ import { useControlCursorStyle } from '../../shared/contexts/useControlCursorSty
 import { useRegionSurface } from '../../shared/contexts/useRegionSurface.ts';
 import {
   DEFAULT_EMPHASIS,
-  joinClassNames,
   resolveListClassName,
   resolveSeparatorClassName,
+  resolveTabsPaintInput,
   tabsColorFallback
 } from './Tabs.class-names';
 import { TabsVisualContextProvider, useTabsVisualContext } from './Tabs.context.ts';
@@ -29,18 +29,28 @@ import type {
   TabsRootBaseProps,
   TabsSpringConfig,
   TabsSpringPreset,
-  TabsTabProps
+  TabsTabProps,
+  TabsVisualContextValue
 } from './Tabs.types';
 
-type TabsBarEnhancerProps = {
+// Only the effective key crosses from Headless into the visual context.
+function TabsPresentation({
+  value,
+  children
+}: {
+  value: Omit<TabsVisualContextValue, 'selected'>;
   children?: ReactNode;
-};
+}) {
+  const selected = HeadlessTabs.useSelectedValue();
+  const context = useMemo(() => ({ ...value, selected }), [value, selected]);
+  return <TabsVisualContextProvider value={context}>{children}</TabsVisualContextProvider>;
+}
 
-type TabsBarEnhancerComponent = (props: TabsBarEnhancerProps) => ReactNode;
+type Bar = (props: TabsBarProps) => ReactNode;
 
 type TabsComponent = {
   Root: (props: unknown) => ReactNode;
-  Bar: typeof TabsBar;
+  Bar: Bar;
   Tab: typeof TabsTabBase;
   Label: typeof TabsLabelBase;
   Icon: typeof TabsIconBase;
@@ -48,21 +58,14 @@ type TabsComponent = {
   Indicator: typeof TabsIndicator;
 };
 
-type TabsMotionLoader = () => Promise<{ default: TabsBarEnhancerComponent }>;
-
 type CreateTabsComponentOptions<TRootProps> = {
   displayName: string;
   structural: TabsStructuralDescriptor;
-  StaticEnhancer: TabsBarEnhancerComponent;
-  loadMotionEnhancer?: TabsMotionLoader;
   useResolvedRootState: (props: TRootProps) => ResolvedTabsRootState;
-  BarComponent?: typeof TabsBar;
+  BarComponent: Bar;
   TabComponent?: typeof TabsTabBase;
   ContentComponent?: typeof TabsContentBase;
 };
-
-const motionEnhancerCache = new Map<TabsMotionLoader, TabsBarEnhancerComponent>();
-const fallbackStaticEnhancer: TabsBarEnhancerComponent = (props) => props.children ?? null;
 
 /**
  * What
@@ -83,81 +86,6 @@ function resolveIndicatorTransition(
     type: 'spring',
     ...resolveSpringConfig(spring)
   };
-}
-
-/**
- * What
- *     Loads and caches the optional motion enhancer, or falls back to the static enhancer.
- * Why
- *     Tabs variants ship static-first and lazy-load motion, so this hook manages that swap
- *     without spreading loader state into the visual components.
- */
-function useTabsBarEnhancer(options: {
-  enabled: boolean;
-  loader?: TabsMotionLoader;
-  StaticEnhancer: TabsBarEnhancerComponent;
-}) {
-  const [enhancer, setEnhancer] = useState<TabsBarEnhancerComponent | null>(() => {
-    if (!options.enabled || !options.loader) return null;
-    return motionEnhancerCache.get(options.loader) ?? null;
-  });
-
-  useEffect(() => {
-    if (!options.enabled || !options.loader) {
-      setEnhancer(null);
-      return;
-    }
-
-    const loader = options.loader;
-    const cached = motionEnhancerCache.get(loader);
-    if (cached) {
-      setEnhancer(() => cached);
-      return;
-    }
-
-    let cancelled = false;
-    void loader().then((module) => {
-      if (cancelled) return;
-      motionEnhancerCache.set(loader, module.default);
-      setEnhancer(() => module.default);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [options.StaticEnhancer, options.enabled, options.loader]);
-
-  return {
-    Enhancer: enhancer ?? options.StaticEnhancer,
-    motionReady: enhancer !== null
-  };
-}
-
-/**
- * What
- *     Renders the shared tab bar and wraps its children with the selected enhancer.
- * Why
- *     Every Tabs variant reuses the same headless bar wiring, while the enhancer decides whether
- *     the indicator is static or motion-driven.
- */
-function TabsBar({ className, children, ...props }: TabsBarProps) {
-  const { barRef, indicator, listClassName, loadMotionEnhancer, StaticEnhancer } =
-    useTabsVisualContext();
-  const { Enhancer, motionReady } = useTabsBarEnhancer({
-    enabled: indicator.motion !== 'none',
-    loader: loadMotionEnhancer,
-    StaticEnhancer: StaticEnhancer ?? fallbackStaticEnhancer
-  });
-
-  return (
-    <HeadlessTabs.Bar
-      ref={barRef}
-      {...props}
-      className={joinClassNames(listClassName, motionReady ? 'k-tab-m' : '', className)}
-    >
-      <Enhancer>{children}</Enhancer>
-    </HeadlessTabs.Bar>
-  );
 }
 
 /**
@@ -218,7 +146,12 @@ export function createTabsComponent<
           rootState.elements.e1,
           {
             surfaceContext,
-            intent: rootState.intent,
+            ...resolveTabsPaintInput(
+              rootState.elements.e1,
+              rootState.intent,
+              rootState.emphasis,
+              surfaceContext
+            ),
             emphasis: rootState.emphasis ?? DEFAULT_EMPHASIS
           },
           tabsColorFallback
@@ -290,7 +223,6 @@ export function createTabsComponent<
       () => ({
         barPaint,
         barSurface,
-        selected: rootState.selected,
         scale: rootState.scale,
         intent: rootState.intent,
         emphasis: rootState.emphasis,
@@ -306,17 +238,13 @@ export function createTabsComponent<
         listClassName,
         separatorClassName,
         classNames: rootState.classNames,
-        elements: rootState.elements,
-        StaticEnhancer: options.StaticEnhancer,
-        loadMotionEnhancer: options.loadMotionEnhancer
+        elements: rootState.elements
       }),
       [
         barPaint,
         barSurface,
         indicatorTransition,
         listClassName,
-        options.StaticEnhancer,
-        options.loadMotionEnhancer,
         options.structural,
         rootState.barRef,
         rootState.classNames,
@@ -330,29 +258,24 @@ export function createTabsComponent<
         rootState.resolvedTabWidth,
         rootState.resolvedVariant,
         rootState.scale,
-        rootState.selected,
         separatorClassName
       ]
     );
 
     return (
-      <TabsVisualContextProvider value={visualContext}>
-        <HeadlessTabs.Root
-          {...headlessRootProps}
-          style={{ ...cursorStyle, ...headlessRootProps.style }}
-          orientation="horizontal"
-          value={rootState.selected}
-          onValueChange={rootState.handleValueChange}
-        >
-          {children}
-        </HeadlessTabs.Root>
-      </TabsVisualContextProvider>
+      <HeadlessTabs.Root
+        {...headlessRootProps}
+        style={{ ...cursorStyle, ...headlessRootProps.style }}
+        orientation="horizontal"
+      >
+        <TabsPresentation value={visualContext}>{children}</TabsPresentation>
+      </HeadlessTabs.Root>
     );
   }
 
   const TabsRootMemo = withComponentResources('tabs', memo(TabsRoot));
   TabsRootMemo.displayName = options.displayName;
-  const BarComponent = options.BarComponent ?? TabsBar;
+  const BarComponent = options.BarComponent;
   const TabComponent = options.TabComponent ?? TabsTabBase;
   const ContentComponent = options.ContentComponent ?? TabsContentBase;
 

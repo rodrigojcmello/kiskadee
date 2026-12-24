@@ -1,9 +1,11 @@
 import {
   type ClassNameByElementJSON,
   stateActivator as cn,
+  componentEmphasisBuckets,
   type EffectClassBucketJSON,
   type RadiusMode,
-  type SurfaceContext
+  type SurfaceContext,
+  surfaceContextBuckets
 } from '@kiskadee/core';
 import { isValidElement, type ReactNode } from 'react';
 import {
@@ -63,6 +65,23 @@ function resolveEffectBucketClassName(bucket: EffectClassBucketJSON | undefined)
   return resolveSharedEffectBucketClassName(bucket);
 }
 
+// Keep structural variants independent of the paint axis. Only select Alt
+// when this slot publishes the requested coordinate in its consumed context.
+export function resolveTabsPaintInput(
+  element: ClassNameByElementJSON | undefined,
+  request: string,
+  emphasis: TabsVisualContextValue['emphasis'],
+  context: SurfaceContext = 'onSubtle'
+) {
+  const alternate = request.endsWith('-alt');
+  const intent = alternate ? request.slice(0, -4) : request;
+  const available =
+    alternate &&
+    emphasis &&
+    element?.c?.[surfaceContextBuckets[context]]?.a?.[intent]?.[componentEmphasisBuckets[emphasis]];
+  return { intent, colorVariant: available ? 'alternative' : 'standard' } as const;
+}
+
 /**
  * What
  *     Resolves the semantic color classes for one schema element using the current intent and
@@ -77,8 +96,10 @@ export function resolveIntentClasses(
   emphasis: TabsVisualContextValue['emphasis'],
   surfaceContext?: SurfaceContext
 ): string {
-  return resolveIntentClassName(element, intent, emphasis, {
+  const paint = resolveTabsPaintInput(element, intent, emphasis, surfaceContext);
+  return resolveIntentClassName(element, paint.intent, emphasis, {
     ...tabsColorFallback,
+    colorVariant: paint.colorVariant,
     surfaceContext
   });
 }
@@ -153,7 +174,7 @@ export function resolveElementClassName(
     joinClassNames(
       resolveSchemaElementClassName(element, {
         scale: options.scale,
-        intent: options.intent,
+        ...resolveTabsPaintInput(element, options.intent, options.emphasis, options.surfaceContext),
         emphasis: options.emphasis,
         surfaceContext: options.surfaceContext,
         intentOptions: tabsColorFallback
@@ -494,6 +515,7 @@ export function resolveTriggerClassName(options: {
   tabShape: RadiusMode;
   variant: TabsVisualContextValue['variant'];
   selected: boolean;
+  disabled?: boolean;
   className?: string;
   includeEffects?: boolean;
 }): string | undefined {
@@ -517,7 +539,7 @@ export function resolveTriggerClassName(options: {
     options.tabWidth === 'distributed' ? 'k-tab-e2b' : '',
     'k-trn',
     cn.interactive,
-    cn.nativeInteraction,
+    options.disabled ? cn.disabled : cn.nativeInteraction,
     cn.activator,
     options.selected ? cn.selected : '',
     options.className
@@ -567,6 +589,7 @@ export function resolveBridgeTriggerClassName(options: {
   tabWidth: TabsVisualContextValue['tabWidth'];
   tabShape: RadiusMode;
   selected: boolean;
+  disabled?: boolean;
   className?: string;
 }): string | undefined {
   const scaleKey = normalizeScaleKey(options.scale);
@@ -610,7 +633,7 @@ export function resolveBridgeTriggerClassName(options: {
     options.tabWidth === 'distributed' ? 'k-tab-e2b' : '',
     'k-trn',
     cn.interactive,
-    cn.nativeInteraction,
+    options.disabled ? cn.disabled : cn.nativeInteraction,
     cn.activator,
     options.selected ? cn.selected : '',
     options.className

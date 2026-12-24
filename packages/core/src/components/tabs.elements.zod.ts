@@ -4,12 +4,12 @@ import type { SegmentName } from '../types/colors/colors.types.ts';
 import type { DecorationSchema } from '../types/decorations/decorations.types.ts';
 import { elementTypographyContractSchema } from '../typography.contract.zod.ts';
 import {
-  createPalettesSchema,
   createScalesSchema,
   createScalesSchemaWithBorderRadius,
   createScalesSchemaWithRoundedOnlyBorderRadius,
   elementEffectsSchema
-} from './tabs.zod.shared.ts';
+} from './tabs.values.zod.ts';
+import { createPalettesSchema } from './tabs.zod.shared.ts';
 
 export function createTabsEdgeBarElementStyleSchema<TSegmentName extends SegmentName = never>() {
   return z

@@ -15,12 +15,12 @@ type StretchIndicatorPhase = 'idle' | 'stretch' | 'settle';
 
 /**
  * What
- *     Renders the line tab bar enhancer with lazy-loaded motion support for the line indicator.
+ *     Renders the line indicator with lazy-loaded motion support for the line indicator.
  * Why
  *     Line tabs keep static rendering as the default path, so this component isolates the
  *     heavier stretch/direct transition logic behind the motion boundary.
  */
-export default function TabsLineMotionBarEnhancer({ children }: TabsMotionEngineProps) {
+export default function TabsLineMotionIndicator({ indicatorRect }: TabsMotionEngineProps) {
   const {
     barSurface,
     selected,
@@ -35,7 +35,6 @@ export default function TabsLineMotionBarEnhancer({ children }: TabsMotionEngine
     structural,
     barRef
   } = useTabsVisualContext();
-  const [indicatorRect, setIndicatorRect] = useState<IndicatorRect | null>(null);
   const [stretchDisplayRect, setStretchDisplayRect] = useState<IndicatorRect | null>(null);
   const [stretchPhase, setStretchPhase] = useState<StretchIndicatorPhase>('idle');
   const indicatorRef = useRef<HTMLSpanElement | null>(null);
@@ -59,7 +58,7 @@ export default function TabsLineMotionBarEnhancer({ children }: TabsMotionEngine
       currentRenderedRect?: IndicatorRect | null
     ): IndicatorRect | null => {
       const barElement = barRef.current;
-      if (!barElement || !nextValue) {
+      if (!barElement || nextValue === undefined) {
         return null;
       }
 
@@ -103,20 +102,6 @@ export default function TabsLineMotionBarEnhancer({ children }: TabsMotionEngine
     },
     [barRef, indicator.width, measureRenderedIndicatorRect, stretchPhase]
   );
-
-  const updateIndicatorRect = useCallback(() => {
-    setIndicatorRect(
-      measureIndicatorRect({
-        barElement: barRef.current,
-        selected,
-        width: indicator.width
-      })
-    );
-  }, [barRef, indicator.width, selected]);
-
-  useEffect(() => {
-    updateIndicatorRect();
-  }, [updateIndicatorRect, children]);
 
   useEffect(() => {
     if (!supportsStretchMotion) {
@@ -182,31 +167,6 @@ export default function TabsLineMotionBarEnhancer({ children }: TabsMotionEngine
     supportsStretchMotion
   ]);
 
-  useEffect(() => {
-    const barElement = barRef.current;
-    if (!barElement) return;
-    const selectedTab = barElement.querySelector<HTMLElement>(
-      `[role="tab"][data-tab-value="${selected ?? ''}"]`
-    );
-
-    const onResize = () => updateIndicatorRect();
-    barElement.addEventListener('scroll', onResize, { passive: true });
-    window.addEventListener('resize', onResize);
-
-    let resizeObserver: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(onResize);
-      resizeObserver.observe(barElement);
-      if (selectedTab) resizeObserver.observe(selectedTab);
-    }
-
-    return () => {
-      barElement.removeEventListener('scroll', onResize);
-      window.removeEventListener('resize', onResize);
-      resizeObserver?.disconnect();
-    };
-  }, [selected, updateIndicatorRect, barRef]);
-
   const renderedIndicatorRect = supportsStretchMotion
     ? (stretchDisplayRect ?? indicatorRect)
     : indicatorRect;
@@ -243,35 +203,31 @@ export default function TabsLineMotionBarEnhancer({ children }: TabsMotionEngine
   } as CSSProperties;
 
   return (
-    <>
-      {children}
-      {indicatorAnimate ? (
-        <motion.span
-          ref={indicatorRef}
-          initial={false}
-          animate={indicatorAnimate}
-          transition={indicatorTransition}
-          style={indicatorStyle}
-          onAnimationComplete={() => {
-            if (supportsStretchMotion && stretchPhase === 'stretch') {
-              const finalRect =
-                measureAnimatedIndicatorRect(latestSelectedRef.current) ?? indicatorRect;
-              if (finalRect) {
-                setStretchDisplayRect(finalRect);
-                setStretchPhase('settle');
-                return;
-              }
-            }
-            if (supportsStretchMotion && stretchPhase === 'settle') {
-              setStretchPhase('idle');
-              lastSettledIndicatorRectRef.current = measureRenderedIndicatorRect() ?? indicatorRect;
-              return;
-            }
-            lastSettledIndicatorRectRef.current = measureRenderedIndicatorRect() ?? indicatorRect;
-          }}
-          className={indicatorClassName}
-        />
-      ) : null}
-    </>
+    <motion.span
+      aria-hidden="true"
+      ref={indicatorRef}
+      initial={false}
+      animate={indicatorAnimate}
+      transition={indicatorTransition}
+      style={indicatorStyle}
+      onAnimationComplete={() => {
+        if (supportsStretchMotion && stretchPhase === 'stretch') {
+          const finalRect =
+            measureAnimatedIndicatorRect(latestSelectedRef.current) ?? indicatorRect;
+          if (finalRect) {
+            setStretchDisplayRect(finalRect);
+            setStretchPhase('settle');
+            return;
+          }
+        }
+        if (supportsStretchMotion && stretchPhase === 'settle') {
+          setStretchPhase('idle');
+          lastSettledIndicatorRectRef.current = measureRenderedIndicatorRect() ?? indicatorRect;
+          return;
+        }
+        lastSettledIndicatorRectRef.current = measureRenderedIndicatorRect() ?? indicatorRect;
+      }}
+      className={indicatorClassName}
+    />
   );
 }

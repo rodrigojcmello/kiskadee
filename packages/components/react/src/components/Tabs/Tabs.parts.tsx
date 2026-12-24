@@ -1,4 +1,4 @@
-import { HeadlessTabs } from '@kiskadee/react-headless';
+import { HeadlessTabs } from '@kiskadee/react-headless/tabs';
 import { forwardRef, type ReactNode } from 'react';
 import { resolveRegionPaint } from '../../shared/class-resolution/regionPaint.ts';
 import { SurfaceContextProvider } from '../../shared/contexts/SurfaceContext.tsx';
@@ -8,6 +8,7 @@ import {
   joinClassNames,
   resolveIconClassName,
   resolveLabelClassName,
+  resolveTabsPaintInput,
   resolveTriggerClassName,
   tabsColorFallback
 } from './Tabs.class-names';
@@ -30,9 +31,10 @@ import type {
  */
 export function TabsSlotContent({
   children,
+  disabled,
   label,
   icon
-}: Pick<TabsTabProps, 'children' | 'label' | 'icon'>) {
+}: Pick<TabsTabProps, 'children' | 'disabled' | 'label' | 'icon'>) {
   const { structural, barPaint, barSurface, elements, variant, emphasis, intent } =
     useTabsVisualContext();
   const { isSelected } = useTabsTabContext();
@@ -40,10 +42,12 @@ export function TabsSlotContent({
   const paint = resolveRegionPaint(
     paintElement,
     {
-      intent,
+      ...resolveTabsPaintInput(paintElement, intent, emphasis, barSurface),
       emphasis: emphasis ?? DEFAULT_EMPHASIS,
       surfaceContext: barSurface,
-      selected: isSelected
+      selected: isSelected,
+      // A controlled selection can retain its selected shell while disabled.
+      disabled: disabled && !isSelected
     },
     tabsColorFallback
   );
@@ -72,7 +76,7 @@ export function TabsSlotContent({
  *     `Tabs.Tab` should stay focused on rendering, so selection and class assembly live in a
  *     small reusable hook.
  */
-export function useTabsTabState(value: string, className?: string) {
+export function useTabsTabState(value: string, className?: string, disabled?: boolean) {
   const {
     selected,
     barSurface,
@@ -102,6 +106,7 @@ export function useTabsTabState(value: string, className?: string) {
       tabShape,
       variant,
       selected: isSelected,
+      disabled,
       className
     })
   };
@@ -134,13 +139,13 @@ export function TabsTabBase({
   children,
   ...restProps
 }: TabsTabProps) {
-  const { isSelected, triggerClassName } = useTabsTabState(value, className);
+  const { isSelected, triggerClassName } = useTabsTabState(value, className, restProps.disabled);
 
   return (
     <HeadlessTabs.Tab {...restProps} value={value} className={triggerClassName}>
       {withTabsTabContext(
         isSelected,
-        <TabsSlotContent label={label} icon={icon}>
+        <TabsSlotContent label={label} icon={icon} disabled={restProps.disabled}>
           {children}
         </TabsSlotContent>
       )}

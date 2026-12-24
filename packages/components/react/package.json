@@ -109,6 +109,36 @@
       "import": "./dist/components/Tabs/index.js",
       "default": "./dist/components/Tabs/index.js"
     },
+    "./tabs/line": {
+      "types": "./dist/components/Tabs/line/Tabs.line.d.ts",
+      "import": "./dist/components/Tabs/line/Tabs.line.js",
+      "default": "./dist/components/Tabs/line/Tabs.line.js"
+    },
+    "./tabs/box": {
+      "types": "./dist/components/Tabs/box/Tabs.box.d.ts",
+      "import": "./dist/components/Tabs/box/Tabs.box.js",
+      "default": "./dist/components/Tabs/box/Tabs.box.js"
+    },
+    "./tabs/dot": {
+      "types": "./dist/components/Tabs/dot/Tabs.dot.d.ts",
+      "import": "./dist/components/Tabs/dot/Tabs.dot.js",
+      "default": "./dist/components/Tabs/dot/Tabs.dot.js"
+    },
+    "./tabs/segmented": {
+      "types": "./dist/components/Tabs/segmented/Tabs.segmented.d.ts",
+      "import": "./dist/components/Tabs/segmented/Tabs.segmented.js",
+      "default": "./dist/components/Tabs/segmented/Tabs.segmented.js"
+    },
+    "./tabs/bridge": {
+      "types": "./dist/components/Tabs/bridge/Tabs.bridge.d.ts",
+      "import": "./dist/components/Tabs/bridge/Tabs.bridge.js",
+      "default": "./dist/components/Tabs/bridge/Tabs.bridge.js"
+    },
+    "./tabs/config": {
+      "types": "./dist/components/Tabs/useTabsArtifactConfig.d.ts",
+      "import": "./dist/components/Tabs/useTabsArtifactConfig.js",
+      "default": "./dist/components/Tabs/useTabsArtifactConfig.js"
+    },
     "./text": {
       "types": "./dist/components/Text/index.d.ts",
       "import": "./dist/components/Text/index.js",
