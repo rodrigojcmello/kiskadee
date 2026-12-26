@@ -1,7 +1,7 @@
 # Code Review
 
-**Review status — all three findings resolved.** The report remains open because the wider
-Presets validation still fails. See the baseline comparison below before committing.
+**Review status — all six findings resolved.** The report stays open while the affected
+package suites and type checks have baseline failures. See the final validation below.
 
 ## Change Context
 
@@ -53,6 +53,34 @@ Presets validation still fails. See the baseline comparison below before committ
 - Motivation: Tabs identify the visible panel. Box duplicated filter chips, Segmented duplicated grouped buttons and the other indicators lost their navigation meaning.
 - Delivered: Supersedes the preceding implementation. Restored Headless and React to their pre-experiment sources, removed the experimental examples and tests, and linked the decision and five historical captures in [the rejection record](docs/rejected/tabs-value-selection.md).
 - Validation: All 55 Tabs tests passed. The three package suites passed 1,094 of 1,095 tests, with the same pre-existing Button fallback registry failure. Production builds, Showcase type checking, Biome and Chromium checks passed. The previously recorded 44 Headless and 10 Presets full type diagnostics were not rerun. The favicon 404 remains.
+
+### KIS-124 — Global keyboard focus for Tabs
+
+- Request: Use global focus color for all five variants and document when a component can own the color or the geometry.
+- Motivation: The browser's blue outline replaced Fluent Light's black focus ring. Scrolling bars and the Bridge shell can clip an external stroke.
+- Delivered: Applied the shared focus class to triggers and panels, inset trigger outlines, preserved Bridge geometry and separated Box selection from focus. Updated the shared rules, Tabs guides, Fluent evidence and keyboard regression coverage. Fluent Dark and Darker retain the Web fallback.
+- Validation: 61 focused tests, React production type checking, JS and Sass builds, Biome and Chromium checks passed. Full React type checking produced the same 109 diagnostics as `f4cb5772`, none in Tabs. The wider failures below were not rerun.
+
+### KIS-124 — Tabs interaction states
+
+- Request: Show Rest, Hover, Pressed, Focus, Selected and Disabled together, including the focus ring.
+- Motivation: Compare interaction styles for the active presentation without having to hold a pointer or keyboard state.
+- Delivered: Added the inert Showcase comparison after Sizes and an optional visual `Tabs.Tab` status for Hover, Pressed and highlighted Focus. All five variants retain Headless selection and disabled semantics. Updated guides, inventory, Fluent evidence and regression tests without changing the Schema or presets.
+- Validation: 67 focused tests passed. React JS, styles and declarations, Showcase type checking and scoped Biome passed. Chromium matched the live states in Fluent and Material and reached Disabled in all 20 narrow layouts. Full React diagnostics match the 109 on `f4cb5772`. Earlier unrelated failures below were not rerun.
+
+### KIS-124 — Focus target in the Tabs comparison
+
+- Request: Switch the preview ring between Focus (default) and Selected, showing Focus + Selected when combined.
+- Motivation: Inspect focus on the active tab without introducing a second selection.
+- Delivered: Added a Showcase-only selector with a shared target across variant routes, a dynamic label and accessible description, documentation and a regression test. The selected key stays fixed.
+- Validation: All 15 Showcase Tabs tests, Showcase type checking, scoped Biome and whitespace checks passed. Chromium verified both targets on all five Fluent variants and Bridge on a narrow viewport. Prior unrelated failures were not rerun.
+
+### KIS-124 — Tab surface and focus geometry
+
+- Request: Follow the trigger corners in Line and Dot and keep Box interactions, selection and focus aligned when the shape changes.
+- Motivation: Square focus, hover and pressed outlines conflicted with the rounded Fluent reference and its circular Box selection.
+- Delivered: Mirrored the existing radius utilities on Line and Dot triggers and on both Box surfaces. Fluent and Material share one Box radius scale per preset between trigger and fill. Kept Segmented, Bridge and the global focus settings intact. Updated evidence, guidance and regression coverage. Only the revisions changed in the two surface companions.
+- Validation: 702 tests passed across Web Builder and the focused Tabs suites. Tonal origin checks, all ten surface maps, Web build, sync, registry, scoped Biome and whitespace checks passed. Chromium covered all five variants, both sizes, Fluent Light/Dark/Darker and Material Light/Dark, with additional narrow and motion checks. Full type diagnostics match `f4cb5772` (10 Presets, 8 Web Builder, none in Tabs). Previous unrelated failures were not rerun.
 
 ## Scope
 
@@ -144,3 +172,119 @@ was not run.
   has 44 in build scripts and Card, Icon, Select and Slider tests.
 
 These failures keep the broader checks red. They are outside the reviewed Tabs changes.
+
+## Follow-up Review
+
+### Scope
+
+- Request: Review the current uncommitted changes, including the existing report.
+- Diff source: 33 modified files against `f4cb5772`. The index and non-ignored untracked
+  inventory were empty at review time.
+- The earlier findings on Fluent label contrast, the active variant Card and forwarding Alt
+  to variant examples remain resolved.
+
+### Governance Review
+
+- Reviewed the project governance, Tabs architecture, shared focus policy and the Web
+  Builder style-emission and interaction-state definitions across Core, Presets, Surface
+  Builder, Web Builder, React and Showcase.
+- Focus tokens flow from the preset through Web Builder artifacts to shared and
+  variant-specific React CSS. The findings concern fallback, contrast and geometry at
+  this handoff.
+- Headless React retains keyboard navigation and selection. Styled React owns focus
+  paint, and Showcase uses that paint in inert comparisons. The radius emission rules
+  carry preset values into the existing renderer. No responsibility-boundary violation
+  was found.
+- Rechecked the entire working tree after corrections. The shared Web stylesheet owns
+  the existing optional outline defaults and positioning rule. The Fluent preset owns
+  the global color, Web Builder publishes the four additional theme sheets, and Showcase
+  loads them through the generated registry. No Schema, Headless or public API change
+  was required for the corrections.
+
+### Findings
+
+#### 1. [P2, resolved] Preserve a visible focus ring when a preset omits focus geometry
+
+The shared stylesheet exposes its existing 2 px width and 1 px offset defaults on
+`:where(:root)`. Preset rules override either token independently. The outline, Box
+fill and Bridge ring now inherit the same geometry. Covered by `focus.test.ts`.
+
+Original observation
+
+- `packages/components/react/src/components/Tabs/line/Tabs.line.scss:69`
+- `packages/components/react/src/components/Tabs/bridge/Tabs.bridge.scss:298`
+
+`global.focus` is optional in Core, and Web Builder only emits the geometry tokens when
+the preset provides them. The shared `.k-foc` outline defaults to 2 px width and 1 px
+offset. The new inset overrides in Line, Dot, Segmented and Box skip those defaults.
+With either required token missing, the affected offset becomes invalid, leaving the
+outline at the edge where the scroller can clip it. In Bridge, the pseudo-element inset
+is also invalid when the width is absent. The outer outline is suppressed, leaving the
+inner ring without the geometry it needs. Reuse the shared defaults for component
+geometry, including the selected Box indicator gap and the Bridge pseudo-element.
+
+#### 2. [P2, resolved] Keep the panel's positioning context stable on keyboard focus
+
+The shared outline keeps its positioning rule for controls and leaves panel positioning
+to the owning layout. Chromium reproduced a 44 px displacement in Line before the fix.
+The same absolute child kept its containing block and position during Tab and Shift+Tab
+in all five variants after the fix.
+
+Original observation
+
+`packages/components/react/src/components/Tabs/Tabs.parts.tsx:247`
+
+Line, Dot, Segmented and Box panels are normally statically positioned. The newly added
+`.k-foc` class applies `position: relative` only while the shared focus rule matches.
+An absolutely positioned descendant anchored to an outer ancestor then uses the focused
+panel as its containing block and can jump when focus enters or leaves the panel.
+Compiled CSS confirmed the change from `static` to `relative`. Apply the panel outline
+without changing which ancestor positions its content.
+
+#### 3. [P2, resolved] Give Fluent Dark and Darker Tabs a higher-contrast focus color
+
+The [Fluent focus evidence](packages/presets/docs/design-systems/fluent-2-microsoft/source-evidence.md#keyboard-focus-color)
+maps the Dark focus stroke to the physical white cap for both segments. Darker uses
+the same mapping. Light remains black. On the reported Neutral Low surfaces the new
+ratios are 16.29:1 and 19.30:1, respectively.
+
+Original observation
+
+- `packages/components/react/src/components/Tabs/Tabs.class-names.ts:549`
+- `packages/presets/docs/design-systems/fluent-2-microsoft/components/tabs.md:61`
+
+The shared blue fallback `#0059b1` reaches Fluent Dark and Darker because those themes
+omit `focusColor`. In a canonical Neutral Low Card, an unselected Standard Line tab
+with keyboard focus in manual activation keeps its transparent fill. Its ring has
+2.38:1 contrast on Dark `#202020` and 2.82:1 on Darker `#0e0e0e`, both below 3:1.
+Publish theme focus colors and verify their contrast on the supported surfaces.
+
+### Validation
+
+- 94 focused React Tabs, Showcase Tabs, preset Tabs and Web Builder style identity
+  tests passed. The complete Web Builder suite passed all 644 tests.
+- All ten surface companions, Showcase type checking, scoped Biome and Git whitespace
+  checks passed.
+- Core accepted a preset with `global.focus` omitted. The panel positioning change
+  was checked with compiled Sass and the projected focus selector. Fluent focus contrast
+  was calculated from the canonical Card surfaces and authored transparent Tab fill.
+- The browser and the full monorepo suite were outside the executed validation. The
+  broader failures in the earlier baseline record were not rerun for this review.
+
+### Validation after focus corrections
+
+- All four new regression cases reproduced the defects before correction and passed
+  afterward. The React stylesheet build, preset color checks, ten surface companions,
+  Web build, sync, registry, Showcase type check, scoped Biome and whitespace checks passed.
+- Chromium verified missing geometry, stable panel positioning, Material's own offset,
+  keyboard and projected focus, and narrow scrolling. Checked both Fluent segments
+  in Light, Dark and Darker. Across the 22 dark Line background scenarios, the lowest
+  ratio measured was 8.45:1. The selected Segmented fill reached 6.92:1 or higher.
+  The existing favicon 404 remains.
+- 1,962 of 1,967 tests passed across React components, Headless Tabs, Presets, Surface
+  Builder, Web Builder and Showcase. All five failures reproduced with the same names
+  and assertion messages in an isolated export of `f4cb5772`: the three promoted asset
+  checks, Material coverage and the Button structural fallback register listed above.
+- Full React and Presets type checks returned the same 109 and 10 diagnostics as
+  `f4cb5772`, respectively. The earlier 44 Headless and 8 Web Builder diagnostics
+  were not rerun. The full monorepo suite was not run.

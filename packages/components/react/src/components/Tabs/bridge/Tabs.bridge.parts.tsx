@@ -64,6 +64,7 @@ export function TabsBridgeTabBase({
   bridgeVisualOrder,
   value,
   className,
+  status,
   label,
   icon,
   children,
@@ -100,6 +101,7 @@ export function TabsBridgeTabBase({
     tabShape,
     selected: isSelected,
     disabled: restProps.disabled,
+    status,
     className
   });
   const itemStyle =
@@ -134,7 +136,7 @@ export function TabsBridgeContentBase({ className, children, ...props }: TabsCon
   return (
     <HeadlessTabs.Content
       {...props}
-      className={joinClassNames(getTabsSlot(structural, 'x4'), className)}
+      className={joinClassNames(getTabsSlot(structural, 'x4'), 'k-foc', className)}
     >
       {children}
     </HeadlessTabs.Content>

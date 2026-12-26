@@ -94,6 +94,21 @@
   gap: 12px;
 }
 
+.stateCard {
+  gap: 16px;
+}
+
+.states {
+  min-inline-size: 0;
+  overflow-x: auto;
+
+  // Scroll the full specimen here without counting Bridge's overhanging shoulders.
+  > [inert] {
+    min-inline-size: max-content;
+    overflow: clip;
+  }
+}
+
 .examples {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

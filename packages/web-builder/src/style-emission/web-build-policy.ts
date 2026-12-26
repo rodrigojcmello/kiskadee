@@ -423,6 +423,18 @@ export const DEFAULT_WEB_STYLE_EMISSION_POLICY: WebStyleEmissionPolicy = {
         }
       },
       variants: {
+        line: {
+          elements: { e2: { borderRadiusEmission: 'mirrored' } }
+        },
+        dot: {
+          elements: { e2: { borderRadiusEmission: 'mirrored' } }
+        },
+        box: {
+          elements: {
+            e2: { borderRadiusEmission: 'mirrored' },
+            e5: { borderRadiusEmission: 'mirrored' }
+          }
+        },
         bridge: {
           elements: {
             e1: {

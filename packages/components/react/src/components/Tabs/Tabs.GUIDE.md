@@ -86,6 +86,10 @@ child surface and indicator all read that decision. See
 
 ### Keyboard and events
 
+All five presentations use the [global focus color](../../../../../../CROSS-COMPONENT-RULES.md#focus-ring-color-and-geometry)
+on the keyboard-focused tab and panel. The focus ring follows the keyboard, while the
+selection indicator identifies the visible panel. Tabs has no local ring color option.
+
 - One enabled trigger is in the page tab order at a time. Tab leaves the bar.
   Arrow keys move between enabled triggers in their current order, wrapping at
   the ends. Home and End move to the first and last enabled triggers.
@@ -104,6 +108,27 @@ child surface and indicator all read that decision. See
   cancel click activation or `onFocus` to suppress focus-driven selection.
   A pointer press can move focus before the click. Selection waits for the click
   so the consumer can cancel it without also preventing focus.
+
+### Interaction previews
+
+Use the optional `status` on `Tabs.Tab` to preview `hover`, `pressed` or `focus`.
+Focus includes the keyboard ring. The prop only projects styling, so it keeps the
+real focus, tab order, selection and events intact. Use the root value for selection
+and the tab's `disabled` prop to disable it. Disabled takes precedence over `status`.
+
+For a static comparison, make the group inert and provide an accessible description.
+Omit `status` to show Rest or to let a live example follow native interactions.
+
+```tsx
+<div role="img" aria-label="Keyboard focus on Files with Activity selected">
+  <TabsLine.Root inert value="activity">
+    <TabsLine.Bar aria-label="Workspace">
+      <TabsLine.Tab value="files" label="Files" status="focus" />
+      <TabsLine.Tab value="activity" label="Activity" />
+    </TabsLine.Bar>
+  </TabsLine.Root>
+</div>
+```
 
 ## Current Contract
 
@@ -277,7 +302,10 @@ Not supported:
 Notes:
 
 - `separator` is runtime-injected between adjacent tabs.
-- `pill` and `rounded` depend on schema radius artifacts rather than handwritten structural radii.
+- Use one preset radius scale for the trigger (`e2`) and selection fill (`e5`). The resolved
+  `indicator.shape` selects the same mode on both, including changes at runtime. The trigger
+  keeps that shape for Rest, Hover, Pressed, Focus and Disabled even when another tab owns
+  the selection. See [keyboard focus geometry](./Tabs.STRUCTURE.md#keyboard-focus).
 
 ### Segmented
 

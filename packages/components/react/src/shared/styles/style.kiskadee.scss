@@ -19,6 +19,9 @@
 :where(:root) {
   /* Global control cursor default; generated :root tokens take precedence regardless of load order. */
   --k-cc: pointer;
+  /* Share the optional outline defaults with inset rings and sibling selection fills. */
+  --k-focus-width: 2;
+  --k-focus-offset: 1;
 }
 
 :root {
@@ -32,9 +35,6 @@
   --k-ease-out: ease-out;
   --k-ease-in: ease-in;
   --k-ease-emph: cubic-bezier(0.2, 0, 1, 1);
-
-  ///* Fallback focus ring color; can be overridden by host app via CSS custom property. */
-  //--k-focus-ring-color: #0059b1;
 }
 
 /*
@@ -140,18 +140,19 @@ background-color var(--k-dur-int-xfast) var(--k-ease-in);
 /*
  * Global focus ring.
  *
- * Color is driven by the CSS custom property --k-focus-color, which is
- * provided by the host app (e.g., @kiskadee/showcase) based on design-system
- * artifacts like extra.<segment>.<theme>.kiskadee.json. The fallback keeps
- * backward-compatible behavior when the variable is not defined.
+ * Theme CSS supplies the color. The legacy color covers themes without a focus token.
  */
 .k-foc:focus-visible,
 .k-foc.-f.-k.-a {
   outline-color: var(--k-focus-color, #0059b1);
   outline-style: solid;
-  outline-width: calc(var(--k-focus-width, 2) * 1px);
-  outline-offset: calc(var(--k-focus-offset, 1) * 1px);
-  position: relative;
+  outline-width: calc(var(--k-focus-width) * 1px);
+  outline-offset: calc(var(--k-focus-offset) * 1px);
+
+  /* Keep control outlines above adjacent controls without reanchoring panel content. */
+  &:where(:not([role='tabpanel'])) {
+    position: relative;
+  }
 }
 
 button, a, [role="button"] {

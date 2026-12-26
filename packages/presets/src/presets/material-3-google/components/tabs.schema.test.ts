@@ -1,6 +1,7 @@
-import { expect, it } from 'vitest';
+import { assert, expect, it } from 'vitest';
 import { createPresetColorGetter } from '../../../utils/presetColor.ts';
 import { schemaColors } from '../material-3-google.colors.ts';
+import { schema } from '../material-3-google.schema.ts';
 import { createMaterial3GoogleTabsSchema } from './tabs.schema.ts';
 
 const c = createPresetColorGetter<'default' | 'dynamic' | 'purple'>({ colors: schemaColors });
@@ -16,6 +17,27 @@ type SurfacePalette = {
 type PaletteElement = {
   palettes?: Record<string, Record<string, SurfacePalette>>;
 };
+
+it('keeps Box corners distinct from a pill even in the shorter text-only row', () => {
+  const box = tabs.variants.box!.elements;
+  const { borderRadius: radii, paddingTop, paddingBottom } = box.e2!.scales!;
+  expect(box.e5!.scales!.borderRadius).toEqual(radii);
+  const profiles = schema.global!.typography!.profiles;
+  const icons = schema.global!.iconSizes!;
+  for (const size of ['s:sm:1', 's:md:1'] as const) {
+    const pixels = (scale: unknown) => {
+      const value = (scale as Record<typeof size, number>)[size];
+      assert(typeof value === 'number');
+      return value;
+    };
+    const profile = (box.e3!.typography as Record<typeof size, keyof typeof profiles>)[size];
+    const icon = (box.e4!.iconSize as Record<typeof size, keyof typeof icons>)[size];
+    const padding = pixels(paddingTop) + pixels(paddingBottom);
+    const textHeight = profiles[profile]!.scales.textHeight as number;
+    expect(pixels(radii!.rounded) * 2).toBeLessThan(textHeight + padding);
+    expect(pixels(radii!.pill) * 2).toBe(Math.max(textHeight, icons[icon]!) + padding);
+  }
+});
 
 it('publishes every authored Tabs variant for both segments, themes and surface contexts', () => {
   for (const variant of Object.values(tabs.variants ?? {}))

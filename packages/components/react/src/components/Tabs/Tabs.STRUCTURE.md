@@ -109,6 +109,28 @@ Each file is responsible for its own:
 - extra structural nodes, when the variant needs them
 - panel wrapper, when the variant needs local layering
 
+## Keyboard focus
+
+Apply the [global focus class](../../../../../../CROSS-COMPONENT-RULES.md#focus-ring-color-and-geometry)
+to the focusable trigger (`e2`) and panel (`x4`). The panel uses the standard outline
+without changing its positioning when focused. Bridge retains its own panel stacking.
+The scrolling bar clips external strokes, so each variant keeps trigger focus inside its
+visible bounds without changing the measured tab rectangle.
+The same trigger rules apply to native `:focus-visible` and the
+[projected keyboard ring](./Tabs.GUIDE.md#interaction-previews) (`.-f.-k.-a`).
+
+The [Web emission policy](../../../../../web-builder/docs/definitions/component-style-emission-overrides.md#tabs)
+applies authored radii directly to Line, Dot and Box triggers. The browser follows those
+corners when insetting the outline. A trigger without a published radius utility does not
+read an ancestor's `--k-bdr`. The Line stroke and Dot marker retain their own geometry.
+
+- Line, Dot and Segmented move the outline inward by its width and any positive offset.
+- Box keeps the focused trigger behind the selected fill and lifts its label and icon above it.
+  When the focused tab is selected, a transparent border inside `e5` leaves room for the ring
+  and its offset. This separates matching focus and selection colors in both rendering modes.
+- Bridge suppresses the outer stroke. Its `::after` inherits the resolved outline color from
+  the trigger and draws the ring inside the curved or flush shell.
+
 ## Measurement and motion
 
 The [shared measured subtree](Tabs.measured-content.tsx) keeps the triggers and

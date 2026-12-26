@@ -117,6 +117,15 @@ and keeps an independent selection. All other applicable controls remain active 
 these bars. The file library is sample content backed by local
 illustrations. It has no persistence or external storage.
 
+The [Interaction states preview](../../app/tabs/TabsExamples.tsx) uses the same variant,
+size, intent and indicator settings. Its six triggers show Rest, Hover, Pressed, Focus,
+Selected and Disabled together. `Tabs.Tab` projects Hover, Pressed and the visible keyboard
+ring through `status`. The Focus target selector moves the ring from Focus (default)
+to the selected tab, labeled Focus + Selected. The target persists across variants.
+The selected key stays fixed and the last trigger uses `disabled`.
+The inert example has one accessible description and a scrollable viewport,
+so it takes no focus away from the live examples.
+
 The [controls](../../app/tabs/TabsControls.tsx) retain compatible choices inside the Tabs
 layout. Preset defaults resolve from the active variant whenever no override applies.
 Reset tab settings clears the overrides, preserving selected panels and the environment.

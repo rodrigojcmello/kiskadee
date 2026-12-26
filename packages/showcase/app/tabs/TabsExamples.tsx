@@ -15,6 +15,7 @@ import { Text } from '@kiskadee/react-components/text';
 import Image from 'next/image';
 import { Fragment, type ReactNode } from 'react';
 import { ShowcaseExampleCard } from '@/components/ShowcaseBackground/ShowcaseExampleCard';
+import { ShowcaseContentSelectControl } from '@/components/ShowcaseControls';
 import { useShowcaseTextProfiles } from '@/utils/showcase-text-profiles';
 import {
   type Example,
@@ -168,7 +169,7 @@ type Settings = Pick<
 >;
 type SelectionProps = Pick<
   TabsLineRootProps,
-  'value' | 'onValueChange' | 'children' | 'size' | 'activationMode' | 'intent'
+  'value' | 'onValueChange' | 'children' | 'size' | 'activationMode' | 'intent' | 'inert'
 >;
 
 // Each route supplies its own typed Root and lazy entry. Examples reuse the same slots.
@@ -184,6 +185,8 @@ export function TabsExamples({
   renderRoot: (props: SelectionProps) => ReactNode;
 }) {
   const selection = useTabsExampleSelection();
+  const focusTarget = selection('focusTarget', 'focus');
+  const focusOnSelected = focusTarget.value === 'selected';
   const profiles = useShowcaseTextProfiles();
   const { designSystem } = useKiskadee();
   const bridge = variant === 'bridge' && designSystem === 'fluent-2-microsoft';
@@ -271,6 +274,56 @@ export function TabsExamples({
           </ShowcaseExampleCard>
         </section>
       )}
+      <section className={s.section} aria-labelledby="tabs-states-title">
+        <Text as="h3" id="tabs-states-title" profile={profiles.sectionTitle}>
+          Interaction states
+        </Text>
+        <ShowcaseExampleCard className={`${s.card} ${s.stateCard}`} shadow={false}>
+          <ShowcaseContentSelectControl
+            label="Focus target"
+            width={160}
+            options={[
+              { value: 'focus', label: 'Focus' },
+              { value: 'selected', label: 'Selected' }
+            ]}
+            {...focusTarget}
+          />
+          <div
+            className={s.states}
+            role="img"
+            aria-label={
+              focusOnSelected
+                ? 'Tabs at rest, hovered, pressed, unselected, selected with a keyboard focus ring and disabled.'
+                : 'Tabs at rest, hovered, pressed, focused with a keyboard ring, selected and disabled.'
+            }
+          >
+            {renderRoot({
+              inert: true,
+              value: 'selected',
+              size,
+              intent,
+              children: (
+                <Tabs.Bar aria-labelledby="tabs-states-title">
+                  <Tabs.Tab value="rest" label="Rest" />
+                  <Tabs.Tab value="hover" label="Hover" status="hover" />
+                  <Tabs.Tab value="pressed" label="Pressed" status="pressed" />
+                  <Tabs.Tab
+                    value="focus"
+                    label="Focus"
+                    status={focusOnSelected ? undefined : 'focus'}
+                  />
+                  <Tabs.Tab
+                    value="selected"
+                    label={focusOnSelected ? 'Focus + Selected' : 'Selected'}
+                    status={focusOnSelected ? 'focus' : undefined}
+                  />
+                  <Tabs.Tab value="disabled" label="Disabled" disabled />
+                </Tabs.Bar>
+              )
+            })}
+          </div>
+        </ShowcaseExampleCard>
+      </section>
       <section className={s.section}>
         <Text as="h3" profile={profiles.sectionTitle}>
           Examples

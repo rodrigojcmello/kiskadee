@@ -28,6 +28,11 @@ They are represented through `e4.iconSize` references into `global.iconSizes`, w
 - `line` and `dot` retain the Material indicator, label, icon, and state-layer geometry.
 - `box` retains the wider tab track and selected indicator while using the shared Material primary
   family for selected labels and indicators.
+  **Kiskadee extension.** The default remains Square. Rounded uses the 10/12 px Tabs
+  corner scale also used by Bridge, keeping the corners distinct from a capsule even on
+  the shorter text-only row. Pill uses half the taller icon row height (18/22 px radius).
+  The trigger and selected fill share the same scale so their corners and the keyboard
+  outline follow shape changes together.
 - `segmented` retains its bordered shell, selected shell, indicator, and separator slots. The tab
   background is explicitly cleared in selected compound states so the shell owns the fill.
 - `bridge` retains its curved bridge presentation. Its authored orange values are mapped to the

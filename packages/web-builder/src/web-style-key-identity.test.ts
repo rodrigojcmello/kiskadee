@@ -190,6 +190,28 @@ describe('web-style-key-identity', () => {
       ).toBe('boxColor__#000000@@i');
     });
 
+    it('separates tab radii applied to a surface from radii used for structural geometry', () => {
+      const radius = (variant: string, slot: string) =>
+        resolveWebStyleKeyIdentity(
+          'borderRadiusRounded__4',
+          DEFAULT_WEB_STYLE_EMISSION_POLICY,
+          'tabs',
+          slot,
+          variant
+        );
+      const box = radius('box', 'e2');
+      expect(box).toBe('borderRadiusRounded__4@@m');
+      expect(radius('box', 'e5')).toBe(box);
+      for (const variant of ['line', 'dot']) {
+        expect(radius(variant, 'e2')).toBe(box);
+        expect(radius(variant, 'e5')).toBe('borderRadiusRounded__4@@t');
+      }
+      for (const variant of ['segmented', 'bridge']) {
+        expect(radius(variant, 'e2')).toBe('borderRadiusRounded__4@@t');
+        expect(radius(variant, 'e5')).toBe('borderRadiusRounded__4@@t');
+      }
+    });
+
     it('uses the tabs e2 policy from the builder config for border-radius', () => {
       expect(
         resolveWebStyleKeyIdentity(

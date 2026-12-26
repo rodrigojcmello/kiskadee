@@ -2,6 +2,7 @@ import type {
   ClassNameByElementJSON,
   ComponentEmphasis,
   ComponentSize,
+  ProjectedStateKeys,
   RadiusMode,
   SurfaceContext,
   TabsBoxIndicatorShape,
@@ -162,6 +163,8 @@ export type TabsIndicatorConfig = TabsRootProps['indicator'];
 export type TabsBarProps = HeadlessTabsBarProps;
 
 export type TabsTabProps = Omit<HeadlessTabsTabProps, 'children' | 'className'> & {
+  /** Preview interaction paint without moving focus or changing the selected tab. */
+  status?: Extract<ProjectedStateKeys, 'hover' | 'pressed' | 'focus'>;
   className?: string;
   children?: ReactNode;
   icon?: ReactNode;

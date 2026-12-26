@@ -52,6 +52,14 @@ it.each(sizes)('keeps all five outer bars aligned at size %s', (size) => {
     const border = bar && 'borderWidth' in bar ? pixels(bar.borderWidth) : 0;
     const row =
       text.textHeight + pixels(e2!.scales!.paddingTop) + pixels(e2!.scales!.paddingBottom);
+    if (variant === 'box') {
+      const box = tabs.variants.box!.elements;
+      const radii = box.e2!.scales!.borderRadius!;
+      expect(box.e5!.scales!.borderRadius).toEqual(radii);
+      expect(pixels(radii.pill) * 2).toBe(row);
+      expect(pixels(radii.rounded)).toBeGreaterThan(pixels(radii.square));
+      expect(pixels(radii.rounded)).toBeLessThan(pixels(radii.pill));
+    }
     const outerHeight = row + padding + 2 * border;
     if (variant === 'line') lineHeight = outerHeight;
     else expect(outerHeight, variant).toBe(lineHeight);

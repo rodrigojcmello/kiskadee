@@ -84,9 +84,9 @@ leave Card, global catalogs, Dark/Darker and Select Outline unchanged.
 - Fluent 2 officially defines a single brand color ramp that is reused in both
   light and dark themes. In Kiskadee we expose two ramps per theme to give a bit
   more flexibility when choosing tones for different use cases.
-- In Fluent 2 the focus ring is rendered inside the component. In Kiskadee the
-  focus ring is rendered outside the element for visual consistency with the
-  rest of the system, so there is a small intentional difference here.
+- In Fluent 2 the focus ring is rendered inside the component. Kiskadee normally
+  places its shared outline outside the control. [Tabs](components/tabs.md#family-scope-and-total-height)
+  keep the trigger ring inside the scrolling bar to avoid clipping.
 - The Figma file exposes exact Brand, Neutral, and Shared primitive ramps as
   local variables. Kiskadee preserves those source values as evidence, then
   maps each upstream stop to the nearest position in its own canonical L/D
@@ -131,6 +131,25 @@ same locator recipe; only its terminal reads the portable Brand scale.
 The eight promoted TypeScript primitive assets are checked against the approved JSON bundle,
 functional-reference HEX values, and manifest SHA-256 entries in a Node-only test. The approved
 generator provenance remains `0.5.0`; this FRF migration does not regenerate those assets.
+
+### Keyboard focus color
+
+The [Tablist samples](components/tabs.md#line-geometry-and-state-ownership) bind the
+outer keyboard stroke to `Neutral/Stroke/Focus/2/Rest` (`8936:1010`, `StrokeFocus2.Rest`).
+The OpenPencil copy of the Fluent 2 Web kit resolves the Mode collection (`8936:882`)
+through these Global primitives. Both segments use the physical caps of the approved
+[n.black.v1 asset](../../../src/presets/fluent-2-microsoft/colors/n.black.v1.ts).
+
+| Theme | Source mode and primitive | Locator | Source and output |
+| --- | --- | --- | --- |
+| Light | Light `8936:71`, Colors/Neutral/Black `8947:114605` | dark cap, L100 | #000000 |
+| Dark | Dark `8936:72`, Colors/Neutral/White `8947:114655` | light cap, D100 | #FFFFFF |
+| Darker | Kiskadee extension using the Dark alias | light cap, D100 | #FFFFFF |
+
+The [preset](../../../src/presets/fluent-2-microsoft/fluent-2-microsoft.schema.ts)
+publishes these values as `themeTokens.palettes[segment][theme].focusColor`. This
+also affects controls outside Tabs that use global focus. The kit's secondary
+stroke remains outside the shared single-ring treatment.
 
 ## Typography Evidence
 

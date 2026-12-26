@@ -30,9 +30,10 @@ export function createFluent2MicrosoftTabsSchema({
   const palettes = createTabsPalettes(c);
   const bar = { name: 'bar', palettes: palettes('bar') };
   const inline = sizes(8, 12);
+  const rounded = { rounded: 4 };
   const tab = {
     name: 'tab',
-    scales: { ...triggerScales(inline), borderRadius: { rounded: 4 } },
+    scales: { ...triggerScales(inline), borderRadius: rounded },
     palettes: palettes('lineTab')
   };
   const label = {
@@ -52,8 +53,16 @@ export function createFluent2MicrosoftTabsSchema({
     palettes: palettes('separator')
   };
   const boxInset = sizes(4, 6);
+  // The trigger and moving fill share the inner capsule, excluding the bar insets.
+  const boxRadius = {
+    ...rounded,
+    square: 0,
+    pill: sizes(
+      barHeight['s:sm:1'] / 2 - boxInset['s:sm:1'],
+      barHeight['s:md:1'] / 2 - boxInset['s:md:1']
+    )
+  };
   const edge = 1;
-  const rounded = { rounded: 4 };
   const bridgeTop = sizes(2, 4);
   const shoulder = sizes(6, 8);
 
@@ -82,11 +91,14 @@ export function createFluent2MicrosoftTabsSchema({
           e1: { ...bar, scales: { paddingTop: boxInset, paddingBottom: boxInset } },
           e2: {
             name: 'tab',
-            scales: triggerScales(
-              sizes(8, 10),
-              sizes(2 * boxInset['s:sm:1'], 2 * boxInset['s:md:1']),
-              16
-            ),
+            scales: {
+              ...triggerScales(
+                sizes(8, 10),
+                sizes(2 * boxInset['s:sm:1'], 2 * boxInset['s:md:1']),
+                16
+              ),
+              borderRadius: boxRadius
+            },
             palettes: palettes('boxTab')
           },
           e3: {
@@ -100,7 +112,11 @@ export function createFluent2MicrosoftTabsSchema({
             scales: { marginRight: 8 },
             palettes: palettes('boxIcon')
           },
-          e5: { name: 'indicator', palettes: palettes('boxSelection') },
+          e5: {
+            name: 'indicator',
+            scales: { borderRadius: boxRadius },
+            palettes: palettes('boxSelection')
+          },
           e6: separator
         }
       },

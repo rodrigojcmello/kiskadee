@@ -404,6 +404,10 @@ The first migration pass established these component decisions:
   `==selected:rest`.
 - The trigger carries `-s`, `-a`, and `-i`; label and icon should not receive selected or activator
   classes directly.
+- Styled [Tabs.Tab previews](../../../components/react/src/components/Tabs/Tabs.GUIDE.md#interaction-previews)
+  use the same trigger scope for `status="hover"`, `status="pressed"` and `status="focus"`.
+  Focus projects both `-f` and `-k`. Disabled suppresses all three previews. Selection still
+  comes from the group, so a separate tab can show its keyboard ring.
 
 ### Hook Adoption
 

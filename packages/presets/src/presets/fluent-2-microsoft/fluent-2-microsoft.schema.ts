@@ -48,6 +48,11 @@ export function createFluent2MicrosoftSchema(
   sourceSegment: 'default' | 'teams' = 'default'
 ): Schema<Segments> {
   const segmentNames = ['default'] as const;
+  const darkFocusColor = colorResolver.resolve(
+    'default',
+    'd',
+    absoluteCap(primitive('black', 'v1'), 'light')
+  );
   const shadowBlack = (alpha: number) =>
     colorResolver.resolve(
       'default',
@@ -200,6 +205,8 @@ export function createFluent2MicrosoftSchema(
     themeTokens: {
       palettes: {
         default: {
+          dark: { focusColor: darkFocusColor },
+          darker: { focusColor: darkFocusColor },
           light: {
             focusColor: colorResolver.resolve(
               'default',

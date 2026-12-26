@@ -27,7 +27,11 @@ export const cssPaths = {
   'fluent-2-microsoft': {
     tokens: '/build/fluent-2-microsoft/tokens.kiskadee.css',
     tokenPalettes: {
+      'default|dark': '/build/fluent-2-microsoft/tokens.default.dark.kiskadee.css',
+      'default|darker': '/build/fluent-2-microsoft/tokens.default.darker.kiskadee.css',
       'default|light': '/build/fluent-2-microsoft/tokens.default.light.kiskadee.css',
+      'teams|dark': '/build/fluent-2-microsoft/tokens.teams.dark.kiskadee.css',
+      'teams|darker': '/build/fluent-2-microsoft/tokens.teams.darker.kiskadee.css',
       'teams|light': '/build/fluent-2-microsoft/tokens.teams.light.kiskadee.css',
     }
   },

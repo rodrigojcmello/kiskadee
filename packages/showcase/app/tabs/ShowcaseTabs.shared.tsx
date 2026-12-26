@@ -25,7 +25,7 @@ import { useShowcaseTextProfiles } from '@/utils/showcase-text-profiles';
 import s from './Tabs.module.scss';
 
 export type Example = 'library' | 'labels' | 'icons' | 'disabled' | 'overflow';
-type SelectionKey = Example | `size-${ComponentSize}`;
+type SelectionKey = Example | 'focusTarget' | `size-${ComponentSize}`;
 type Selections = Partial<Record<SelectionKey, string>>;
 const Selection = createContext<{
   values: Selections;

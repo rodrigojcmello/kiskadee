@@ -23,6 +23,13 @@ provide the Web comparison.
 | Dot, Segmented and Bridge | Kiskadee Tabs | Horizontal variants using Fluent recipes | Kiskadee extension |
 | Vertical presentation and overflow menu | Fluent usage | Outside the horizontal pilot | Deferred |
 
+**Kiskadee extension.** On the Tablist page, the Horizontal Tab (`9116:18470`) and
+Vertical Tab (`9116:17973`) sets each cross Selected Yes/No with Rest, Hover, Pressed,
+Focus and Disabled. The [Showcase comparison](../../../../../showcase/app/tabs/TabsExamples.tsx)
+uses one horizontal bar with six examples. Selected shows the selected Rest appearance.
+The other five examples use unselected tabs. Line Standard can show identical Hover
+and Pressed text because both states resolve to the same ink in the default Light palette.
+
 ## Family scope and total height
 
 The [preset factory](../../../../src/presets/fluent-2-microsoft/components/tabs.schema.ts)
@@ -49,6 +56,11 @@ This platform adjustment stays in structural CSS.
 The Showcase keeps the selected example and explicit size when navigating between the
 five routes. The default follows the preset density. Only Line and Box expose Alt,
 based on their local trigger class maps. Dot, Segmented and Bridge have Standard paint.
+
+All five use the [shared keyboard focus policy](../../../../../../CROSS-COMPONENT-RULES.md#focus-ring-color-and-geometry).
+Both segments use the [theme focus color](../source-evidence.md#keyboard-focus-color),
+black on Light and white on Dark and Darker. The inset stroke preserves the
+bar height and the selection indicator remains independent of keyboard focus.
 
 ## Line geometry and state ownership
 
@@ -78,8 +90,15 @@ Icon-only triggers consequently measure 36 / 44 px in Kiskadee and 32 / 40 px in
 The content-width indicator spans the 20 px icon. The kit uses a 16 px stroke there.
 
 Both widths follow content by default. The explicit widths reuse the existing Tabs
-convention. The kit's nominal 4 px trigger radius is authored in `e2`.
-The current Web Line trigger renders square corners with its existing radius token handling.
+convention. Line uses the kit's 4 px Rest radius on `e2`, also reused by Dot. The
+Web outline follows these corners independently of the Line stroke or Dot marker.
+
+**Official adapted.** The selected Medium Focus samples for Transparent (`9116:18492`)
+and Subtle (`9116:18566`) bind Corner radius/Small (2 px). The circular samples
+(`9116:18782`, `9116:18834`) bind Corner radius/Circular. The kit layers a white
+stroke inside the black stroke. Kiskadee retains the global width and offset and lets
+the browser inset the outline along the trigger radius. There is no extra white stroke
+or separate focus radius.
 
 `e3` keeps `body-medium` at weight 400 through selection to prevent the kit's change to
 weight 600 from moving adjacent tabs. The filled icon swap is deferred.
@@ -163,11 +182,14 @@ The shared `e6` is optional and defaults off.
 - **Kiskadee extension** for the clear outer padding, the optional divider, and the
   shared family height. In the kit, a trailing action accounts for the extra height
   in the Small bar. This implementation does not require an extra action.
-- **Deferred** for the kit's 6/8 px gaps between pills, selected outline, per-item
-  rounding of inactive fills and independent selected background shades for Hover and
-  Pressed. The current Box uses adjacent triggers with one measured selected shell.
-  Its fallback pill shape supplies the radius. Keep the same selection geometry in
-  static and animated modes. The selected title retains weight 400 as in Line.
+- **Official adapted** for the circular shape. The trigger and measured selection fill
+  share a radius equal to half the inner height (12/16 px). This keeps the same
+  capsule on Hover, Pressed, Focus and Disabled, in static and animated modes.
+- **Kiskadee extension** for the optional Rounded and Square shapes, using the shared
+  4 px tab radius and square corners respectively.
+- **Deferred** for the kit's 6/8 px gaps between pills, selected outline and independent
+  selected background shades for Hover and Pressed. The selected title retains weight
+  400 as in Line.
 
 ### Box color mapping
 

@@ -44,6 +44,14 @@
     min-width: 0;
   }
 
+  /*
+   * element tab / e2
+   * Keep the global focus outline inside the scrolling bar, including at either end.
+   */
+  &.k-foc:is(:focus-visible, .-f.-k.-a) {
+    outline-offset: calc((var(--k-focus-width) + max(0, var(--k-focus-offset))) * -1px);
+  }
+
   &[aria-disabled='true'] {
     cursor: not-allowed;
   }

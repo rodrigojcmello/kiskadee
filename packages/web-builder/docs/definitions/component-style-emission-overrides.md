@@ -95,14 +95,16 @@ The disclosure icon remains `button.elements.e5`. Its contract no longer accepts
 ## Tabs
 
 [Web policy](../../src/style-emission/web-build-policy.ts) applies shared overrides
-where an element publishes the corresponding property, then specializes Bridge and
-Segmented. These policies do not select variants or turn dividers on or off.
+where an element publishes the corresponding property, then specializes the variants.
+These policies do not select variants or turn dividers on or off.
 [Options](component-resources.md#tabs-options) drive those decisions.
 
 | Owner | Property | Emission | Consumer |
 | --- | --- | --- | --- |
 | All e2 | Box width | `token` | Fixed, adaptive and distributed width classes consume `--k-bxw` through the dedicated `w` bucket. |
-| All e2 and e5 | Radius and shadow | `token` | Structural classes apply the geometry and elevation to the appropriate trigger or selected shell. |
+| All e2 and e5 | Shadow | `token` | Structural classes apply elevation. |
+| Line and Dot e2, Box e2 and e5 | Radius | `mirrored` | The geometry applies directly to the element and remains available as `--k-bdr`. The browser follows the trigger's corners when drawing the focus outline. |
+| Other e2 and e5 | Radius | `token` | Structural CSS owns the indicator geometry, Segmented inner corners and Bridge shoulders. |
 | Bridge e1 and e2 | Padding | `token` | The bar and overlapping shoulders combine edge spacing with the resolved radius. |
 | Segmented e1 | Border color and width | `mirrored` | The shell uses border color as its backing and width to derive inner radii. |
 | Segmented e1 | Padding | `compensated` | The frame accounts for its border in the emitted padding. |

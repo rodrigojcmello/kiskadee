@@ -76,7 +76,12 @@ export function TabsSlotContent({
  *     `Tabs.Tab` should stay focused on rendering, so selection and class assembly live in a
  *     small reusable hook.
  */
-export function useTabsTabState(value: string, className?: string, disabled?: boolean) {
+export function useTabsTabState({
+  value,
+  className,
+  disabled,
+  status
+}: Pick<TabsTabProps, 'value' | 'className' | 'disabled' | 'status'>) {
   const {
     selected,
     barSurface,
@@ -107,6 +112,7 @@ export function useTabsTabState(value: string, className?: string, disabled?: bo
       variant,
       selected: isSelected,
       disabled,
+      status,
       className
     })
   };
@@ -134,12 +140,18 @@ export function withTabsTabContext(isSelected: boolean, children: ReactNode) {
 export function TabsTabBase({
   value,
   className,
+  status,
   label,
   icon,
   children,
   ...restProps
 }: TabsTabProps) {
-  const { isSelected, triggerClassName } = useTabsTabState(value, className, restProps.disabled);
+  const { isSelected, triggerClassName } = useTabsTabState({
+    value,
+    className,
+    disabled: restProps.disabled,
+    status
+  });
 
   return (
     <HeadlessTabs.Tab {...restProps} value={value} className={triggerClassName}>
@@ -232,7 +244,7 @@ export function TabsContentBase(props: TabsContentProps) {
   return (
     <HeadlessTabs.Content
       {...props}
-      className={joinClassNames(getTabsSlot(structural, 'x4'), props.className)}
+      className={joinClassNames(getTabsSlot(structural, 'x4'), 'k-foc', props.className)}
     />
   );
 }

@@ -53,6 +53,34 @@
     min-width: 0;
   }
 
+  /*
+   * element tab / e2
+   * Keep the outline inside the scroller and the trigger's focus fill behind the selection.
+   */
+  &.k-foc:is(:focus-visible, .-f.-k.-a) {
+    outline-offset: calc(var(--k-focus-width) * -1px);
+    z-index: auto;
+  }
+
+  /*
+   * extra element for e2 / x1
+   * Keep the focused label and icon above the fill even without the motion renderer.
+   */
+  &:is(:focus-visible, .-f.-k.-a) > .k-tab-x1-b {
+    position: relative;
+    z-index: 3;
+  }
+
+  /*
+   * element indicator / e5
+   * Leave a gap for the focused selection's ring even when both paints share a color.
+   */
+  &[aria-selected='true']:is(:focus-visible, .-f.-k.-a) ~ .k-tab-e5-b {
+    box-sizing: border-box;
+    border: calc((var(--k-focus-width) + max(0, var(--k-focus-offset))) * 1px) solid transparent;
+    background-clip: padding-box;
+  }
+
   &[aria-disabled='true'] {
     cursor: not-allowed;
   }

@@ -49,7 +49,10 @@ variant and follows the published coordinate for each slot.
 | [Bridge](../../../../packages/components/react/src/components/Tabs/bridge/Tabs.bridge.tsx) | Join between trigger and content with lower curves | Specialized parts |
 
 [SEP](../../../../packages/web-builder/src/style-emission/web-build-policy.ts) covers width,
-radii and shadows, plus Bridge and Segmented exceptions. The [width lookup](../../../../packages/components/react/src/components/Tabs/Tabs.class-names.ts)
+radii and shadows. Line and Dot apply the trigger radius independently of their markers.
+Box uses the same preset scale and shape for the trigger and the moving fill. Bridge and
+Segmented consume radius tokens for their own structural geometry.
+The [width lookup](../../../../packages/components/react/src/components/Tabs/Tabs.class-names.ts)
 uses the dedicated `w` bucket. The [SUP registry notes](../../../../packages/web-builder/docs/definitions/structural-utility-projections.md)
 identify a possible migration. It is not a current projection.
 
@@ -60,6 +63,8 @@ resolves controlled or local selection, tracks enabled triggers in rendered orde
 manages roving focus and pairs each tab with a panel. The [styled runtime](../../../../packages/components/react/src/components/Tabs/Tabs.runtime.tsx)
 reads that selection for paint, surface context and indicator placement. It projects
 Disabled separately from Selected. See [interaction state ownership](../../interaction-state-ownership.md).
+The optional [interaction preview](../../../../packages/components/react/src/components/Tabs/Tabs.GUIDE.md#interaction-previews)
+uses the existing projected state classes on the trigger. It leaves focus and selection with Headless.
 Headless supports two orientations. The styled runtime supplies horizontal. Inactive
 panel shells remain hidden and their children unmount. Compare [Accordion](accordion.md).
 

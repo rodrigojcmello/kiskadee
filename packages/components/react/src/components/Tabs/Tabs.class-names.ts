@@ -26,6 +26,7 @@ import type {
   TabsClassesMap,
   TabsClassNames,
   TabsResolvedIndicator,
+  TabsTabProps,
   TabsVariantClassesMap,
   TabsVisualContextValue
 } from './Tabs.types';
@@ -495,6 +496,13 @@ export function resolveSeparatorClassName(options: {
   );
 }
 
+// Both trigger renderers project highlighted focus on e2, the same scope as selection.
+const tabStatusClasses = {
+  hover: cn.hover,
+  pressed: cn.pressed,
+  focus: `${cn.focus} ${cn.focusVisible}`
+} satisfies Record<NonNullable<TabsTabProps['status']>, string>;
+
 /**
  * What
  *     Builds the final className for a tab trigger by merging schema classes, consumer
@@ -516,6 +524,7 @@ export function resolveTriggerClassName(options: {
   variant: TabsVisualContextValue['variant'];
   selected: boolean;
   disabled?: boolean;
+  status?: TabsTabProps['status'];
   className?: string;
   includeEffects?: boolean;
 }): string | undefined {
@@ -537,9 +546,11 @@ export function resolveTriggerClassName(options: {
     options.tabWidth === 'fixed' ? 'k-tab-e2a' : '',
     options.tabWidth === 'adaptive' ? 'k-tab-e2c' : '',
     options.tabWidth === 'distributed' ? 'k-tab-e2b' : '',
+    'k-foc',
     'k-trn',
     cn.interactive,
     options.disabled ? cn.disabled : cn.nativeInteraction,
+    !options.disabled && options.status && tabStatusClasses[options.status],
     cn.activator,
     options.selected ? cn.selected : '',
     options.className
@@ -590,6 +601,7 @@ export function resolveBridgeTriggerClassName(options: {
   tabShape: RadiusMode;
   selected: boolean;
   disabled?: boolean;
+  status?: TabsTabProps['status'];
   className?: string;
 }): string | undefined {
   const scaleKey = normalizeScaleKey(options.scale);
@@ -631,9 +643,11 @@ export function resolveBridgeTriggerClassName(options: {
     options.tabWidth === 'fixed' ? 'k-tab-e2a' : '',
     options.tabWidth === 'adaptive' ? 'k-tab-e2c' : '',
     options.tabWidth === 'distributed' ? 'k-tab-e2b' : '',
+    'k-foc',
     'k-trn',
     cn.interactive,
     options.disabled ? cn.disabled : cn.nativeInteraction,
+    !options.disabled && options.status && tabStatusClasses[options.status],
     cn.activator,
     options.selected ? cn.selected : '',
     options.className

@@ -59,6 +59,37 @@ Consequence:
 - Future input-like controls should be evaluated against this same rule before copying Button focus
   behavior by default.
 
+### Focus ring color and geometry
+
+Choose the color source independently of where the component draws focus. A component can
+draw its own inner ring using the global color.
+
+- **Global color.** Use the preset's `themeTokens.palettes[segment][theme].focusColor`.
+  Web Builder publishes it as `--k-focus-color`. It also publishes `global.focus.width` and
+  `global.focus.offset` as unitless `--k-focus-width` and `--k-focus-offset`. Structural CSS
+  converts these lengths to pixels. The shared Web stylesheet supplies the legacy defaults
+  (2 px width, 1 px offset) at `:where(:root)` so the outline, inner rings and sibling
+  fills share the same geometry. Presets can override either value independently. Define
+  the focus color for each supported theme in the preset.
+- **Component color.** Use this only when the component contract supports a dedicated focus
+  color from the element palette. [TextField](packages/components/react/docs/definitions/text-field/text-field-focus-indicator.md)
+  and [Select](packages/core/docs/definitions/select.md#unified-control-surface-and-focus-presentation)
+  support `focusRingColorSource` with `global` and `component`. For example, Select can use the
+  focus border color of its trigger for an inner ring. The color choice leaves geometry intact.
+  A component's Focus state can also change its fill or text independently of the ring.
+- **Web geometry.** Apply the [shared `.k-foc` class](packages/components/react/src/shared/styles/style.kiskadee.scss)
+  to the focusable element for a standard `:focus-visible` outline, as Button does. When a
+  scrolling container or a clipped shape would cut off the outline, adapt its placement in
+  structural CSS. Prefer the focusable surface's own radius. The browser shapes an inset
+  outline from the element's corners, width and offset. Keep one visible focus signal without
+  shifting content. All five Tabs variants use the global color. Bridge draws its ring inside
+  the curved shell to respect `clip-path`. Panel focus must preserve the containing block of
+  positioned descendants.
+
+[Headless React owns keyboard navigation and focus](docs/definitions/interaction-state-ownership.md).
+Styled React shows focus independently of selection. In [manual Tabs](packages/components/react/src/components/Tabs/Tabs.GUIDE.md#keyboard-and-events),
+the ring follows the focused tab while the selection indicator stays on the active tab.
+
 ## 2) Pending, disabled, and interaction locking
 
 Context:

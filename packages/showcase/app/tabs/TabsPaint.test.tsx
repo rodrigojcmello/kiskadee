@@ -1,4 +1,5 @@
 /** @vitest-environment jsdom */
+import { stateActivator as state } from '@kiskadee/core';
 import {
   KiskadeeContext,
   type KiskadeeContextValue,
@@ -33,6 +34,23 @@ vi.mock('@/components/ShowcaseControls', () => {
     ShowcaseControlGroup: group,
     ShowcaseControlPanel: group,
     ShowcaseSelectControl: () => null,
+    ShowcaseContentSelectControl: ({
+      value,
+      options,
+      onValueChange
+    }: {
+      value: string;
+      options: { value: string; label: string }[];
+      onValueChange: (value: string) => void;
+    }) => (
+      <select value={value} onChange={(event) => onValueChange(event.target.value)}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    ),
     ShowcaseSegmentedControl: () => null,
     ShowcaseBooleanControl: ({
       label,
@@ -126,6 +144,62 @@ it('keeps the active link painted when the surrounding surface changes', async (
       expect(current?.querySelector(`.${paint}.${paint}-border`)).toBeTruthy();
       expect(host.querySelector('a[href="/tabs/box"] .plain')).toBeTruthy();
     }
+  } finally {
+    act(() => root.unmount());
+  }
+});
+
+it('keeps the inert state comparison independent of the live tab selection', async () => {
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  try {
+    await act(async () =>
+      root.render(
+        <KiskadeeContext.Provider value={context}>
+          <TabsLayout>
+            <Line />
+          </TabsLayout>
+        </KiskadeeContext.Provider>
+      )
+    );
+    const preview = host.querySelector('[aria-labelledby="tabs-states-title"] [role=img]');
+    expect(preview?.getAttribute('aria-label')).toBeTruthy();
+    const tabs = preview!.querySelectorAll<HTMLButtonElement>('[inert] [role=tab]');
+    expect(tabs).toHaveLength(6);
+    const [, hover, pressed, focus, selected, disabled] = tabs;
+    expect(hover!.classList.contains(state.hover)).toBe(true);
+    expect(pressed!.classList.contains(state.pressed)).toBe(true);
+    expect(focus!.classList.contains(state.focusVisible)).toBe(true);
+    expect(focus!.getAttribute('aria-selected')).toBe('false');
+    expect(disabled!.disabled).toBe(true);
+
+    const live = host.querySelectorAll<HTMLButtonElement>(
+      '[aria-label="Asset library"] [role=tab]'
+    );
+    await act(async () => live[1]!.click());
+    expect(live[1]!.getAttribute('aria-selected')).toBe('true');
+    expect(selected!.getAttribute('aria-selected')).toBe('true');
+    expect(focus!.classList.contains(state.focusVisible)).toBe(true);
+
+    const target = host.querySelector<HTMLSelectElement>('select')!;
+    expect(target.value).toBe('focus');
+    const choose = async (value: string) => {
+      target.value = value;
+      await act(async () => {
+        target.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    };
+    await choose('selected');
+    expect(focus!.classList.contains(state.focusVisible)).toBe(false);
+    expect(selected!.classList.contains(state.focusVisible)).toBe(true);
+    expect(selected!.textContent).toBe('Focus + Selected');
+    expect(selected!.getAttribute('aria-selected')).toBe('true');
+    expect(live[1]!.getAttribute('aria-selected')).toBe('true');
+    await choose('focus');
+    expect(focus!.classList.contains(state.focusVisible)).toBe(true);
+    expect(selected!.classList.contains(state.focusVisible)).toBe(false);
+    expect(selected!.textContent).toBe('Selected');
+    expect(selected!.getAttribute('aria-selected')).toBe('true');
   } finally {
     act(() => root.unmount());
   }

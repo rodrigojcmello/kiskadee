@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createStrictPresetColorResolver } from '../../utils/presetColor.ts';
+import grayscale from './colors/n.black.v1.ts';
 import { referenceColor } from './fluent-2-microsoft.color.ts';
 import { fluent2MicrosoftColorEvidence } from './fluent-2-microsoft.color-evidence.ts';
 import { schemaColors } from './fluent-2-microsoft.colors.ts';
@@ -14,6 +15,13 @@ const c = createStrictPresetColorResolver<
 });
 
 describe('Fluent Teams shared palette', () => {
+  it.each(['default', 'teams'] as const)('publishes the physical focus caps for %s', (segment) => {
+    const themes = schema.themeTokens?.palettes?.[segment];
+    expect(themes?.light?.focusColor).toBe(grayscale.scales.light[100]);
+    expect(themes?.dark?.focusColor).toBe(grayscale.scales.dark[100]);
+    expect(themes?.darker?.focusColor).toBe(grayscale.scales.dark[100]);
+  });
+
   it('remaps identity while preserving semantic families', () => {
     for (const theme of ['l', 'd'] as const) {
       for (const role of ['primary'] as const) {

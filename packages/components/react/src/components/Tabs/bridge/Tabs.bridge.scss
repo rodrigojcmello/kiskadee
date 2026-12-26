@@ -298,7 +298,10 @@
     inset-block: calc(var(--k-focus-width) * 1px);
     inset-inline: calc(var(--k-bdr) + calc(var(--k-focus-width) * 1px));
     pointer-events: none;
-    border: calc(var(--k-focus-width) * 1px) solid var(--k-focus-color);
+    outline-color: inherit;
+    outline-style: solid;
+    outline-width: calc(var(--k-focus-width) * 1px);
+    outline-offset: calc(var(--k-focus-width) * -1px);
     border-radius: max(
       0px,
       calc(var(--k-bdr) - calc(var(--k-focus-width) * 1px) - calc(var(--k-focus-offset) * 1px))
@@ -316,17 +319,17 @@
 
   /*
    * element tab / e2
-   * The focus-visible state hides the global outline because the clipped shell owns a local ring.
+   * Keep the global outline color for the inner ring while suppressing the clipped outer stroke.
    */
-  &:focus-visible {
-    outline: none;
+  &.k-foc:is(:focus-visible, .-f.-k.-a) {
+    outline-style: none;
   }
 
   /*
    * element tab / e2
    * The internal ring stays inside the bridge shape and avoids native outline clipping artifacts.
    */
-  &:focus-visible::after {
+  &:is(:focus-visible, .-f.-k.-a)::after {
     opacity: 1;
   }
 
