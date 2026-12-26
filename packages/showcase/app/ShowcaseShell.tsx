@@ -36,10 +36,12 @@ export default function ShowcaseShell({
   onDesktopSidebarVisibilityChange: Dispatch<SetStateAction<boolean>>;
 }) {
   const pathname = usePathname();
+  // Variant links stay inside the same Tabs inspection session.
+  const controlScope = pathname.startsWith('/tabs/') ? '/tabs' : pathname;
   const administrativeContext = useKiskadee();
   const { densityMap, densityOverride, setDensityOverride } = useShowcaseDensity();
   const { override: controlCursorOverride, setOverride: setControlCursorOverride } =
-    useRouteControlCursor(pathname);
+    useRouteControlCursor(controlScope);
   const contentContext = useMemo(
     () => ({
       ...administrativeContext,
@@ -49,7 +51,7 @@ export default function ShowcaseShell({
     }),
     [administrativeContext, controlCursorOverride]
   );
-  const background = useShowcaseBackgroundState(pathname);
+  const background = useShowcaseBackgroundState(controlScope);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [panelDetail, setPanelDetail] = useState<ShowcasePanelDetail | null>(null);
   const [panelMode, setPanelMode] = useState<'components' | 'detail'>('detail');

@@ -88,5 +88,7 @@ and [motion](../../../../packages/components/react/src/components/Tabs/Tabs.moti
 
 [Entry points for KIS-124](../../../technical-debt/component-architecture.md#tabs-audit-inputs)
 cover state ownership, event forwarding, panel lifetime, optional code and geometry.
-The public Tabs API still leaves application routing, content retention, multiple
-selection and preset-driven module switching to separate decisions. See the [variant guide](../../../../packages/components/react/src/components/Tabs/Tabs.GUIDE.md).
+The active key identifies the visible panel. See [why Single and Multiple were rejected](../../../rejected/tabs-value-selection.md)
+for the visual comparison and guidance on chips and grouped buttons.
+Applications own routing, content retention and preset-driven module switching.
+See the [variant guide](../../../../packages/components/react/src/components/Tabs/Tabs.GUIDE.md).

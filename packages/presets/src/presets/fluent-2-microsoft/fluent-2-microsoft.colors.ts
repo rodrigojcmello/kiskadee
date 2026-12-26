@@ -170,6 +170,9 @@ export const componentIntents = {
     neutral: 'neutral',
     primary: 'primary'
   },
+  tabs: {
+    neutral: 'neutral'
+  },
   textField: {
     neutral: 'neutral',
     error: 'redLike',

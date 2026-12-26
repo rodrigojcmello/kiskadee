@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="light" x2=".25" y2="1">
+      <stop stop-color="#ffb797"/><stop offset="1" stop-color="#ffe3aa"/>
+    </linearGradient>
+    <linearGradient id="wall" x2=".93" y2=".25">
+      <stop stop-color="#a44148"/><stop offset="1" stop-color="#e46951"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#light)" d="M0 0h600v270H0z"/>
+  <circle cx="303" cy="109" r="46" fill="#fff7cf"/>
+  <path fill="#f48e63" d="M0 158q103-97 211-29t219-4 170 12v133H0Z"/>
+  <path fill="#c85546" d="M0 133q134-51 238 38t218-5 144-2v106H0Z"/>
+  <path fill="#ffb37b" d="M0 197h600v73H0z"/>
+  <path fill="#fd8c63" d="M0 0h600v270H402V130a102 102 0 0 0-204 0v140H0z"/>
+  <path fill="url(#wall)" d="M0 0h600v270H437V130a137 137 0 0 0-274 0v140H0z"/>
+  <path fill="#812f45" d="M0 0h161Q121 41 121 130v140H0zM600 0H439Q479 41 479 130v140h121z"/>
+  <path fill="#8e3844" d="M80 270l118-73v73zM600 270H267l135-73h98z"/>
+  <path fill="#612a42" d="M0 180h79v19h34v18h36v18h35v18h36v17H0z"/>
+  <path fill="#f48254" d="M600 157h-50v23h-27v23h-28v23h-28v22h-27v22h160z"/>
+</svg>

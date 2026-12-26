@@ -105,7 +105,9 @@ Container paints the canvas and publishes its child context. For a preset withou
 published Container surface, the Shell retains the existing CSS-painted content wrapper. All
 component panels consume the same `ShowcaseBackgroundControls` through their semantic controls,
 including routes without a previous local picker. Route changes reset the selection, including
-return navigation; theme and segment changes resolve the current pair from current artifacts.
+return navigation. The Tabs index and its variant routes share one inspection scope for
+the canvas, supporting surface and cursor while comparing variants. Leaving Tabs restores
+normal route scoping. Theme and segment changes resolve the current pair from current artifacts.
 No route writes canvas paint to `document.documentElement`.
 
 `ShowcaseExampleCard` is Showcase-only composition of the public passive `p-react` Card. It selects

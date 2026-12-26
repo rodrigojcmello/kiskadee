@@ -12,7 +12,13 @@ import { TabsShowcasePageShell } from './ShowcaseTabs.shared';
 
 vi.mock('next/dynamic', () => ({ default: () => () => <div>Preset example</div> }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/tabs/line' }));
-vi.mock('@kiskadee/react-components/icon', () => ({ FamilyResolvedIcon: () => null }));
+vi.mock('@kiskadee/react-components/icon', () => ({
+  FamilyResolvedIcon: () => null,
+  Icon: () => null
+}));
+vi.mock('@/utils/showcase-text-profiles', () => ({
+  useShowcaseTextProfiles: () => ({ body: 'body-medium' })
+}));
 vi.mock('@/components/ShowcaseControls', () => ({
   ShowcaseRouteControls: () => null,
   ShowcaseSelectControl: () => null
@@ -38,10 +44,12 @@ it.each([
     setSegment() {},
     setTheme() {},
     async loadComponentArtifact<T>(component: string) {
+      if (component !== 'tabs') return { formatVersion: 3, component } as T;
       if (++attempts.metadata === 1 && failure === 'metadata') throw new Error('offline');
       return { formatVersion: 3, component, options: { variant: 'line' } } as T;
     },
     async loadComponentClassMap<T>(component: string, { kind }: ComponentClassMapScope) {
+      if (component !== 'tabs') return { formatVersion: 3, component, classMap: {} } as T;
       if (++attempts[kind] === 1 && kind === failure) throw new Error('offline');
       return { formatVersion: 3, component, classMap: { line: { e1: {} } } } as T;
     }

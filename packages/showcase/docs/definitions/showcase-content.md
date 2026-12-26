@@ -105,6 +105,24 @@ The Switch route uses the shared published background scenarios and supporting C
 required compact surface is absent from `p-react`, it must be modeled by the framework rather
 than recreated with route CSS.
 
+## Tabs inspection
+
+The [Tabs index](../../app/tabs/ShowcaseTabs.tsx) follows the preset recommendation.
+Each variant link opens a dedicated route with its own component entrypoint. Navigation
+uses links, while the example bars switch local panels through the public Tabs components.
+The preview and the four smaller examples share the same settings and keep independent
+selections across variant routes. The Sizes section and the sidebar both read the active
+variant's published size support in scale order. Each comparison bar fixes its own size
+and keeps an independent selection. All other applicable controls remain active for
+these bars. The file library is sample content backed by local
+illustrations. It has no persistence or external storage.
+
+The [controls](../../app/tabs/TabsControls.tsx) retain compatible choices inside the Tabs
+layout. Preset defaults resolve from the active variant whenever no override applies.
+Reset tab settings clears the overrides, preserving selected panels and the environment.
+The canvas and supporting Cards follow the [shared background scope](./background-surface-catalogs.md).
+The Fluent Bridge example continues to join its selected trigger to a Neutral Lowest Container.
+
 ## Related definitions
 
 - [Kiskadee Nomenclature](../../../../docs/definitions/nomenclature.md)

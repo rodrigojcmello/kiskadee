@@ -334,6 +334,7 @@ instead of flattening them to the larger offset layer.
 - [Separator](components/separator.md)
 - [Badge](components/badge.md)
 - [Chip](components/chip.md)
+- [Tabs](components/tabs.md)
 - [Text](components/text.md)
 - [TextField](components/text-field.md)
 

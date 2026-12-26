@@ -139,6 +139,7 @@ describe('shared color variant handoff', () => {
   it('emits no alternative branch for Standard-only components or isolated palette helpers', async () => {
     const schema = withPrebuiltTestSurfaces(fluent);
     const result = await compile(schema);
+    const tabs = buildColorVariantCapabilities(schema, 'tabs', result.maps);
     const containsAlternative = (node: unknown): boolean => {
       if (!node || typeof node !== 'object') return false;
       const element = node as any;
@@ -146,7 +147,24 @@ describe('shared color variant handoff', () => {
       return Object.values(element).some(containsAlternative);
     };
     for (const [key, palette] of Object.entries(result.maps.palettes)) {
+      expect(tabs?.alternative?.[key], key).toEqual({
+        onSubtle: { neutral: ['medium'] },
+        onVivid: { neutral: ['medium'] }
+      });
       for (const [component, map] of Object.entries(palette)) {
+        if (component === 'tabs') {
+          for (const surface of ['s', 'v']) {
+            expect(map, key).toHaveProperty(`line.e2.c.${surface}.a.neutral.m`, expect.any(String));
+            expect(map, key).toHaveProperty(`box.e5.c.${surface}.a.neutral.m`, expect.any(String));
+          }
+          for (const variant of ['dot', 'segmented', 'bridge'] as const) {
+            expect(map, key).toHaveProperty(variant);
+            expect(containsAlternative((map as Record<string, unknown>)[variant]), variant).toBe(
+              false
+            );
+          }
+          continue;
+        }
         if (component === 'container' || component === 'card') {
           expect(containsAlternative(map), key).toBe(key.endsWith('.light'));
           continue;

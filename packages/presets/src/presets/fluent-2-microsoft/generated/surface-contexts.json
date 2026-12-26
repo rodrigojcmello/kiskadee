@@ -7,7 +7,7 @@
       0,
       0
     ],
-    "revision": "a8b1191c54fc0247357c0523c2fccebec0c3cecd84483e62e062a0d93b6c2d45"
+    "revision": "cdcf942675ac707fc8848c3053957a298280697b7e771c9c06244a4c0ce5db29"
   },
   "components": {
     "container": {
@@ -12470,6 +12470,1758 @@
                                 "rest": "inherit"
                               }
                             }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tabs": {
+      "variants": {
+        "line": {
+          "regions": {
+            "e1": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "e2": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "box": {
+          "regions": {
+            "e1": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "e2": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onVivid",
+                            "disabled": "onVivid"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onVivid",
+                            "disabled": "onVivid"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "dot": {
+          "regions": {
+            "e1": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "e2": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "segmented": {
+          "regions": {
+            "e1": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "e2": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onVivid",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "against": {
+                "[\"onVivid\",\"standard\",\"neutral\",\"medium\",\"rest\"]": {
+                  "default": {
+                    "dark": {
+                      "onVivid": {
+                        "standard": {
+                          "neutral": {
+                            "medium": {
+                              "rest": "onVivid"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "darker": {
+                      "onVivid": {
+                        "standard": {
+                          "neutral": {
+                            "medium": {
+                              "rest": "onVivid"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "teams": {
+                    "dark": {
+                      "onVivid": {
+                        "standard": {
+                          "neutral": {
+                            "medium": {
+                              "rest": "onVivid"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "darker": {
+                      "onVivid": {
+                        "standard": {
+                          "neutral": {
+                            "medium": {
+                              "rest": "onVivid"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "bridge": {
+          "regions": {
+            "e1": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "e2": {
+              "output": {
+                "default": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "light": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "dark": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "darker": {
+                    "onSubtle": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
                           }
                         }
                       }

@@ -1,243 +1,210 @@
 'use client';
 
-import type {
-  TabsBoxIndicatorShape,
-  TabsBridgeLowerCurve,
-  TabsIndicatorPosition,
-  TabsIndicatorWidth,
-  TabsLineIndicatorShape,
-  TabsTabWidth
-} from '@kiskadee/core';
-import type { TabsIndicatorMotionStyle, TabsSpringPreset } from '@kiskadee/react-components';
-import { FamilyResolvedIcon } from '@kiskadee/react-components/icon';
+import type { ComponentSize, TabsVariant } from '@kiskadee/core';
+import { Button } from '@kiskadee/react-components/button';
+import { Card } from '@kiskadee/react-components/card';
+import { FamilyResolvedIcon, Icon } from '@kiskadee/react-components/icon';
+import { Layout } from '@kiskadee/react-components/layout';
+import {
+  useComponentMetadata,
+  useKiskadee,
+  useSurfaceContext
+} from '@kiskadee/react-components/resources';
 import {
   type TabsArtifactConfig,
   useTabsArtifactConfig
 } from '@kiskadee/react-components/tabs/config';
+import { Text } from '@kiskadee/react-components/text';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type ComponentType, createContext, type ReactNode, useContext, useState } from 'react';
-import { ShowcaseRouteControls, ShowcaseSelectControl } from '@/components/ShowcaseControls';
+import { createContext, type ReactNode, useContext, useState } from 'react';
+import { ShowcaseRouteControls } from '@/components/ShowcaseControls';
+import { designSystemMeta } from '@/registry/design-systems.registry';
+import type { DesignSystemKey } from '@/registry/registry-utils';
+import { useShowcaseTextProfiles } from '@/utils/showcase-text-profiles';
+import s from './Tabs.module.scss';
 
-export type TabsShowcaseVariant = 'line' | 'dot' | 'box' | 'segmented' | 'bridge';
-export type TabsMode = 'animated' | 'static';
-export type TabsSpring = TabsSpringPreset;
-export type TabsIndicatorMotionStyleControl = TabsIndicatorMotionStyle;
-export type TabsIndicatorPositionControl = 'default' | TabsIndicatorPosition;
-export type TabsLineWidthControl = 'default' | TabsIndicatorWidth;
-export type TabsTabWidthControl = 'default' | TabsTabWidth;
-export type TabsSizeControl = 'preset' | 's:md:1' | 's:sm:1';
+export type Example = 'library' | 'labels' | 'icons' | 'disabled' | 'overflow';
+type SelectionKey = Example | `size-${ComponentSize}`;
+type Selections = Partial<Record<SelectionKey, string>>;
+const Selection = createContext<{
+  values: Selections;
+  select: (example: SelectionKey, value: string) => void;
+} | null>(null);
 
-const Selection = createContext<[string, (value: string) => void] | null>(null);
+// The five routes show the same data. Each demonstration keeps its own selection.
 export function TabsExampleSelection({ children }: { children: ReactNode }) {
-  const selection = useState('locations');
-  return <Selection.Provider value={selection}>{children}</Selection.Provider>;
+  const [values, setValues] = useState<Selections>({});
+  const select = (example: SelectionKey, value: string) =>
+    setValues((previous) => ({ ...previous, [example]: value }));
+  return <Selection.Provider value={{ values, select }}>{children}</Selection.Provider>;
 }
 
 export function useTabsExampleSelection() {
   const selection = useContext(Selection);
   if (!selection) throw new Error('Missing Tabs example layout');
-  return selection;
+  return (example: SelectionKey, initial: string) => ({
+    value: selection.values[example] ?? initial,
+    onValueChange: (value: string) => selection.select(example, value)
+  });
 }
-export const DEFAULT_TAB_SIZE: TabsSizeControl = 'preset';
 
-export const loremByValue: Record<string, string> = {
-  home: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui. Cras mattis consectetur purus sit amet fermentum. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper.`,
-  locations: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean lacinia bibendum nulla sed consectetur. Curabitur blandit tempus porttitor. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nulla vitae elit libero, a pharetra augue. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.`,
-  forms: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere consectetur est at lobortis. Nullam id dolor id nibh ultricies vehicula ut id elit. Etiam porta sem malesuada magna mollis euismod. Donec ullamcorper nulla non metus auctor fringilla. Morbi leo risus, porta ac consectetur ac, vestibulum at eros.`,
-  services: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit. Donec ullamcorper nulla non metus auctor fringilla.`,
-  'icon-only': `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui. Cras mattis consectetur purus sit amet fermentum. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper.`,
-  'single-letter': `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui. Cras mattis consectetur purus sit amet fermentum. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper.`,
-  'fifteen-letters': `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean lacinia bibendum nulla sed consectetur. Curabitur blandit tempus porttitor. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nulla vitae elit libero, a pharetra augue. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.`
-};
-
-export const tabItems: ReadonlyArray<{
-  value: string;
-  icon?: ReactNode;
-  label?: string;
-  accessibilityLabel?: string;
-}> = [
-  {
-    value: 'home',
-    label: 'Home',
-    icon: <FamilyResolvedIcon name="sun" />
-  },
-  { value: 'locations', label: 'Locations' },
-  { value: 'forms', label: 'Forms' },
-  { value: 'services', label: 'Services' },
-  {
-    value: 'icon-only',
-    icon: <FamilyResolvedIcon name="sun" />,
-    accessibilityLabel: 'Appearance'
-  },
-  { value: 'single-letter', label: 'A' },
-  { value: 'fifteen-letters', label: 'ABCDEFGHIJKLMNO' }
+const variants = [
+  { key: 'line', label: 'Line', description: 'An underline follows the selected tab.' },
+  { key: 'dot', label: 'Dot', description: 'A small dot marks the selected tab.' },
+  { key: 'box', label: 'Box', description: 'A filled shape highlights the selected tab.' },
+  { key: 'segmented', label: 'Segmented', description: 'A shared frame connects the tabs.' },
+  { key: 'bridge', label: 'Bridge', description: 'The selected tab joins the content below.' }
 ] as const;
 
-export const springOptions = [
-  { value: 'snappy', label: 'Snappy' },
-  { value: 'gentle', label: 'Gentle' },
-  { value: 'debugSlow', label: 'Debug Slow' }
-];
-
-export const tabSizeOptions = [
-  { value: 'preset', label: 'Follow density (default)' },
-  { value: 's:md:1', label: 'Medium' },
-  { value: 's:sm:1', label: 'Small' }
-];
-
-export const lineIndicatorWidthLabels: Record<TabsIndicatorWidth, string> = {
-  tab: 'Tab',
-  content: 'Content',
-  fixed: 'Fixed'
-};
-
-export const tabWidthLabels: Record<TabsTabWidth, string> = {
-  content: 'Content',
-  fixed: 'Fixed',
-  adaptive: 'Adaptive',
-  distributed: 'Distributed'
-};
-
-export const indicatorPositionLabels: Record<TabsIndicatorPosition, string> = {
-  bottom: 'Bottom',
-  top: 'Top'
-};
-
-export const indicatorMotionStyleLabels: Record<TabsIndicatorMotionStyle, string> = {
-  direct: 'Direct',
-  stretch: 'Stretch'
-};
-
-export const bridgeLowerCurveLabels: Record<TabsBridgeLowerCurve, string> = {
-  curved: 'Curved',
-  'flush-start': 'Flush Start',
-  'flush-end': 'Flush End',
-  'flush-both': 'Flush Both',
-  'flush-all': 'Flush All'
-};
-
-export const lineIndicatorShapeLabels: Record<TabsLineIndicatorShape, string> = {
-  square: 'Square',
-  rounded: 'Rounded',
-  roundedClip: 'Rounded Clip'
-};
-
-export const boxIndicatorShapeLabels: Record<TabsBoxIndicatorShape, string> = {
-  square: 'Square',
-  rounded: 'Rounded',
-  pill: 'Pill'
-};
-
-export const tabsShowcaseDescriptionStyle = {
-  marginTop: 0,
-  marginBottom: 20,
-  maxWidth: 720
-};
-
-type TabsCompoundSlots = {
-  Bar: ComponentType<{ children?: ReactNode; 'aria-label'?: string }>;
-  Tab: ComponentType<{
-    value: string;
-    label?: ReactNode;
-    icon?: ReactNode;
-    accessibilityLabel?: string;
-  }>;
-  Content: ComponentType<{ value: string; children?: ReactNode }>;
-};
-
-const tabsShowcaseMenuItems: Array<{ href: string; label: string; variant: TabsShowcaseVariant }> =
-  [
-    { href: '/tabs/line', label: 'Line', variant: 'line' },
-    { href: '/tabs/dot', label: 'Dot', variant: 'dot' },
-    { href: '/tabs/box', label: 'Box', variant: 'box' },
-    { href: '/tabs/segmented', label: 'Segmented', variant: 'segmented' },
-    { href: '/tabs/bridge', label: 'Bridge', variant: 'bridge' }
-  ];
-
-export function renderTabsSlots(Component: TabsCompoundSlots, keyBase: string) {
-  const tabs = (
-    <Component.Bar aria-label="Sections">
-      {tabItems.map((tab) => (
-        <Component.Tab
-          key={`${keyBase}-${tab.value}`}
-          value={tab.value}
-          label={tab.label}
-          icon={tab.icon}
-          accessibilityLabel={tab.accessibilityLabel}
-        />
-      ))}
-    </Component.Bar>
+function VariantMark({ variant }: { variant: TabsVariant }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 22" fill="currentColor">
+      {variant === 'bridge' && (
+        <path d="M0 19q2 0 2-3V7q0-3 3-3h9q3 0 3 3v9q0 3 3 3h28v2H0z" opacity=".25" />
+      )}
+      {variant === 'segmented' && (
+        <>
+          <rect
+            x="1"
+            y="3"
+            width="46"
+            height="16"
+            rx="3"
+            fill="none"
+            stroke="currentColor"
+            opacity=".55"
+          />
+          <path d="M16 3v16M32 3v16" stroke="currentColor" opacity=".55" />
+          <rect x="1" y="3" width="15" height="16" rx="2" opacity=".25" />
+        </>
+      )}
+      {variant === 'box' && <rect x="0" y="4" width="18" height="14" rx="7" opacity=".25" />}
+      {variant === 'line' && <rect x="2" y="16" width="14" height="2.5" rx="1.25" />}
+      {variant === 'dot' && <circle cx="9" cy="17" r="2" />}
+      <rect x="4" y="10" width="10" height="2.5" rx="1.25" />
+      <g opacity=".45">
+        <rect x="20" y="10" width="9" height="2.5" rx="1.25" />
+        <rect x="35" y="10" width="10" height="2.5" rx="1.25" />
+      </g>
+    </svg>
   );
-  const contents = tabItems.map((tab) => (
-    <Component.Content key={`${keyBase}-content-${tab.value}`} value={tab.value}>
-      {loremByValue[tab.value]}
-    </Component.Content>
-  ));
-
-  return { tabs, contents };
 }
 
-function TabsShowcaseMenu({ available }: { available: TabsArtifactConfig['tabsClassesMap'] }) {
+function VariantMenu({
+  available
+}: {
+  available: NonNullable<TabsArtifactConfig['tabsClassesMap']>;
+}) {
   const pathname = usePathname();
+  const profiles = useShowcaseTextProfiles();
+  const { segment, theme } = useKiskadee();
+  const surface = useSurfaceContext();
+  const card = useComponentMetadata('card', { preservePrevious: false });
+  const paint = card?.capabilities?.colorVariants?.standard?.[`${segment}.${theme}`]?.[surface];
+  const active = (['high', 'medium', 'low', 'lowest', 'highest'] as const).find((level) =>
+    paint?.primary?.includes(level)
+  );
+  const neutral = paint?.neutral?.includes('lowest') ? 'lowest' : paint?.neutral?.[0];
+  const links = [
+    { href: '/tabs', label: 'Preset default', mark: <FamilyResolvedIcon name="dashboard" /> },
+    ...variants
+      .filter(({ key }) => available[key])
+      .map(({ key, label }) => ({
+        href: `/tabs/${key}`,
+        label,
+        mark: <VariantMark variant={key} />
+      }))
+  ];
   return (
-    <nav aria-label="Tabs variants" style={{ marginBottom: 24 }}>
-      <ul
-        style={{
-          display: 'flex',
-          gap: 16,
-          flexWrap: 'wrap',
-          padding: 0,
-          margin: 0,
-          listStyle: 'none'
-        }}
-      >
-        <li>
-          <Link
-            href="/tabs"
-            prefetch={false}
-            aria-current={pathname === '/tabs' ? 'page' : undefined}
-            style={{ fontWeight: pathname === '/tabs' ? 700 : 400 }}
+    <nav aria-label="Tabs variants" className={s.variants}>
+      {links.map(({ href, label, mark }) => (
+        <Link
+          key={href}
+          href={href}
+          scroll={false}
+          prefetch={false}
+          aria-current={pathname === href ? 'page' : undefined}
+          className={s.choice}
+        >
+          <Card
+            className={s.tile}
+            intent={pathname === href && active ? 'primary' : 'neutral'}
+            emphasis={pathname === href && active ? active : neutral}
+            border
           >
-            Preset default
-          </Link>
-        </li>
-        {tabsShowcaseMenuItems
-          .filter((item) => available?.[item.variant])
-          .map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                prefetch={false}
-                aria-current={pathname === item.href ? 'page' : undefined}
-                style={{
-                  fontWeight: pathname === item.href ? 700 : 400
-                }}
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-      </ul>
+            <Layout
+              padding={{ block: 'sm', inline: 'sm3' }}
+              display="flex"
+              direction="column"
+              align="center"
+            >
+              <Icon decorative size="lg3">
+                {mark}
+              </Icon>
+              <Text profile={profiles.bodyStrong}>{label}</Text>
+              {pathname === href && (
+                <span className={s.tick}>
+                  <Icon decorative size="sm">
+                    <FamilyResolvedIcon name="check" />
+                  </Icon>
+                </span>
+              )}
+            </Layout>
+          </Card>
+        </Link>
+      ))}
     </nav>
+  );
+}
+
+function AvailablePresets() {
+  const { designSystem, setDesignSystem } = useKiskadee();
+  const current = designSystemMeta[designSystem as DesignSystemKey];
+  const hasButton = current && 'button' in current.components && current.components.button;
+  const profiles = useShowcaseTextProfiles();
+  const compatible = Object.entries(designSystemMeta).filter(
+    ([, preset]) => 'tabs' in preset.components && preset.components.tabs
+  );
+  if (!hasButton) {
+    return (
+      <Text as="p" profile={profiles.body}>
+        Use the Design System menu to select{' '}
+        {compatible.map(([, preset]) => preset.displayName).join(' or ')}.
+      </Text>
+    );
+  }
+  return (
+    <div className={s.presets}>
+      {compatible.map(([key, preset]) => (
+        <Button
+          type="button"
+          key={key}
+          intent="primary"
+          emphasis="medium"
+          onClick={() => setDesignSystem(key)}
+        >
+          <Button.Label>{preset.displayName}</Button.Label>
+        </Button>
+      ))}
+    </div>
   );
 }
 
 export function TabsShowcasePageShell({
   activeVariant,
   title,
-  description,
   controls,
   children
 }: {
-  activeVariant?: TabsShowcaseVariant;
+  activeVariant?: TabsVariant;
   title: string;
-  description?: ReactNode;
   controls?: ReactNode;
   children?: ReactNode;
 }) {
   const { tabsClassesMap, pending, error, retry } = useTabsArtifactConfig();
-  const panelId = activeVariant ? `tabs-${activeVariant}` : 'tabs';
+  const profiles = useShowcaseTextProfiles();
+  const variant = variants.find(({ key }) => key === activeVariant);
 
   if (error)
     return (
@@ -249,54 +216,45 @@ export function TabsShowcasePageShell({
       </p>
     );
   if (pending) return <p role="status">Loading Tabs…</p>;
-  if (!activeVariant || !tabsClassesMap?.[activeVariant])
-    return (
-      <section>
-        <h2>{title}</h2>
-        {tabsClassesMap && <TabsShowcaseMenu available={tabsClassesMap} />}
-        <p role="status">
-          {activeVariant
-            ? 'This variant is unavailable in the selected preset.'
-            : 'The selected preset does not publish Tabs.'}{' '}
-          Choose another design system to preview it.
-        </p>
-      </section>
-    );
+  const supported = activeVariant && tabsClassesMap?.[activeVariant];
   return (
-    <section>
-      <TabsShowcaseMenu available={tabsClassesMap} />
-      <h2>{title}</h2>
-      {description ? <div style={tabsShowcaseDescriptionStyle}>{description}</div> : null}
-      {controls ? (
-        <ShowcaseRouteControls id={panelId} eyebrow="Tabs" title="Controls">
-          {controls}
-        </ShowcaseRouteControls>
-      ) : null}
-      {children}
-    </section>
-  );
-}
-
-export type SeparatorChoice = 'default' | 'show' | 'hide';
-export function TabsSeparatorControl({
-  value,
-  onChange,
-  enabled
-}: {
-  value: SeparatorChoice;
-  onChange: (value: SeparatorChoice) => void;
-  enabled: boolean;
-}) {
-  return (
-    <ShowcaseSelectControl
-      label="Separator"
-      options={[
-        { value: 'default', label: `Schema Default (${enabled ? 'Show' : 'Hide'})` },
-        { value: 'show', label: 'Show' },
-        { value: 'hide', label: 'Hide' }
-      ]}
-      value={value}
-      onValueChange={(v) => onChange(v as SeparatorChoice)}
-    />
+    <Text as="section" profile={profiles.body} className={s.page}>
+      <header className={s.header}>
+        <Text as="h2" profile={profiles.pageTitle}>
+          {title}
+        </Text>
+        <Text as="p" profile={profiles.body}>
+          Switch between related views in the same space.
+        </Text>
+      </header>
+      {tabsClassesMap && <VariantMenu available={tabsClassesMap} />}
+      {supported && variant ? (
+        <>
+          {controls && (
+            <ShowcaseRouteControls id="tabs" eyebrow="Tabs" title="Controls">
+              {controls}
+            </ShowcaseRouteControls>
+          )}
+          <div className={s.caption}>
+            <Text as="h3" profile={profiles.sectionTitle}>
+              {variant.label}
+            </Text>
+            <Text as="p" profile={profiles.body} emphasis="medium">
+              {variant.description}
+            </Text>
+          </div>
+          {children}
+        </>
+      ) : (
+        <div className={s.unavailable}>
+          <Text as="h3" profile={profiles.sectionTitle} role="status">
+            {variant
+              ? `${variant.label} is unavailable in this preset.`
+              : 'Choose a design system that includes Tabs.'}
+          </Text>
+          {tabsClassesMap ? <Link href="/tabs">Use the preset default</Link> : <AvailablePresets />}
+        </div>
+      )}
+    </Text>
   );
 }

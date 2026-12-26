@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="back" x2="0" y2="1">
+      <stop stop-color="#a8ebef"/><stop offset="1" stop-color="#438dd8"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1=".4" y1="0" x2=".7" y2="1">
+      <stop stop-color="#b9f8fd"/><stop offset=".26" stop-color="#42c6ef"/>
+      <stop offset=".64" stop-color="#2262e4"/><stop offset="1" stop-color="#1e2cb7"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1=".1" x2=".4" y2="1">
+      <stop stop-color="#4fe7f1"/><stop offset=".44" stop-color="#0950cc"/><stop offset="1" stop-color="#132285"/>
+    </linearGradient>
+    <path id="wave" d="M-60 35Q78 -35 200 106T460 124T694 42V420H-60Z"/>
+  </defs>
+  <path fill="url(#back)" d="M0 0h600v270H0z"/>
+  <use href="#wave" fill="url(#sweep)" transform="rotate(-19 290 152) translate(0 -45)"/>
+  <use href="#wave" fill="url(#fold)" transform="rotate(-17 290 152) translate(0 -9)"/>
+  <use href="#wave" fill="url(#sweep)" transform="rotate(-11 290 152) translate(0 28)"/>
+  <use href="#wave" fill="url(#fold)" transform="rotate(-3 290 152) translate(0 54)"/>
+  <use href="#wave" fill="url(#sweep)" transform="rotate(6 290 152) translate(0 82)"/>
+  <use href="#wave" fill="url(#fold)" transform="rotate(13 290 152) translate(0 110)"/>
+</svg>

@@ -14,6 +14,7 @@ import { createFluent2MicrosoftSelectSchema } from './components/select.schema.t
 import { createFluent2MicrosoftSeparatorSchema } from './components/separator.schema.ts';
 import { createFluent2MicrosoftSliderSchema } from './components/slider.schema.ts';
 import { createFluent2MicrosoftSwitchSchema } from './components/switch.schema.ts';
+import { createFluent2MicrosoftTabsSchema } from './components/tabs.schema.ts';
 import { createFluent2MicrosoftTextSchema } from './components/text.schema.ts';
 import { createFluent2MicrosoftTextFieldSchema } from './components/text-field.schema.ts';
 import {
@@ -252,6 +253,7 @@ export function createFluent2MicrosoftSchema(
         c: colorResolver
       }),
       select: createFluent2MicrosoftSelectSchema({ c: colorResolver }),
+      tabs: createFluent2MicrosoftTabsSchema({ c: colorResolver }),
       textField: createFluent2MicrosoftTextFieldSchema({ c: colorResolver }),
       text: createFluent2MicrosoftTextSchema()
     }
