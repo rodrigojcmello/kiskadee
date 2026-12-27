@@ -1,7 +1,7 @@
 # Select presentation
 
 Import `Select` and `SelectProps` from `@kiskadee/react-components/select`.
-The component accepts Headless selection/open props plus `label`, `message`, `mode`, `size`,
+The component accepts Headless selection/open props plus `label`, `message`, `mode`, `intent`, `size`,
 `radius`, `surfaceContext` and `sequential`. `previousLabel`/`nextLabel` localize the sequential
 controls. Options accept React labels and optional `textValue` for textual navigation.
 
@@ -65,6 +65,20 @@ or [Sandbox recipe](../../../../presets/src/presets/sandbox/components/select.sc
 
 ## Presentation and resource ownership
 
+Select requests Standard neutral paint by default. Use `intent="neutral-alt"` for the
+[alternative color variant](../../../../core/docs/definitions/color-variants.md).
+The resolved mode's e3 surface determines availability for the active palette and surrounding
+context. The trigger, inner controls and selected value follow the same variant. Unsupported
+coordinates keep Standard. An open Dropdown still supplies its own option surfaces.
+
+```tsx
+<Select label="Workspace" mode="outline" options={options} intent="neutral-alt" />
+```
+
+Fluent 2 Microsoft Light uses a solid Standard and a transparent Alt at rest in Outline.
+This matches [TextField Outline](../../src/components/TextField/README.md#outline-backgrounds).
+Sequential buttons, list navigation and the selected value keep their behavior when paint changes.
+
 Schema slot ownership is specified in the [Core contract](../../../../core/docs/definitions/select.md).
 All three modes share the standard structural composition. The trigger is the interaction
 activator for its value and chevron. Sequential buttons each own native interaction and focus.
@@ -93,6 +107,10 @@ Outer paints around e3 on highlighted trigger focus; e3 is not activated by focu
 These are alternative presentations, not cumulative rings. Component color comes from the
 normal palette, including Focus, of the painter (e7 boxColor, e4 borderColor, or e3 borderColor).
 Global color substitutes `--k-focus-color` on that same painter. There is no third color source.
+When Alternative keeps the host and the control on a vivid surface, global Inner focus
+also uses e4's own Focus border color along the inside edge of that stroke. The edge
+uses the global offset width. It adds contrast to the single trigger presentation
+without changing layout or activating the shell's Outer or Underline presentation.
 Actual trigger focus is tracked only for presentation; selection and candidate state stay Headless.
 
 `showChevron` defaults to true and controls only the disclosure glyph (e6). It is independent of

@@ -1,9 +1,11 @@
 import {
   type ClassNameByElementJSON,
+  type ColorVariant,
   type ComponentEmphasis,
   stateActivator as cn,
   type RadiusMode,
   type SurfaceContext,
+  surfaceContextBuckets,
   type TextFieldFocusRingColorSource,
   type TextFieldIntent,
   type TextFieldLabelOffsetStrategy,
@@ -92,12 +94,25 @@ export function resolveControlColorRecipe(
   element: ClassNameByElementJSON | undefined,
   intent: TextFieldIntent,
   emphasis: ComponentEmphasis,
-  surfaceContext: SurfaceContext
+  surfaceContext: SurfaceContext,
+  colorVariant: ColorVariant
 ) {
   return resolveIntentColorRecipe(element, intent, emphasis, {
     ...neutralMediumFallback,
+    colorVariant,
     surfaceContext
   });
+}
+
+/** Nested regions can consume a surface where the preset publishes only Standard. */
+export function resolveTextFieldSlotVariant(
+  element: ClassNameByElementJSON | undefined,
+  surfaceContext: SurfaceContext = 'onSubtle',
+  requested: ColorVariant = 'standard'
+): ColorVariant {
+  return requested === 'alternative' && element?.c?.[surfaceContextBuckets[surfaceContext]]?.a
+    ? 'alternative'
+    : 'standard';
 }
 
 /**
@@ -107,6 +122,7 @@ export function elem(
   element: ClassNameByElementJSON | undefined,
   options: {
     surfaceContext?: SurfaceContext;
+    colorVariant?: ColorVariant;
     scale: string;
     intent: TextFieldIntent;
     emphasis: ComponentEmphasis | undefined;
@@ -116,6 +132,11 @@ export function elem(
 
   return resolveSchemaElementClassName(element, {
     surfaceContext: options.surfaceContext,
+    colorVariant: resolveTextFieldSlotVariant(
+      element,
+      options.surfaceContext,
+      options.colorVariant
+    ),
     scale: options.scale,
     intent: options.intent,
     emphasis: options.emphasis,
@@ -134,6 +155,7 @@ export function resolveRadiusClassName(
 /** Resolves passive anatomy without coupling its emphasis to the control shell. */
 export function resolveTextFieldContentClassNames(options: {
   surfaceContext?: SurfaceContext;
+  colorVariant?: ColorVariant;
   paintSurfaceContext?: SurfaceContext;
   structural: TextFieldStructuralDescriptor;
   elements: TextFieldClassesMap;
@@ -167,6 +189,7 @@ export function resolveTextFieldContentClassNames(options: {
 
 export function resolveTextFieldClassNames(options: {
   surfaceContext?: SurfaceContext;
+  colorVariant?: ColorVariant;
   structural: TextFieldStructuralDescriptor;
   elements: TextFieldClassesMap;
   classNames: TextFieldClassNames;

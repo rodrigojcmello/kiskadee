@@ -3,9 +3,12 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Chip } from '../../components/Chip/Chip.tsx';
 import { Select } from '../../components/Select/Select.tsx';
-import { TextFieldText } from '../../components/TextField/TextField.content.tsx';
+import { TextFieldIcon, TextFieldText } from '../../components/TextField/TextField.content.tsx';
 import { createTextFieldComponent } from '../../components/TextField/TextField.runtime.tsx';
-import { textFieldStandardBorderlessStructural } from '../../components/TextField/TextField.structural.ts';
+import {
+  textFieldStandardBorderlessStructural,
+  textFieldStandardOutlineStructural
+} from '../../components/TextField/TextField.structural.ts';
 import { KiskadeeContext, type KiskadeeContextValue } from './KiskadeeContext.tsx';
 import { SurfaceContextProvider, useSurfaceContext } from './SurfaceContext.tsx';
 
@@ -23,10 +26,227 @@ const Borderless = createTextFieldComponent({
   layout: 'standard',
   structural: textFieldStandardBorderlessStructural
 });
+const Outline = createTextFieldComponent({
+  displayName: 'TestOutline',
+  layout: 'standard',
+  structural: textFieldStandardOutlineStructural
+});
 function Observer({ name }: { name: string }) {
   return <span data-testid={name}>{useSurfaceContext()}</span>;
 }
 afterEach(cleanup);
+
+const fieldShell = {
+  c: {
+    v: {
+      s: { neutral: { m: 'solid' }, error: { m: 'solid-error' } },
+      a: { neutral: { m: 'clear' }, error: { m: 'clear-error' } }
+    }
+  }
+};
+const fieldSurface = {
+  output: {
+    default: {
+      light: {
+        onVivid: {
+          standard: { neutral: { medium: { rest: 'onSubtle' } } },
+          alternative: { neutral: { medium: { rest: 'inherit' } } }
+        }
+      }
+    }
+  }
+};
+
+it('uses the TextField shell variant for the input, validation and nested content', () => {
+  const elements = {
+    e3: fieldShell,
+    e4: fieldShell,
+    e8: {
+      c: {
+        s: { s: { neutral: { ll: 'region-solid' } } },
+        v: { a: { neutral: { ll: 'region-clear' } } }
+      }
+    },
+    e10: { c: { v: { a: { neutral: { ll: 'suffix-on-vivid' } } } } }
+  };
+  const regionMap = (rest: 'onSubtle' | 'onVivid') => ({
+    default: { light: { onVivid: { alternative: { neutral: { lowest: { rest } } } } } }
+  });
+  const regions = {
+    e3: fieldSurface,
+    e8: {
+      output: regionMap('onSubtle'),
+      against: {
+        '["onVivid","alternative","neutral","medium","rest"]': regionMap('onVivid')
+      }
+    }
+  };
+  const context = {
+    ...base,
+    classesMap: { textField: { standard: { outline: elements } } },
+    componentArtifacts: {
+      textField: {
+        formatVersion: 3,
+        component: 'textField',
+        variants: { standard: { modes: { outline: { regions } } } }
+      }
+    }
+  };
+  const tree = (intent?: 'neutral-alt' | 'error-alt', readOnly = false) => (
+    <KiskadeeContext.Provider value={context}>
+      <SurfaceContextProvider value="onVivid">
+        <Outline
+          label="Name"
+          defaultValue="Initial"
+          intent={intent}
+          readOnly={readOnly}
+          validationStatus={intent === 'error-alt' ? 'error' : undefined}
+          endContent={
+            <>
+              <TextFieldText>Suffix</TextFieldText>
+              <Observer name="scope" />
+            </>
+          }
+        />
+      </SurfaceContextProvider>
+    </KiskadeeContext.Provider>
+  );
+  const view = render(tree());
+  const input = view.getByRole('textbox');
+  fireEvent.change(input, { target: { value: 'Edited' } });
+  expect(view.getByTestId('scope').textContent).toBe('onSubtle');
+  view.rerender(tree('neutral-alt'));
+  expect(view.getByDisplayValue('Edited')).toBe(input);
+  expect(input.classList).toContain('clear');
+  expect(input.closest('.k-txf-e3-b')?.classList).toContain('clear');
+  expect(view.getByTestId('scope').textContent).toBe('onVivid');
+  expect(view.getByText('Suffix').classList).toContain('suffix-on-vivid');
+  expect(view.getByText('Suffix').closest('.region-clear')).not.toBeNull();
+  view.rerender(tree('error-alt'));
+  expect(input.classList).toContain('clear-error');
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+  view.rerender(tree('error-alt', true));
+  expect(input.classList).toContain('clear');
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+});
+
+it.each([
+  ['onVivid', 'onSubtle', 'alt', 'standard'],
+  ['onSubtle', 'onVivid', 'standard', 'alt']
+] as const)('resolves sparse TextField colors when the region changes %s to %s', (shell, region, frame, ink) => {
+  const layer = (name: string) => ({
+    c: {
+      s: { s: { neutral: { m: `${name}-standard` } } },
+      v: { a: { neutral: { m: `${name}-alt` } } }
+    }
+  });
+  const elements = { e3: fieldShell, e8: layer('frame'), e9: layer('icon'), e10: layer('text') };
+  const regions = {
+    e3: {
+      output: {
+        default: { light: { onVivid: { alternative: { neutral: { medium: { rest: shell } } } } } }
+      }
+    },
+    e8: {
+      output: {},
+      against: {
+        '["onVivid","alternative","neutral","medium","rest"]': {
+          default: {
+            light: {
+              [shell]: {
+                [frame === 'alt' ? 'alternative' : 'standard']: {
+                  neutral: { medium: { rest: region } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  };
+  const context = {
+    ...base,
+    classesMap: { textField: { standard: { outline: elements } } },
+    componentArtifacts: {
+      textField: {
+        formatVersion: 3,
+        component: 'textField',
+        variants: { standard: { modes: { outline: { regions } } } }
+      }
+    }
+  };
+  const view = render(
+    <KiskadeeContext.Provider value={context}>
+      <SurfaceContextProvider value="onVivid">
+        <Outline
+          label="Amount"
+          intent="neutral-alt"
+          endContentEmphasis="medium"
+          endContent={
+            <>
+              <TextFieldIcon data-testid="icon">
+                <svg />
+              </TextFieldIcon>
+              <TextFieldText>USD</TextFieldText>
+              <Observer name="scope" />
+            </>
+          }
+        />
+      </SurfaceContextProvider>
+    </KiskadeeContext.Provider>
+  );
+  expect(view.getByRole('textbox').closest('.clear')).not.toBeNull();
+  expect(view.getByTestId('scope').textContent).toBe(region);
+  expect(view.getByText('USD').closest(`.frame-${frame}`)).not.toBeNull();
+  expect(view.getByText('USD').classList).toContain(`text-${ink}`);
+  expect(view.getByTestId('icon').classList).toContain(`icon-${ink}`);
+});
+
+it('switches Select paint and value surface together and falls back per mode', () => {
+  const outline = { e3: fieldShell, e4: fieldShell };
+  const underline = { e3: { c: { v: { s: fieldShell.c.v.s } } }, e4: fieldShell };
+  const regions = { e3: fieldSurface };
+  const value = {
+    ...base,
+    classesMap: { select: { standard: { outline, underline } } },
+    componentArtifacts: {
+      select: {
+        formatVersion: 3,
+        component: 'select',
+        variants: { standard: { modes: { outline: { regions }, underline: { regions } } } }
+      }
+    }
+  };
+  const tree = (intent?: 'neutral-alt', mode: 'outline' | 'underline' = 'outline') => (
+    <KiskadeeContext.Provider value={value}>
+      <SurfaceContextProvider value="onVivid">
+        <Select
+          label="Workspace"
+          sequential
+          intent={intent}
+          mode={mode}
+          defaultValue="a"
+          options={[
+            { value: 'a', label: 'First' },
+            { value: 'b', textValue: 'Second', label: <Observer name="selected" /> }
+          ]}
+        />
+      </SurfaceContextProvider>
+    </KiskadeeContext.Provider>
+  );
+  const view = render(tree());
+  fireEvent.click(view.getByRole('button', { name: 'Next option' }));
+  const trigger = view.getByRole('combobox');
+  expect(view.getByTestId('selected').textContent).toBe('onSubtle');
+  view.rerender(tree('neutral-alt'));
+  expect(view.getByRole('combobox')).toBe(trigger);
+  expect(trigger.classList).toContain('clear');
+  expect(trigger.closest('.k-sel-e3')?.classList).toContain('clear');
+  expect(view.getByTestId('selected').textContent).toBe('onVivid');
+  view.rerender(tree('neutral-alt', 'underline'));
+  expect(trigger.classList).toContain('solid');
+  expect(view.getByTestId('selected').textContent).toBe('onSubtle');
+});
 
 it('publishes independent sibling surfaces for the Chip badge and Remove icon', () => {
   const value = {

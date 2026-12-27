@@ -5,6 +5,7 @@ import { Separator } from '@kiskadee/react-components/separator';
 import { Switch } from '@kiskadee/react-components/switch';
 import { Text } from '@kiskadee/react-components/text';
 import { useState } from 'react';
+import { OutlineBackgroundComparison } from '@/components/ShowcaseBackground/OutlineBackgroundComparison';
 import { ShowcaseExampleCard } from '@/components/ShowcaseBackground/ShowcaseExampleCard';
 import { ShowcaseRouteControls } from '@/components/ShowcaseControls';
 import { useShowcaseTextProfiles } from '@/utils/showcase-text-profiles';
@@ -66,6 +67,9 @@ export default function SelectShowcase() {
           ))}
         </div>
       </section>
+      <OutlineBackgroundComparison component="select" className={styles.section}>
+        {(props) => <Select {...props} mode="outline" options={options} defaultValue="design" />}
+      </OutlineBackgroundComparison>
       <section className={styles.section} aria-labelledby="select-sizes-title">
         <Text as="h3" id="select-sizes-title" profile={profiles.sectionTitle}>
           Sizes

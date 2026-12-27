@@ -7,7 +7,7 @@
       0,
       0
     ],
-    "revision": "164e7b0edf2d4874c6812206693375be6ad4ee28a5fe427d9a716bbfedd1d737"
+    "revision": "a9b3ea6ab304ddde7c8f7d1572620e8f8c532deeea0d159d248c8e3775810bd4"
   },
   "components": {
     "container": {
@@ -6363,6 +6363,13 @@
                                 "rest": "onSubtle"
                               }
                             }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "inherit"
+                              }
+                            }
                           }
                         },
                         "onVivid": {
@@ -6370,6 +6377,13 @@
                             "neutral": {
                               "medium": {
                                 "rest": "onSubtle"
+                              }
+                            }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "inherit"
                               }
                             }
                           }
@@ -6425,6 +6439,13 @@
                                 "rest": "onSubtle"
                               }
                             }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "inherit"
+                              }
+                            }
                           }
                         },
                         "onVivid": {
@@ -6432,6 +6453,13 @@
                             "neutral": {
                               "medium": {
                                 "rest": "onSubtle"
+                              }
+                            }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "inherit"
                               }
                             }
                           }
@@ -6491,10 +6519,24 @@
                                 "rest": "inherit"
                               }
                             }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "inherit"
+                              }
+                            }
                           }
                         },
                         "onVivid": {
                           "standard": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "inherit"
+                              }
+                            }
+                          },
+                          "alternative": {
                             "neutral": {
                               "medium": {
                                 "rest": "inherit"
@@ -6553,10 +6595,24 @@
                                 "rest": "inherit"
                               }
                             }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "inherit"
+                              }
+                            }
                           }
                         },
                         "onVivid": {
                           "standard": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "inherit"
+                              }
+                            }
+                          },
+                          "alternative": {
                             "neutral": {
                               "medium": {
                                 "rest": "inherit"
@@ -9426,6 +9482,23 @@
                           "standard": {
                             "neutral": {
                               "medium": {
+                                "rest": "onSubtle"
+                              }
+                            },
+                            "error": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            },
+                            "warning": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
                                 "rest": "inherit"
                               }
                             },
@@ -9443,6 +9516,23 @@
                         },
                         "onVivid": {
                           "standard": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            },
+                            "error": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            },
+                            "warning": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            }
+                          },
+                          "alternative": {
                             "neutral": {
                               "medium": {
                                 "rest": "inherit"
@@ -9548,6 +9638,23 @@
                           "standard": {
                             "neutral": {
                               "medium": {
+                                "rest": "onSubtle"
+                              }
+                            },
+                            "error": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            },
+                            "warning": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
                                 "rest": "inherit"
                               }
                             },
@@ -9565,6 +9672,23 @@
                         },
                         "onVivid": {
                           "standard": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            },
+                            "error": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            },
+                            "warning": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              }
+                            }
+                          },
+                          "alternative": {
                             "neutral": {
                               "medium": {
                                 "rest": "inherit"
@@ -9696,10 +9820,62 @@
                                 "rest": "inherit"
                               }
                             }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            },
+                            "error": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            },
+                            "warning": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            }
                           }
                         },
                         "onVivid": {
                           "standard": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            },
+                            "error": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            },
+                            "warning": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            }
+                          },
+                          "alternative": {
                             "neutral": {
                               "medium": {
                                 "rest": "onSubtle"
@@ -9872,10 +10048,62 @@
                                 "rest": "inherit"
                               }
                             }
+                          },
+                          "alternative": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            },
+                            "error": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            },
+                            "warning": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            }
                           }
                         },
                         "onVivid": {
                           "standard": {
+                            "neutral": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            },
+                            "error": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            },
+                            "warning": {
+                              "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "lowest": {
+                                "rest": "inherit"
+                              }
+                            }
+                          },
+                          "alternative": {
                             "neutral": {
                               "medium": {
                                 "rest": "onSubtle"

@@ -1,6 +1,7 @@
-import type { Color, Schema, SelectElements, SelectMode } from '@kiskadee/core';
-import { exactColor, type Fluent2MicrosoftColorResolver } from '../fluent-2-microsoft.color.ts';
+import type { Color, ColorVariant, Schema, SelectElements, SelectMode } from '@kiskadee/core';
+import type { Fluent2MicrosoftColorResolver } from '../fluent-2-microsoft.color.ts';
 import {
+  applyLightOutlineVariants,
   createFieldVisualRecipe,
   fieldTypography,
   fieldSizes as sizes
@@ -17,26 +18,28 @@ export function createFluent2MicrosoftSelectSchema({
   function themed(
     mode: SelectMode,
     theme: 'light' | 'dark' | 'darker',
-    vivid: boolean
+    vivid: boolean,
+    colorVariant: ColorVariant = 'standard'
   ): SelectElements {
     const r = createFieldVisualRecipe(c, theme, vivid);
     const borderless = mode === 'borderless';
     const outline = mode === 'outline';
-    const control = outline ? createFieldVisualRecipe(c, theme) : r;
-    const background = outline
-      ? c.resolve(
-          'default',
-          theme === 'light' ? 'l' : 'd',
-          exactColor(
-            'card.neutral',
-            theme === 'light' ? 1 : theme === 'dark' ? 6 : 2,
-            'component.card'
-          )
-        )
+    const solidOutline = outline && colorVariant === 'standard';
+    const control = solidOutline ? createFieldVisualRecipe(c, theme) : r;
+    const background = solidOutline
+      ? control.outlineSurface
       : borderless
         ? r.borderlessSurface
         : r.transparent;
-    const foreground = borderless && vivid ? r.onSurfaceForeground : control.foreground;
+    const foreground = outline
+      ? control.outlineForeground
+      : borderless && vivid
+        ? r.onSurfaceForeground
+        : control.foreground;
+    const placeholder =
+      outline && vivid && colorVariant === 'alternative'
+        ? r.lightCap(85)
+        : `color-mix(in srgb, ${borderless && vivid ? r.onSurfaceForeground : control.placeholder} 62%, transparent)`;
     const text = (color: Color, disabled = r.disabledText) =>
       r.palette({ textColor: neutral({ rest: color, disabled: ref(disabled) }) });
     const innerDisabled =
@@ -165,10 +168,7 @@ export function createFluent2MicrosoftSelectSchema({
       e11: {
         name: 'placeholder',
         typography: fieldTypography,
-        palettes: text(
-          `color-mix(in srgb, ${borderless && vivid ? r.onSurfaceForeground : control.placeholder} 62%, transparent)`,
-          `color-mix(in srgb, ${innerDisabled} 62%, transparent)`
-        )
+        palettes: text(placeholder, `color-mix(in srgb, ${innerDisabled} 62%, transparent)`)
       },
       e13: {
         name: 'list-positioner',
@@ -205,6 +205,14 @@ export function createFluent2MicrosoftSelectSchema({
           };
         }
       }
+    }
+    if (mode === 'outline') {
+      applyLightOutlineVariants(
+        result,
+        themed(mode, 'light', false, 'alternative'),
+        themed(mode, 'light', true, 'alternative'),
+        ['e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e11']
+      );
     }
     return result;
   }

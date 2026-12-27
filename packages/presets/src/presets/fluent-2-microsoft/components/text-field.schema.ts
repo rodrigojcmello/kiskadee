@@ -1,6 +1,13 @@
-import { type Color, fg, type Schema, type TextFieldElements } from '@kiskadee/core';
+import {
+  type Color,
+  type ColorVariant,
+  fg,
+  type Schema,
+  type TextFieldElements
+} from '@kiskadee/core';
 import type { Fluent2MicrosoftColorResolver } from '../fluent-2-microsoft.color.ts';
 import {
+  applyLightOutlineVariants,
   createFieldVisualRecipe,
   fieldSizes,
   fieldTypography as inputTypography
@@ -35,6 +42,7 @@ export function createFluent2MicrosoftTextFieldSchema({
       white,
       onSurfaceForeground,
       foreground,
+      outlineForeground,
       brand,
       error,
       warning,
@@ -69,7 +77,8 @@ export function createFluent2MicrosoftTextFieldSchema({
       }))
     });
 
-    const elements = (mode: Mode): TextFieldElements => {
+    const elements = (mode: Mode, colorVariant: ColorVariant = 'standard'): TextFieldElements => {
+      const solidOutline = mode === 'outline' && !dark && colorVariant === 'standard';
       const floating = mode === 'notched' || mode === 'inside';
       const sizes = (small: number, medium: number, large: number) =>
         floating ? { 's:md:1': medium, 's:lg:1': large } : fieldSizes(small, medium, large);
@@ -79,7 +88,8 @@ export function createFluent2MicrosoftTextFieldSchema({
       const borderless = mode === 'borderless';
       // Filled shells retain Card's on-subtle content; external labels/messages stay on-vivid.
       const filledVivid = vivid && (borderless || floating);
-      const inputForeground = filledVivid ? onSurfaceForeground : foreground;
+      const inputForeground =
+        mode === 'outline' ? outlineForeground : filledVivid ? onSurfaceForeground : foreground;
       const passiveTextColors = Object.fromEntries(
         (['neutral', 'error', 'warning'] as const).map((intent) => [
           intent,
@@ -128,8 +138,9 @@ export function createFluent2MicrosoftTextFieldSchema({
       });
       const underlined = mode === 'underline';
       const height = floating ? sizes(0, 40, 48) : sizes(24, 32, 40);
-      const background =
-        underlined || mode === 'outline'
+      const background = solidOutline
+        ? passiveFrameRecipe.outlineSurface
+        : underlined || mode === 'outline'
           ? transparent
           : borderless
             ? borderlessSurface
@@ -170,7 +181,11 @@ export function createFluent2MicrosoftTextFieldSchema({
             : {}),
           ...(underlined || filledVivid
             ? {}
-            : { disabled: ref(transparent), readOnly: ref(transparent) })
+            : {
+                // Terminal states clear a concurrent Hover without changing an Outline's fill.
+                disabled: ref(solidOutline ? background : transparent),
+                readOnly: ref(solidOutline ? background : transparent)
+              })
         })),
         borderColor: intents(edge),
         ...(mode === 'outline'
@@ -341,7 +356,7 @@ export function createFluent2MicrosoftTextFieldSchema({
     const darkerVivid = darkerVividElements(mode);
     const light = lightElements(mode);
     const dark = darkElements(mode);
-    const lightVivid = lightVividElements(mode);
+    const lightVivid = lightVividElements(mode, mode === 'outline' ? 'alternative' : 'standard');
     const darkVivid = darkVividElements(mode);
     for (const key of ['e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e10'] as const) {
       const target = light[key];
@@ -364,6 +379,12 @@ export function createFluent2MicrosoftTextFieldSchema({
           }
         };
       }
+    }
+    if (mode === 'outline') {
+      applyLightOutlineVariants(light, lightElements(mode, 'alternative'), lightVivid, [
+        'e4',
+        'e6'
+      ]);
     }
     return light;
   };

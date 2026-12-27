@@ -1,7 +1,11 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { ContentSurfaceContextMap, Schema } from '@kiskadee/core';
+import type {
+  ComponentVariantModeClassNameMapJSON,
+  ContentSurfaceContextMap,
+  Schema
+} from '@kiskadee/core';
 import { describe, expect, it } from 'vitest';
 import { schema as fluent } from '../../../presets/src/presets/fluent-2-microsoft/fluent-2-microsoft.schema.ts';
 import { resolveElementPaletteSources } from '../palettes/resolveElementPaletteSources.ts';
@@ -140,6 +144,10 @@ describe('shared color variant handoff', () => {
     const schema = withPrebuiltTestSurfaces(fluent);
     const result = await compile(schema);
     const tabs = buildColorVariantCapabilities(schema, 'tabs', result.maps);
+    const fields = {
+      textField: buildColorVariantCapabilities(schema, 'textField', result.maps),
+      select: buildColorVariantCapabilities(schema, 'select', result.maps)
+    };
     const containsAlternative = (node: unknown): boolean => {
       if (!node || typeof node !== 'object') return false;
       const element = node as any;
@@ -186,6 +194,36 @@ describe('shared color variant handoff', () => {
             expect(containsAlternative((map as Record<string, unknown>)[variant]), variant).toBe(
               false
             );
+          }
+          continue;
+        }
+        if (component === 'select' || component === 'textField') {
+          const light = key.endsWith('.light');
+          const intents = component === 'select' ? ['neutral'] : ['neutral', 'error', 'warning'];
+          const levels = Object.fromEntries(intents.map((intent) => [intent, ['medium']]));
+          expect(fields[component]?.alternative?.[key], key).toEqual(
+            light ? { onSubtle: levels, onVivid: levels } : undefined
+          );
+          for (const [variant, modes] of Object.entries(
+            map as ComponentVariantModeClassNameMapJSON
+          )) {
+            for (const [mode, elements] of Object.entries(modes)) {
+              const supported = light && variant === 'standard' && mode === 'outline';
+              expect(containsAlternative(elements), `${key}.${component}.${variant}.${mode}`).toBe(
+                supported
+              );
+              if (!supported) continue;
+              for (const surface of ['s', 'v']) {
+                for (const intent of intents) {
+                  for (const slot of ['e3', 'e4', 'e5', 'e6']) {
+                    expect(elements).toHaveProperty(
+                      `${slot}.c.${surface}.a.${intent}.m`,
+                      expect.any(String)
+                    );
+                  }
+                }
+              }
+            }
           }
           continue;
         }

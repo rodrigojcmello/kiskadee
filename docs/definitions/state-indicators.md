@@ -7,6 +7,11 @@ without creating another control, interaction model, public component, Effect, o
 component names the state it represents: a Button uses selection; a text input can use focus.
 These meanings must not be inferred from a shared color or shape.
 
+For form controls, [Form field indicators](form-field-indicators.md) defines the
+optional review marker, its precedence and its relationship to option references.
+The field's focus indicator and the current selection keep their own semantics.
+The form pattern describes intended behavior ahead of component adoption.
+
 ## Ownership and availability
 
 Core defines the optional anatomy and its supported recipes. Presets author dimensions, placement

@@ -1,6 +1,7 @@
 import type {
   RadiusMode,
   TextFieldFloatingMode,
+  TextFieldIntent,
   TextFieldLabelOffsetByRadius,
   TextFieldLabelOffsetStrategy,
   TextFieldLabelPlacement,
@@ -8,6 +9,7 @@ import type {
 } from '@kiskadee/core';
 import { HeadlessTextField } from '@kiskadee/react-headless';
 import { memo, type Ref, type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
+import { resolveFieldPaint } from '../../shared/class-resolution/regionPaint.ts';
 import { withComponentResources } from '../../shared/contexts/ComponentResourceBoundary.tsx';
 import { useComponentScale } from '../../shared/contexts/DensityContext.tsx';
 import { useKiskadee } from '../../shared/contexts/KiskadeeContext.tsx';
@@ -27,6 +29,7 @@ import {
   resolveControlColorRecipe,
   resolveTextFieldClassNames,
   resolveTextFieldContentClassNames,
+  resolveTextFieldSlotVariant,
   resolveVariantElements,
   TEXT_FIELD_STATE_PROJECTION
 } from './TextField.class-names';
@@ -203,10 +206,6 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
     const labelRef = useRef<HTMLLabelElement | null>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const controlRef = useRef<HTMLDivElement | null>(null);
-    const resolvedIntent =
-      disabled || readOnly
-        ? DEFAULT_TEXT_FIELD_INTENT
-        : (intent ?? validationStatus ?? DEFAULT_TEXT_FIELD_INTENT);
     const resolvedRadius = radius ?? global?.radius ?? DEFAULT_TEXT_FIELD_RADIUS;
     const modeConfig =
       options.structural.variant === 'standard'
@@ -237,14 +236,28 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
       DEFAULT_TEXT_FIELD_FOCUS_RING_COLOR_SOURCE;
     const surfaceContext = useSurfaceContext();
     const elements = resolveTextFieldElements(textFieldClassesMap, options.structural);
+    const { intent: resolvedIntent, colorVariant } = resolveFieldPaint<TextFieldIntent>(
+      elements.e3,
+      surfaceContext,
+      intent ?? validationStatus ?? DEFAULT_TEXT_FIELD_INTENT,
+      emphasis,
+      disabled || readOnly ? DEFAULT_TEXT_FIELD_INTENT : undefined
+    );
     const controlRecipe =
       modeConfig?.regions || modeConfig?.contentSurfaceContext
-        ? resolveControlColorRecipe(elements.e3, resolvedIntent, emphasis, surfaceContext)
+        ? resolveControlColorRecipe(
+            elements.e3,
+            resolvedIntent,
+            emphasis,
+            surfaceContext,
+            colorVariant
+          )
         : undefined;
     const shellCoordinate = {
       segment,
       theme,
       surfaceContext,
+      colorVariant,
       intent: controlRecipe?.intent ?? resolvedIntent,
       emphasis: controlRecipe?.emphasis ?? emphasis,
       disabled
@@ -262,6 +275,7 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
       () =>
         resolveTextFieldClassNames({
           surfaceContext,
+          colorVariant,
           structural: options.structural,
           elements,
           classNames,
@@ -275,6 +289,7 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
         }),
       [
         classNames,
+        colorVariant,
         elements,
         emphasis,
         radius,
@@ -289,19 +304,26 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
     );
 
     const regions = useMemo(() => {
+      const regionVariant = resolveTextFieldSlotVariant(
+        elements.e8,
+        contentSurfaceContext,
+        colorVariant
+      );
       const resolve = (regionEmphasis: typeof startContentEmphasis) => {
         const paint = modeConfig?.regions?.e8
           ? resolveControlColorRecipe(
               elements.e8,
               resolvedIntent,
               regionEmphasis,
-              contentSurfaceContext
+              contentSurfaceContext,
+              regionVariant
             )
           : undefined;
         const coordinate = {
           segment,
           theme,
           surfaceContext: contentSurfaceContext,
+          colorVariant: regionVariant,
           intent: paint?.intent ?? resolvedIntent,
           emphasis: paint?.emphasis ?? regionEmphasis,
           disabled
@@ -311,6 +333,7 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
               ...coordinate,
               parent: {
                 surfaceContext,
+                colorVariant,
                 intent: controlRecipe?.intent ?? resolvedIntent,
                 emphasis: controlRecipe?.emphasis ?? emphasis,
                 disabled
@@ -325,6 +348,7 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
           surfaceContext: regionSurfaceContext,
           classes: resolveTextFieldContentClassNames({
             surfaceContext: regionSurfaceContext,
+            colorVariant,
             paintSurfaceContext: modeConfig?.regions ? contentSurfaceContext : regionSurfaceContext,
             structural: options.structural,
             elements,
@@ -339,6 +363,7 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
       return { start: resolve(startContentEmphasis), end: resolve(endContentEmphasis) };
     }, [
       classNames,
+      colorVariant,
       contentSurfaceContext,
       controlRecipe?.intent,
       controlRecipe?.emphasis,

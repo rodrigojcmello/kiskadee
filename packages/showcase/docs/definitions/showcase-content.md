@@ -105,6 +105,14 @@ The Switch route uses the shared published background scenarios and supporting C
 required compact surface is absent from `p-react`, it must be modeled by the framework rather
 than recreated with route CSS.
 
+## Outline backgrounds
+
+The [TextField](../../app/text-field/page.tsx) and [Select](../../app/select/SelectShowcase.tsx)
+routes compare Standard and Alt directly on the selected canvas. The [comparison](../../components/ShowcaseBackground/OutlineBackgroundComparison.tsx)
+uses the published Outline control (`e3`) classes for Neutral Medium on that surface. It appears
+only when both recipes are present and distinct. The two examples are independent and leave other
+modes and controls unchanged.
+
 ## Tabs inspection
 
 The [Tabs index](../../app/tabs/ShowcaseTabs.tsx) follows the preset recommendation.

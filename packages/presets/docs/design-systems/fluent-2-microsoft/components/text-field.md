@@ -1,6 +1,8 @@
 # Fluent TextField Evidence
 
-Scope: Light and Dark, `onSubtle`, medium emphasis; default and Teams segments. Inspected 2026-09-27.
+The original inspection covered Light and Dark, `onSubtle`, medium emphasis and both
+segments on 2026-09-27. The current [Light Outline pair](#light-outline-color-variants)
+supersedes the older transparent default in the historical notes below.
 
 ## Sources
 
@@ -34,6 +36,41 @@ Figma heights are 24/32/40 px, radius 4 px, text 12/14/16 px. Medium horizontal 
 12 px (10 px wrapper plus 2 px text lane). Underline is transparent with a 1 px accessible
 neutral line; Focus uses the Brand compound stroke and a 2 px line. Outline also has a separate
 bottom line; Filled has a bottom focus line. Kiskadee retains its existing focus mechanisms.
+
+## Light Outline color variants
+
+**Kiskadee extension.** The Outline examples in the Kiskadee sandbox (FL11) motivated
+using the same Rest fill for TextField and [Select](select.md#shared-recipes). The pair
+follows the [filled and unfilled convention](../../../definitions/surface-and-contour-composition.md#unfilled-and-filled-variants)
+of Button Low and Card Lowest. Both fields keep their existing `standard` structural variant,
+`outline` mode and Medium emphasis. Error and Warning retain their semantic contours,
+indicators and messages under both color variants.
+
+The [shared field recipe](../../../../src/presets/fluent-2-microsoft/components/field-visual-recipe.ts)
+maps the two Light treatments for Microsoft and Teams. Fluent Input Outline Medium
+(`9115:8630`) supplies the anatomy. [Dropdown Outline and Transparent](select.md#solid-outline-surface--2026-10-30)
+supply the reference for opaque and clear fills. Kiskadee chooses the palette axis
+and the calibrated near-white surface.
+
+| Color variant | Reference | Light `e3.boxColor` Rest | Produced surface |
+| --- | --- | --- | --- |
+| Standard | Neutral Background 1, White `#ffffff` | `exact card.neutral L1`, evidence `component.card`, `n.black.v1` → `#fbfbfb` (Delta E OK 0.0119) | onSubtle |
+| Alternative | Transparent, White at 0% opacity | `cap primitive.black.v1 light` at 0%, L0 → `#ffffff00` | Inherit |
+
+On subtle surfaces Alt replaces only the fill state map. On vivid surfaces Standard uses
+the same internal treatment as onSubtle, including the input `e4`, placeholder, contour
+and focus line `e6`. Alt keeps the existing [onVivid](#on-vivid-light-and-dark-2026-09-28)
+white-alpha contours and lighter brand focus. Its input uses the same Light neutral
+`subtle` reference at offset zero (L4, `#ededed`) as the [Select value](select.md#review-corrections-geometry-and-placeholder-paint)
+to retain contrast through the Hover overlay. External labels `e2` / `e7`
+and message `e5` continue to consume the host surface. The region `e8` and passive
+content `e9` / `e10` follow their actual surface, preserving the independent region emphasis.
+
+The [shared Hover recipe](#canonical-neutral-outlined-controls-2026-09-28) uses the
+solid treatment for Standard and the host treatment for Alt. Focus, Pressed, Disabled
+and Read-only explicitly restore each variant's Rest fill to suppress simultaneous
+Hover. Only Neutral authors terminal states. Dark and Darker keep transparent Outline
+and no Alt. Underline, Borderless and Floating recipes are unchanged.
 
 ## Internal content and action composition (2026-10-18)
 
@@ -97,8 +134,9 @@ to the existing transparent physical cap. All palettes contain Rest only; no new
 read-only, hover, focus or pressed paint is authored. The n.black.v1 asset and its provenance
 remain unchanged.
 
-Each mode publishes two independent optional surface maps. contentSurfaceContext still describes
-the shell: Outline/Underline inherit, while Borderless/Notched/Inside produce onSubtle.
+Each mode publishes two independent optional surface maps. contentSurfaceContext describes
+the shell. Light Standard Outline, Borderless, Notched and Inside produce onSubtle.
+Light Alt Outline, Dark and Darker Outline and all Underline recipes inherit.
 contentRegionSurfaceContext describes each region: Lowest inherits its consumed shell context;
 Medium produces onSubtle. Both maps cover medium field emphasis or Lowest/Medium region emphasis
 as applicable, all validation intents, both segments and Light/Dark/Darker. A Provider inside each
@@ -198,7 +236,7 @@ use `primitive.black.v1`. Light and Dark are authored for onSubtle and onVivid; 
 | Appearance | Upstream relationship | Status | Decision |
 | --- | --- | --- | --- |
 | Standard / Underline, top or inline | Fluent Underline | Official adapted | Transparent shell, neutral bottom line, Brand focus |
-| Standard / Outline, top or inline | Fluent Outline | Official adapted | Default; Button Low Alt neutral transparent surface and contour retained on Focus, independent bottom line: 1 px at Rest, 2 px on Pressed/highlighted Focus; semantic contours stay 1 px |
+| Standard / Outline, top or inline | Fluent Outline | Official adapted | Light uses the [Standard and Alt fills](#light-outline-color-variants). The contour stays in place on Focus. The independent bottom line grows from 1 px to 2 px on Pressed/highlighted Focus. Semantic contours stay 1 px. |
 | Standard / Borderless, top or inline | Filled darker | Official adapted | Canonical Card neutral/medium fill; transparent neutral contour and indicator at Rest; bottom indicator on Pressed/Focus; semantic validation contour |
 | Floating / Notched | Material-derived Kiskadee composition | Kiskadee extension | Fluent colors/type/radius; white shell and existing notch |
 | Floating / Inside | Material-derived Kiskadee composition | Kiskadee extension | Fluent colors/type/radius; subtle fill and existing floating layout |
@@ -291,7 +329,7 @@ Status: Kiskadee extension, approved by the user. Windows Settings and Calculato
 supplied in this conversation establish the visual direction; the user's sampled Input bottom
 color `#cccccc` is a target, not a verified official Microsoft token. Button remains unchanged.
 
-- Standard Outline surface: physical light cap at alpha 0, matching Light Button Low Alt neutral.
+- The original transparent Outline surface now supplies Light Alternative, matching Light Button Low Alt neutral.
 - Outline contour: neutral Vivid reference (Black v1 L85, `#252525`) balanced against the
   physical white cap with target Delta E 0.06, using the existing Button color helper.
   This resolves to `#25252517`, matching Button low neutral. No Hover/Pressed/Focus contour
@@ -389,13 +427,14 @@ Status: **Kiskadee extension** approved from the Showcase comparison with Button
 not an upstream Input specification. Applies to Microsoft and Teams; Button is unchanged.
 This supersedes earlier notes deferring onVivid. Darker remains outside this change.
 
-- Outline keeps the transparent Button Low Alt surface and its physical-white contour: 30% in
+- Transparent Outline (now Light Alt and Dark Standard) keeps its physical-white contour at 30% in
   Light, 85% in Dark, consuming `FLUENT_BUTTON_ON_VIVID_RECIPE.low.borderAlpha`.
 - The bottom contour/e6 uses physical white 38% in Light (Button's existing bottom Rest),
   85% in Dark. Hover becomes opaque white. Focus/Pressed use primary Light `subtle +4`;
   the native bottom border resets to Rest under Focus/Pressed to suppress concurrent Hover.
-- External labels and transparent-shell input/placeholder use neutral Light `subtle +4`,
-  matching Button low's foreground recipe. Supporting text uses white 75%; disabled text
+- External labels, the native placeholder base and the Dark transparent-shell input use
+  neutral Light `subtle +4`, matching Button Low's foreground recipe. Light Outline Alt
+  uses offset zero for its input as described above. Supporting text uses white 75%. Disabled text
   uses Button's white 40%, terminal edges its Light disabled-contour alpha (7%). These are
   cap/reference locators, with no new primitive asset or exact-tone mapping.
 - Borderless retains canonical Card neutral medium (`card.neutral` L3/D3, evidence
@@ -427,9 +466,9 @@ For Microsoft and Teams, the Light/onSubtle neutral lower edge at Rest now uses 
 functional `textField.neutral` Vivid reference at offset 0 with 22.4% opacity. The approved
 [`n.black.v1` asset](../../../../src/presets/fluent-2-microsoft/colors/n.black.v1.ts)
 resolves Vivid to L85 (`#252525`). The alpha byte rounds to `39` in hexadecimal,
-yielding `#25252539`. A single pass over the Button Standard and Select Outline
-surface (`#fbfbfb`) approximates the previous opaque L12 (`#cbcbcb`). The transparent
-TextField Outline lets its actual host contribute to the edge.
+yielding `#25252539`. A single pass over the Button and field Standard
+surface (`#fbfbfb`) approximates the previous opaque L12 (`#cbcbcb`). With transparent
+Alt, the actual host contributes to the edge.
 
 - Outline Hover background consumes the existing Button neutral Low locator: exact
   `button.neutral` L2/D14 (`component.button`) onSubtle; physical white 8% in Light
@@ -438,8 +477,8 @@ TextField Outline lets its actual host contribute to the edge.
   (`component.text-field`). Dark field recipes retain D80/D90 for Rest/Hover.
   TextField onVivid retains physical white at 38%/100% in Light and 85%/100% in Dark.
   Button's separate onVivid overrides remain unchanged.
-- In Light/onSubtle, TextField Outline Focus/Pressed reset the hover fill and native
-  bottom edge to transparent Rest. This suppresses concurrent Hover and leaves e6
+- In Light/onSubtle, TextField Outline Focus/Pressed reset the hover fill to each
+  variant's Rest and the native lower edge to transparent. This suppresses concurrent Hover and leaves e6
   to paint the brand indicator.
 - Button retains its activation/focus policy and terminal states. Pending visibility is
   calculated from the new bottom Rest color. Other Button intents/emphases are unchanged.

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { compile } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   KiskadeeContext,
@@ -33,6 +34,50 @@ const view = (context = base, props: Partial<React.ComponentProps<typeof Select>
   </KiskadeeContext.Provider>
 );
 describe('Select presentation and unstyled fallback', () => {
+  it('separates the global inner stroke only on a focused Alt trigger exposed to vivid paint', () => {
+    const colors = { neutral: { m: 'field' } };
+    const e3 = { c: { v: { s: colors, a: colors }, s: { s: colors, a: colors } } };
+    const context = {
+      ...base,
+      classesMap: { select: { standard: { outline: { e3, e4: {}, e7: {} } } } }
+    };
+    const tree = (props: Partial<React.ComponentProps<typeof Select>>) =>
+      view(context, {
+        surfaceContext: 'onVivid',
+        intent: 'neutral-alt',
+        focusIndicator: 'inner',
+        focusRingColorSource: 'global',
+        ...props
+      });
+    const sheet = document.createElement('style');
+    const source = import.meta.url;
+    sheet.textContent = compile(new URL('./Select.structural.scss', source).pathname).css;
+    document.head.append(sheet);
+    try {
+      const result = render(tree({}));
+      const trigger = screen.getByRole('combobox');
+      const edge = () => getComputedStyle(trigger).outline;
+      expect(edge()).toBe('none');
+      fireEvent.focus(trigger);
+      fireEvent.keyDown(trigger, { key: 'Shift' });
+      expect(getComputedStyle(trigger).boxShadow).toContain('var(--k-focus-color)');
+      expect(edge()).toContain('var(--k-bdc)');
+      expect(edge()).toContain('var(--k-focus-offset)');
+      for (const props of [
+        { intent: 'neutral' },
+        { surfaceContext: 'onSubtle' },
+        { focusRingColorSource: 'component' },
+        { focusIndicator: 'outer' },
+        { focusIndicator: 'underline' }
+      ] as const) {
+        result.rerender(tree(props));
+        expect(edge()).toBe('none');
+      }
+    } finally {
+      sheet.remove();
+    }
+  });
+
   it('works without schema, Dropdown or icons and skips disabled options', () => {
     render(view());
     expect(screen.getByRole('combobox').className).toBe('');

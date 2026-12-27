@@ -27,7 +27,7 @@ provides sequential Previous/Next or loop controls.
 | Existing-value selection | Fluent Dropdown and Windows ComboBox links above | Official adapted | Behavior is supplied by Headless Select. |
 | Community SearchBox | `qdtPPQysSX0kHGGcDpEXzw`, `8995:7` | Not inspected | No measurements or behavior are inferred. |
 | Shared neutral control identity | Existing Button/TextField calibration; Card Low surface | Kiskadee extension | Explicitly selected visual adaptation, with solid Outline from 2026-10-30. |
-| Outline shell fill | Figma Dropdown `9159:2507`; official React Select/Dropdown sources | Official adapted | Opaque upstream shell, mapped to Kiskadee Card Low rather than exact Background 1. |
+| Outline shell fill | Figma Dropdown `9159:2507` and `9159:2515`, official React Select/Dropdown sources | Official adapted | Opaque and clear surface references. The Light Standard/Alt mapping is a Kiskadee extension. |
 | Sequential navigation and dividers | User-approved Select refinement, 2026-09-29 | Kiskadee extension | No official Fluent sequential-control claim. |
 
 The approved source of contour and geometry calibration is the existing Kiskadee Fluent TextField
@@ -43,20 +43,34 @@ appearance naming.
 The Select schema declares its elements independently and only neutral intent, with no
 TextField validation or read-only states. Height is 24/32/40 for sm/md/lg.
 
-**Kiskadee extension.** The [shared neutral lower edge](text-field.md#canonical-neutral-outlined-controls-2026-09-28)
-uses neutral Vivid at 22.4% opacity in Light. Outline resolves this recipe against
-its own solid Card Low surface in both ambient contexts, including onVivid.
-This applies to Microsoft and Teams. The native `e3` lower border stays transparent
+**Kiskadee extension.** The [Light Outline color variants](text-field.md#light-outline-color-variants)
+use the same fill mapping as TextField in Microsoft and Teams. The default Standard
+control owns the opaque Card Low surface below. Alternative paints the light cap
+of `primitive.black.v1` at 0% (`#ffffff00`) and forwards the host context. Both
+use the existing `standard` structural variant and `outline` mode. Neither the popup
+nor the trigger owns the control fill.
+
+The [shared neutral lower edge](text-field.md#canonical-neutral-outlined-controls-2026-09-28)
+uses neutral Vivid at 22.4% opacity in Light Standard and onSubtle Alt.
+The native `e3` lower border in these recipes stays transparent
 during ordinary interaction. When only the shell is hovered, the translucent line
 blends with the Hover fill without a second stroke underneath. The `e7` indicator
 retains its own opaque L22 Hover recipe and brand Focus and Pressed colors.
 The independent `e12` step dividers continue to use the separator profile.
 
-Outline has the neutral contour and solid Card Low Rest surface; hover uses Button's calibrated
-neutral fill. Underline retains only the lower delimitation. Borderless uses its existing canonical
-Card neutral fill. Focus changes e7 color and height; lateral controls retain individual focus
-rings. Rest-equal focus/pressed resets intentionally suppress Outline hover paint. Outline's
-surface now differs from the unchanged transparent TextField Outline.
+Light onVivid Alt follows the transparent TextField interaction recipe. The value,
+chevron and sequential controls share the Outline input's `textField.neutral` Light
+`subtle` reference at offset zero (L4, `#ededed`). The previous offset of +4
+left the value below 4.5:1 when Hover lightened the Card behind the control.
+The shell and individual step Hover fills use the light cap at 8%. All three focus
+hosts use `primary.subtle +4`. External label and message follow the ambient surface
+in both variants. The bottom indicator retains its focus geometry and the lateral
+controls keep their individual focus rings. On `e3`, Focus, Pressed and Disabled
+restore the respective Outline Rest fill when Hover is also active. Only outer
+focus projects Focus on `e3`. With the default underline, the shell can stay
+hovered while the trigger's focus line is visible. Focus and Pressed on `e3`
+reset the white Hover edge to its 38% Rest opacity on vivid Alt. The transparent
+Disabled resets on `e4` and `e8` / `e9` suppress inner Focus and step Hover respectively.
 
 Light, Dark and Darker publish onSubtle and onVivid. Darker uses the existing Button black-surface
 contour calibration and Card low D2 surface. It retains Dark text, disabled and indicator contrast
@@ -67,7 +81,7 @@ foreground colors for their own fill, while external label/message follow the su
 
 Status: **Kiskadee extension**, approved together with [Button Low](button.md#solid-low-control-surface--2026-10-30).
 The [2026-10-31 Light/onVivid Button refinement](button.md#canonical-light-onvivid-hierarchy--2026-10-31)
-does not change this Select recipe: Outline retains its solid surface in both contexts.
+leaves the Standard Select Outline surface solid in both contexts.
 The official React Select and Dropdown outlined roots use solid `colorNeutralBackground1`
 (Light `#ffffff`, Dark `#292929`); Dropdown's internal trigger remains transparent because its
 root already owns the surface. This distinction is retained in Kiskadee: e3 owns the Outline
@@ -90,13 +104,12 @@ from the unchanged approved `colors/n.black.v1.ts` asset. The near-white Light f
 calibrated adaptation, not the official physical white token. No new tonal asset or literal schema
 color is introduced.
 
-Outline's value, placeholder, chevron and sequential controls use foregrounds and interaction
+Standard Outline's value, placeholder, chevron and sequential controls use foregrounds and interaction
 paint appropriate to their own solid surface, including when the surrounding context is onVivid.
-External label/message colors retain the ambient context. Outline Hover remains an opaque neutral
-fill; Focus/Pressed and Disabled restore the solid Rest fill so simultaneous Hover cannot expose
-the old transparent background. Disabled content/contour keep their terminal treatment.
-Underline, Borderless and TextField retain their existing recipes; no Select emphasis API or
-additional appearance is introduced.
+External label/message colors retain the ambient context. Standard Outline Hover remains an
+opaque neutral fill. The shell resets above restore its solid Rest fill. Disabled content and
+contour keep their terminal treatment.
+Dark and Darker retain this Standard recipe only. Underline and Borderless are unchanged.
 
 ## Unified sequential composition (2026-09-28)
 
@@ -145,6 +158,14 @@ contract and does not change the chosen color. All three hosts use the existing
 brand identities. No additional focus-color field, primitive family, or literal color is introduced.
 The Rest/hover bottom colors keep their documented shared neutral-control provenance.
 
+For Light Outline Alt over a vivid host, the **global inner** presentation keeps
+the global black stroke on e4. Its inside edge uses the existing e4 Focus color
+at the global offset width (1 px). This Kiskadee adaptation separates the stroke
+from the exposed Card without changing the transparent fill. The light edge
+contrasts by at least 15:1 with black and 4.33:1 with the adjacent fill across
+both segments' Primary and Primary Complementary Highest surfaces at Rest and Hover.
+Component-colored focus, Outer and Underline keep their original presentation.
+
 Optional e12 is one decorative divider recipe instantiated at both seams between Previous,
 trigger and Next. It consumes the existing `global.separators.profiles.subtle` thickness and paint;
 its 16/24/32 extent leaves an 8px difference from the 24/32/40 control height. The dividers are
@@ -160,9 +181,8 @@ The current Showcase controls use `showDividers={false}`, so they do not render 
 Value, placeholder, chevron and step-control foregrounds already follow the solid interior surface.
 
 Focused schema tests check mode focus policy, independently authored focus hosts, divider publication,
-all themes/segments/surface contexts, and the contour relationships with the unchanged TextField
-recipe. Outline's approved solid fill is checked separately from TextField's transparent fill. Artifact and rendered verification belongs
-to the implementation handoff. Official sequential Select geometry and the supplied SearchBox
+all themes/segments/surface contexts, and Light Outline fill, foreground and contour relationships
+with TextField in Standard and Alt. Official sequential Select geometry and the supplied SearchBox
 node remain uninspected upstream; these adaptations retain their **Kiskadee extension** status.
 
 ## Review corrections: geometry and placeholder paint
@@ -172,7 +192,10 @@ padding sides in every mode. This relocates the existing adapter appearance into
 an explicit **Kiskadee extension**, not newly verified official geometry. The Builder publishes tokens
 rather than DOM margin/padding, and the visual adapter supplies them to Headless positioning.
 
-Placeholder e11 now authors `color-mix(in srgb, <existing resolved color> 62%, transparent)` for Rest
-and Disabled. This moves the previous 0.62 structural opacity into preset-owned paint and preserves
-existing alpha multiplicatively, including translucent disabled foregrounds. Base color provenance,
-themes, segments and surface mappings are unchanged. TextField is not changed by this relocation.
+Placeholder e11 normally authors `color-mix(in srgb, <existing resolved color> 62%, transparent)`
+for Rest and Disabled. This preserves existing alpha multiplicatively, including translucent
+disabled foregrounds. The enabled Light Outline Alt placeholder on vivid surfaces uses the
+`primitive.black.v1` light cap at 85% instead. This **Kiskadee extension** keeps the text
+legible through the white Hover overlay. Over Primary Highest in Microsoft and Teams
+respectively, Hover contrast is 4.83:1 and 4.94:1 for the placeholder and 5.13:1 and
+5.22:1 for the value. The TextField native placeholder retains its own opacity.

@@ -2,6 +2,7 @@
 
 import {
   type ClassNameByElementJSON,
+  type ColorVariant,
   type ComponentSize,
   stateActivator as cn,
   type RadiusMode,
@@ -22,6 +23,10 @@ import {
   resolveRadiusClassName,
   resolveSchemaElementClassName
 } from '../../shared/class-resolution/classNames.ts';
+import {
+  type FieldIntentValue,
+  resolveFieldPaint
+} from '../../shared/class-resolution/regionPaint.ts';
 import { useComponentScale } from '../../shared/contexts/DensityContext.tsx';
 import { useEssentialIcon } from '../../shared/contexts/EssentialIconContext.tsx';
 import { useKiskadee } from '../../shared/contexts/KiskadeeContext.tsx';
@@ -43,6 +48,8 @@ export type SelectProps = Omit<HeadlessSelectProps, 'children' | 'classNames'> &
     label?: ReactNode;
     message?: ReactNode;
     mode?: SelectMode;
+    /** Request neutral-alt for the preset's alternative neutral paint. */
+    intent?: FieldIntentValue<'neutral'>;
     size?: ComponentSize;
     radius?: RadiusMode;
     surfaceContext?: SurfaceContext;
@@ -162,6 +169,7 @@ function SelectList({
 
 type SelectControlProps = {
   surfaceContext: SurfaceContext;
+  colorVariant: ColorVariant;
   regions?: SurfaceRegions;
   cls: (key: SelectElementName) => string | undefined;
   styled: boolean;
@@ -179,6 +187,7 @@ type SelectControlProps = {
 
 function SelectControl({
   surfaceContext,
+  colorVariant,
   regions,
   cls,
   styled,
@@ -201,12 +210,15 @@ function SelectControl({
     segment,
     theme,
     surfaceContext,
+    colorVariant,
     intent: 'neutral',
     emphasis: 'medium' as const,
     selected: state.hasSelection,
     disabled
   };
   const controlSurface = resolveRegionSurface(regions?.e3, control);
+  const exposedVividControl =
+    colorVariant === 'alternative' && surfaceContext === 'onVivid' && controlSurface === 'onVivid';
   const valueSurface =
     styled && regions
       ? resolveRegionSurface(regions.e4, {
@@ -276,6 +288,7 @@ function SelectControl({
           onPointerDown={() => setFocusVisible(false)}
           className={joinClassNames(
             cls('e4'),
+            styled && exposedVividControl ? 'k-sel-e4a' : '',
             styled ? interactive : '',
             selectionClass,
             styled && projectedFocus ? cn.focus : '',
@@ -349,6 +362,7 @@ export function Select({
   label,
   message,
   mode: modeProp,
+  intent = 'neutral',
   size,
   radius: radiusProp,
   surfaceContext: surfaceProp,
@@ -379,6 +393,12 @@ export function Select({
   const radius = radiusProp ?? context.global?.radius ?? 'rounded';
   const surfaceContext = surfaceProp ?? inheritedSurface;
   const elements = map.classMap?.standard?.[mode];
+  const { colorVariant } = resolveFieldPaint<'neutral'>(
+    elements?.e3,
+    surfaceContext,
+    intent,
+    'medium'
+  );
   const styled =
     Boolean(elements) &&
     !map.pending &&
@@ -407,6 +427,7 @@ export function Select({
         ? resolveSchemaElementClassName(elements?.[key], {
             scale,
             surfaceContext,
+            colorVariant,
             intent: 'neutral',
             emphasis: 'medium'
           })
@@ -450,6 +471,7 @@ export function Select({
       <SelectControl
         regions={getSurfaceRegions(artifact.currentArtifact, 'standard', mode)}
         surfaceContext={surfaceContext}
+        colorVariant={colorVariant}
         cls={cls}
         styled={styled}
         elements={elements}

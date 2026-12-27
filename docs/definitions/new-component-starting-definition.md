@@ -17,6 +17,23 @@ This definition is cross-package because a new component can touch `packages/hea
 Package-specific implementation details should stay local when they are only local, but the starting
 recipe belongs here.
 
+## Referring to OpenPencil studies
+
+Use the external `Kiskadee Sandbox.fig` to compare concepts for new and existing components.
+Keep one page per preset and keep the original kit separate. Identify Kiskadee extensions and
+record the source of any kit examples. A study can remain open for discussion or be rejected.
+
+Give each top-level frame or component set a stable code followed by its descriptive name.
+For example, refer to section 03 of `FL15 · Select · Espaçamento das setas` as `FL15, section 03`.
+
+- Choose two uppercase letters derived from the page name, unique within the sandbox.
+  Use `FL` for Fluent 2 and `GU` for Guia.
+- Number blocks on each page from 1 to 99 without leading zeros. After `FL9` comes `FL10`.
+  Keep existing section numbers inside a block.
+- Put the code first in the layer name and show it in the heading of standalone studies.
+  Keep the code when moving, renaming or rejecting a block. Give a separate alternative
+  the next unused number and preserve the previous proposal for comparison.
+
 ## Required Starting Decisions
 
 Before implementation starts, decide and record:

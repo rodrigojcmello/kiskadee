@@ -1,5 +1,33 @@
 # TextField Structural Color Contract
 
+## Outline backgrounds
+
+The [color variant](../../../../../core/docs/definitions/color-variants.md) applies to the existing
+control. A plain intent or an omitted intent requests Standard. Append `-alt` to a supported
+intent to request Alternative. Fluent 2 Microsoft Light gives Standard Outline a near-white
+fill and Alt a transparent fill at rest. The label and message still sit on the surrounding
+surface. A mode, theme or surface without the requested shell recipe keeps Standard.
+When an Alt shell or content region changes the surface, each nested slot uses Alt only
+where that surface publishes it. A Standard-only region keeps its own paint and context
+without changing the shell's variant.
+
+```tsx
+<TextFieldStandardOutline label="Project" />
+<TextFieldStandardOutline label="Project" intent="neutral-alt" />
+<TextFieldStandardOutline
+  label="Email"
+  intent="error-alt"
+  validationStatus="error"
+  message="Enter a valid email address."
+/>
+```
+
+The [intent precedence](../../../../../core/docs/definitions/text-field-intents.md) still applies.
+Explicit `intent` takes visual precedence over `validationStatus`. To follow changing validation
+in Alt, choose `neutral-alt`, `error-alt` or `warning-alt` from the current status and pass
+the status separately for semantics. Disabled and read-only fields select the neutral intent,
+retaining Alt where available. The suffix changes neither validation nor emphasis.
+
 ## Placeholder Color
 
 TextField separates the three textual color roles across existing schema elements:

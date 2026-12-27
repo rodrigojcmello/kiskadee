@@ -1,4 +1,4 @@
-import { validateSchemaComponentContracts } from '@kiskadee/core';
+import { resolveColorVariantPalette, validateSchemaComponentContracts } from '@kiskadee/core';
 import { expect, it } from 'vitest';
 import { schema } from '../fluent-2-microsoft.schema.ts';
 
@@ -60,7 +60,7 @@ it('publishes independent Select elements across modes, themes and segments', ()
   }
 });
 
-it('pairs solid Outline surfaces with their own interior colors in both ambient contexts', () => {
+it('pairs solid Standard Outline surfaces with their own interior colors in both ambient contexts', () => {
   const elements = select.variants.standard.modes.outline!.elements;
   const underline = select.variants.standard.modes.underline!.elements;
   const field = schema.components.textField!.variants!.standard!.modes.outline!.elements;
@@ -94,6 +94,69 @@ it('pairs solid Outline surfaces with their own interior colors in both ambient 
           elements[interior]!.palettes![segment]![theme]!.onSubtle!.standard
         );
     }
+});
+
+it('keeps Light Outline fill, foreground and interaction ink aligned across fields', () => {
+  const selectSlots = select.variants.standard.modes.outline!.elements;
+  const fieldSlots = schema.components.textField!.variants!.standard!.modes.outline!.elements;
+  for (const segment of ['default', 'teams'] as const) {
+    for (const context of ['onSubtle', 'onVivid'] as const) {
+      const selectPaint = selectSlots.e3!.palettes![segment]!.light![context]!;
+      const inputPaint = fieldSlots.e3!.palettes![segment]!.light![context]!;
+      for (const variant of ['standard', 'alternative'] as const) {
+        const control = resolveColorVariantPalette(selectPaint, variant);
+        const input = resolveColorVariantPalette(inputPaint, variant);
+        const fill = control.boxColor!.neutral!.medium!;
+        expect(fill.rest).toBe(variant === 'standard' ? '#fbfbfb' : '#ffffff00');
+        expect(fill.hover).not.toBe(fill.rest);
+        for (const state of ['focus', 'pressed', 'disabled'] as const) {
+          expect(fill[state]).toBe(fill.rest);
+        }
+        for (const intent of ['neutral', 'error', 'warning'] as const) {
+          const inputFill = input.boxColor![intent]!.medium!;
+          expect(inputFill.rest).toBe(fill.rest);
+          for (const state of ['focus', 'pressed', 'hover'] as const) {
+            expect(inputFill[state]).toEqual({ ref: fill[state] });
+          }
+          if (intent === 'neutral') {
+            expect(inputFill.disabled).toEqual({ ref: fill.rest });
+            expect(inputFill.readOnly).toEqual(inputFill.disabled);
+            expect(input.borderColor!.neutral!.medium!.rest).toBe(
+              control.borderColor!.neutral!.medium!.rest
+            );
+          } else {
+            expect(input.borderColor![intent]).toEqual(inputPaint.standard.borderColor![intent]);
+            expect(input.borderBottomColor![intent]).toEqual(
+              inputPaint.standard.borderBottomColor![intent]
+            );
+          }
+        }
+        const inputInk = resolveColorVariantPalette(
+          fieldSlots.e4!.palettes![segment]!.light![context]!,
+          variant
+        ).textColor!.neutral!.medium!;
+        for (const slot of ['e5', 'e6', 'e8', 'e9'] as const) {
+          const ink = resolveColorVariantPalette(
+            selectSlots[slot]!.palettes![segment]!.light![context]!,
+            variant
+          ).textColor!.neutral!.medium!;
+          expect(ink.rest).toBe(inputInk.rest);
+          expect(paint(ink.disabled)).toBe(paint(inputInk.disabled));
+        }
+        const line = resolveColorVariantPalette(
+          fieldSlots.e6!.palettes![segment]!.light![context]!,
+          variant
+        ).boxColor!.neutral!.medium!;
+        const selectLine = resolveColorVariantPalette(
+          selectSlots.e7!.palettes![segment]!.light![context]!,
+          variant
+        ).boxColor!.neutral!.medium!;
+        expect(line.rest).toBe(selectLine.rest);
+        expect(line.focus).toEqual(selectLine.focus);
+        expect(selectLine.focus).toEqual({ ref: control.borderColor!.neutral!.medium!.focus });
+      }
+    }
+  }
 });
 
 it('pairs disabled Borderless content with its own fill on vivid surfaces', () => {
@@ -180,11 +243,18 @@ it('owns placeholder attenuation and anchored geometry in every mode', () => {
     for (const segment of Object.values(mode!.elements.e11!.palettes!))
       for (const theme of Object.values(segment!))
         for (const context of Object.values(theme!)) {
-          const colors = context!.standard.textColor!.neutral!.medium!;
-          expect(colors.rest).toMatch(/^color-mix\(in srgb, .+ 62%, transparent\)$/);
-          const disabled =
-            typeof colors.disabled === 'object' ? colors.disabled.ref : colors.disabled;
-          expect(disabled).toMatch(/^color-mix\(in srgb, .+ 62%, transparent\)$/);
+          for (const palette of Object.values(context!)) {
+            const colors = palette.textColor!.neutral!.medium!;
+            if (
+              mode === recipe.variants.standard.modes.outline &&
+              palette === segment!.light?.onVivid?.alternative
+            ) {
+              expect(colors.rest).toBe('#ffffffd9');
+            } else {
+              expect(colors.rest).toMatch(/^color-mix\(in srgb, .+ 62%, transparent\)$/);
+            }
+            expect(paint(colors.disabled)).toMatch(/^color-mix\(in srgb, .+ 62%, transparent\)$/);
+          }
         }
   }
 });

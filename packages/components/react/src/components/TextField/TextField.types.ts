@@ -18,6 +18,7 @@ import type {
   TextFieldRootProps as HeadlessTextFieldRootProps
 } from '@kiskadee/react-headless';
 import type { ReactNode, Ref } from 'react';
+import type { FieldIntentValue } from '../../shared/class-resolution/regionPaint.ts';
 
 export type TextFieldElementName =
   | 'e1'
@@ -100,7 +101,8 @@ export type TextFieldProps = Omit<
   visibilityToggle?: TextFieldVisibilityToggle;
   size?: ComponentSize;
   emphasis?: ComponentEmphasis;
-  intent?: TextFieldIntent;
+  /** Append -alt to request the preset's alternative colors for the same intent. */
+  intent?: FieldIntentValue<TextFieldIntent>;
   validationStatus?: TextFieldValidationStatus;
   /** Border radius mode. Uses schema radius scales for square, rounded, and pill. */
   radius?: RadiusMode;

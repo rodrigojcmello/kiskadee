@@ -1,7 +1,8 @@
 # Code Review
 
-**Review status — two open Fluent Light contrast findings.** The six earlier findings
-remain resolved. The affected package suites and type checks still have baseline failures.
+**Review status — three Outline findings resolved.** The two Select contrast issues
+and the TextField region fallback are fixed. The report stays open for the earlier
+Tabs contrast decisions and the outstanding baseline test and type-check failures.
 
 ## Change Context
 
@@ -123,6 +124,20 @@ remain resolved. The affected package suites and type checks still have baseline
 - Motivation: Compare stronger and softer selections without shifting the library when changing variants.
 - Delivered: Preserved Segmented. Box now uses emphasis for selection and Alt for inactive paint. Bridge pairs the selected shell and panel through existing Container colors, with lighter selections on vivid Light hosts. The persistent preview selector disables itself with fewer than two available levels, superseding the conditional toolbar above. Updated evidence, Showcase guidance, surface maps and tests.
 - Validation: 858 scoped tests and 11 tonal checks passed, along with all ten surface checks, Web build and sync, Showcase type checking and scoped Biome. Compared generated paint with the preceding snapshot. All 120 Hover and 128 Pressed audit matches were intentional selected resets. Chromium covered five Fluent variants, local and sidebar emphasis, Bridge panels across both segments and three themes, narrow screens and the disabled Material 3 toolbar. Presets and Web Builder retain the same 10 and 8 type diagnostics as 4003cd75. Earlier unrelated failures were not rerun.
+
+### Shared form field indicators — design guidance
+
+- Request: Document field review and option references before implementing the dots.
+- Motivation: Help people find changed values without losing the initial comparison after a save.
+- Delivered: Added [Form field indicators](docs/definitions/form-field-indicators.md) and linked it from the state indicator contract. Covered opt-in use, precedence, form examples, accessibility, reference badges, rejected proposals and adoption beyond TextField and Select. FL27's subdued contour is future Low emphasis. No indicator behavior shipped.
+- Validation: Checked relative links, anchors and whitespace.
+
+### KIS-127 — Fluent 2 Light Outline backgrounds
+
+- Request: Extend the TextField alignment to Select before the separate indicator work.
+- Motivation: Keep the choice of a solid or transparent background independent of validation prominence.
+- Delivered: Both Light segments publish solid Standard and transparent Alternative at rest on subtle and vivid surfaces. React resolves qualified intents against the mode's e3 and propagates the variant through nested surfaces. Added local Showcase comparisons, regression tests, refreshed surface contexts and updated preset evidence. No Schema contract changes, new Low recipes or dots.
+- Validation: 1,083 scoped tests and 11 tonal checks passed. All ten surface maps, Web build and sync, React production build, Showcase type check, scoped Biome and whitespace checks passed. Compared 32 Outline coordinates and confirmed unchanged other modes, themes and components. Audited 122 Light Outline Rest-equal overrides against competing states. Chromium covered both routes at 1500 and 390 px, both segments, canvas backgrounds, focus, hover, typing, selection and unsupported presentations. Title metadata is empty on these routes. The favicon returned 404 and changing segment on a vivid surface logged a Button palette warning. Full package type checks still show 109 React, 8 Web Builder and 9 Presets diagnostics compared with 109, 8 and 10 before this work. Prior unrelated suite failures and Tabs findings below were outside this validation.
 
 ## Scope
 
@@ -410,3 +425,131 @@ Both findings use the [WCAG non-text contrast criterion](https://www.w3.org/WAI/
 - Compared the alternatives in an isolated browser session only. No product changes.
   All 102 focused tests and ten surface checks passed. The wider baseline failures
   above were not rerun.
+
+## Follow-up Review — Fluent Outline field backgrounds
+
+### Scope
+
+- Reviewed the 28 files changed against `e1f76262` on 2026-12-27, including three
+  staged additions and 25 unstaged modifications. No non-ignored untracked files
+  were present.
+- Covered the new form-indicator guidance, Fluent Light Outline variants, React
+  resolution and nested surfaces, generated handoff, and Showcase examples.
+
+### Governance Review
+
+- Applied the project governance, composition strategies, preset evidence, color
+  and interaction-state workflows. Outline remains a structural mode. Presets
+  author Standard and Alternative on the shared color-variant axis, keeping
+  validation intent and emphasis separate.
+- Surface Builder derives the nested contexts. Web Builder publishes effective
+  classes with inherited Alternative leaves. React selects one variant from the
+  control shell and passes it to the regional resolver. Showcase consumes the shell
+  classes to decide whether to show its comparison. The new findings concern actual
+  paint on supported surfaces. No responsibility-boundary violation was found.
+- The form-indicator definition assigns comparison and persistence references to the
+  form owner. It documents future adoption without adding runtime behavior.
+
+### Findings
+
+#### 1. [P2, resolved] Keep Select Outline Alt text legible over the vivid Hover fill
+
+`packages/presets/src/presets/fluent-2-microsoft/components/select.schema.ts:56`
+
+On a Fluent Light Primary Highest Card, an enabled `mode="outline"` Select with
+`intent="neutral-alt"` keeps its selected value at `#dbdbdb`. Hover without focus
+or press adds the emitted `#ffffff14` layer. In Default and Teams, contrast drops
+from 5.15:1 and 5.36:1 at Rest to 4.34:1 and 4.42:1 on Hover. The unselected
+placeholder in this new Alt recipe is also below 4.5:1 at Rest, at approximately
+2.92:1 and 3.09:1. Check the selected value and the empty placeholder against
+their composited backgrounds when adjusting the recipe.
+[WCAG 2.2 text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+
+**Correction.** The Light onVivid Outline Alt value now shares the neutral Light
+Subtle foreground at offset zero with the TextField input. The enabled Select
+placeholder uses the light cap at 85%. On the same Default and Teams Cards,
+the Hover ratios are now 5.13:1 and 5.22:1 for the value and 4.83:1 and 4.94:1
+for the placeholder. Disabled opacity, the transparent fill and the Hover layer
+are unchanged. The regression test composites both Rest and Hover on Primary
+and Primary Complementary Highest in each segment.
+
+#### 2. [P2, resolved] Keep the global inner focus ring visible on Select Outline Alt
+
+- `packages/presets/src/presets/fluent-2-microsoft/components/select.schema.ts:205`
+- `packages/components/react/src/components/Select/Select.structural.scss:60`
+
+A Fluent Light Outline Select inside a Primary Highest Card supports
+`focusIndicator="inner"` and `focusRingColorSource="global"`. In Alt the shell
+stays transparent on focus, and the inset stroke inherits global black. It reaches
+2.94:1 over Default `#0059a1` and 2.83:1 over Teams `#494ca1`. The solid Standard
+shell reaches 20.29:1 with the same focus options. Preserve a focus indicator that
+reaches at least 3:1 when transparent paint exposes these supported host colors.
+[WCAG 2.2 non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+
+**Correction.** The global inner stroke remains black. For an Alt control that
+keeps a vivid host vivid, the trigger now paints a 1 px inside edge in its existing
+Focus color at the Fluent offset. The black stroke contrasts with this adjacent
+edge by at least 15:1. The edge contrasts with the tested host fills by at least
+4.33:1, including Hover. The original black-to-Card ratio itself has not changed.
+The React test compiles the structural stylesheet and checks the highlighted
+trigger, Standard, subtle surfaces, component color and the other focus modes.
+
+#### 3. [P2, resolved] Preserve TextField content colors across a surface change
+
+`packages/components/react/src/components/TextField/TextField.class-names.ts`
+and `TextField.runtime.tsx`
+
+When a preset published Alternative only on vivid surfaces, a nested region
+that switched to a Standard-only subtle surface could lose color classes. The
+shell's variant was used even for slots consuming a different surface. The
+adapter now resolves the frame and its icon and text against their respective
+surfaces. The parent retains the actual shell coordinate for the region lookup.
+Two regression cases cover both directions of the surface change.
+
+### Prior findings
+
+- Rechecked the earlier Fluent Light Tab recipes. Line and Dot Low still measure
+  1.77:1 and 1.80:1 on white, and Bridge Medium's black inner focus ring still
+  measures 2.94:1 and 2.83:1. These recipes are outside the current diff. The earlier
+  recheck records the accepted Low appearance and the separate Bridge decision.
+
+### Validation
+
+- Passed all 173 focused tests and 11 tonal-origin checks. All ten surface maps,
+  Showcase type checking, scoped Biome, Markdown link and anchor checks, and Git
+  whitespace checks passed.
+- The broader React, Presets, Surface Builder, Web Builder and Showcase run passed
+  1,949 of 1,954 tests. Reproduced the five failures on `e1f76262`: the Carbon,
+  iOS 27 and Material 3 `promoted-tonal-assets.test.ts` checks, Material's Fluent
+  component coverage test, and the Button `--k-bdr` structural fallback check.
+- Compared type checks against `e1f76262`. React and Web Builder retain 109 and 8
+  diagnostics, respectively. Presets has nine of its ten baseline diagnostics.
+  The edited Fluent Select test removed its previous `.ref` error. The earlier
+  44 Headless React diagnostics were outside this run.
+- Verified the Select Hover rules in the emitted CSS and calculated contrast using
+  the canonical Card surfaces and published colors. Browser rendering was outside
+  this review round.
+
+### Correction validation
+
+- Rechecked the complete working tree against `e1f76262` after correction (30 files,
+  including the same three staged additions). Presets still own the colors. React
+  composes the existing focus tokens and resolves published regional paint.
+  The Schema contract, Headless behavior and Tabs recipes are unchanged.
+- Passed 1,087 tests in 122 files across Fluent, both builders, field adapters,
+  shared resolution, surface contexts and Showcase. The tonal checks, all ten
+  surface maps, Web Builder generation and sync, React package build, Showcase
+  type check, scoped Biome, documentation links and whitespace checks passed.
+- Chromium exercised the local Showcase TextField and Select comparisons at
+  1500 x 920 and 390 x 844, including editing, selection, keyboard focus, Hover
+  and theme changes. A separate render of the built Select checked the global
+  inner stroke, placeholder, focus alternatives and sequential controls over
+  four vivid surfaces. The Showcase still logged a favicon 404 and an intermittent
+  onVivid palette warning during the multi-route run.
+- Reran the five previously failing test files (14 passed, 5 failed). The same
+  three tonal integrity checks, Material coverage check and Button fallback
+  register check failed as on `e1f76262`. The full broader run was not repeated.
+  Compared TypeScript results again with the recorded baseline. React still has
+  109 diagnostics, Web Builder 8 and Presets 9. No new diagnostics appeared.
+  The historical 44 Headless React diagnostics were not rechecked.
+- Both earlier Tabs contrast decisions remain open outside the field changes.

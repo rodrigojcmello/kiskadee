@@ -23,6 +23,7 @@ import {
 import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { OutlineBackgroundComparison } from '@/components/ShowcaseBackground/OutlineBackgroundComparison';
 import { ShowcaseExampleCard } from '@/components/ShowcaseBackground/ShowcaseExampleCard';
 import {
   ShowcaseContentSelectControl,
@@ -698,6 +699,17 @@ export default function TextFieldPage() {
           </form>
         </InteractiveSurface>
       </section>
+
+      <OutlineBackgroundComparison component="textField" className={s.section}>
+        {(props) => (
+          <TextFieldStandardOutline
+            {...props}
+            defaultValue="Odette"
+            radius={borderRadius}
+            focusRingColorSource={focusRingColorSourceOverride}
+          />
+        )}
+      </OutlineBackgroundComparison>
 
       <TextFieldAutocompleteExample />
 

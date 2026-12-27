@@ -1,4 +1,4 @@
-import { type KiskadeeTone, primitive } from '@kiskadee/core';
+import { type ElementPalettes, type KiskadeeTone, primitive } from '@kiskadee/core';
 import {
   absoluteCap,
   exactColor,
@@ -19,6 +19,29 @@ export const fieldSizes = (small: number, medium: number, large: number) => ({
   's:md:1': medium,
   's:lg:1': large
 });
+
+type FieldSlots<K extends string> = Partial<Record<K, { palettes?: ElementPalettes }>>;
+
+// The solid shell always owns a subtle interior. Only the clear shell consumes the vivid host.
+// Each component names its own interior slots. External labels and messages stay ambient.
+export function applyLightOutlineVariants<K extends string>(
+  elements: FieldSlots<'e3' | K>,
+  clearSubtle: FieldSlots<'e3'>,
+  clearVivid: FieldSlots<'e3' | K>,
+  interior: readonly K[]
+) {
+  const shell = elements.e3?.palettes?.default?.light;
+  const boxColor = clearSubtle.e3?.palettes?.default?.light?.onSubtle.standard.boxColor;
+  if (!shell || !boxColor) throw new Error('Missing Light Outline fill');
+  shell.onSubtle.alternative = { boxColor };
+  for (const key of ['e3', ...interior] as const) {
+    const light = elements[key]?.palettes?.default?.light;
+    const alternative = clearVivid[key]?.palettes?.default?.light?.onVivid?.standard;
+    if (!light || !alternative) throw new Error(`Missing Light Outline paint for ${key}`);
+    light.onVivid = { standard: light.onSubtle.standard, alternative };
+  }
+}
+
 // Authoring-only recipes: consumers retain independent schema elements and runtime behavior.
 export function createFieldVisualRecipe(
   c: Fluent2MicrosoftColorResolver,
@@ -47,6 +70,11 @@ export function createFieldVisualRecipe(
   const foreground = vivid
     ? c.resolve('default', 'l', referenceColor('textField.neutral', 'subtle', 4))
     : onSurfaceForeground;
+  // The transparent Light Outline interior must also contrast with its white Hover overlay.
+  const outlineForeground =
+    vivid && !dark
+      ? c.resolve('default', track, referenceColor('textField.neutral', 'subtle'))
+      : foreground;
   const lightCap = (alpha: number) =>
     c.resolve('default', track, absoluteCap(primitive('black', 'v1'), 'light', alpha));
   const brand = c.resolve(
@@ -79,6 +107,11 @@ export function createFieldVisualRecipe(
   // The indicator covers the native bottom edge. Avoid compositing its translucent ink twice.
   const outlineBottomBorder = !dark && !vivid ? transparent : outlineIndicator;
   const outlineIndicatorHover = neutralControl.bottom.hover;
+  const outlineSurface = c.resolve(
+    'default',
+    track,
+    exactColor('card.neutral', theme === 'light' ? 1 : theme === 'dark' ? 6 : 2, 'component.card')
+  );
   const borderlessSurface = c.resolve(
     'default',
     track,
@@ -95,14 +128,17 @@ export function createFieldVisualRecipe(
     neutral,
     transparent,
     white,
+    lightCap,
     onSurfaceForeground,
     foreground,
+    outlineForeground,
     brand,
     error,
     warning,
     disabledText,
     disabledStroke,
     outlineStroke,
+    outlineSurface,
     outlineBottomBorder,
     neutralControl,
     outlineIndicator,

@@ -1,3 +1,4 @@
+import { type ElementPalettes, resolveColorVariantPalette } from '@kiskadee/core';
 import { describe, expect, it } from 'vitest';
 import { readSurfaceCompanion } from '../../surface-companion.test-support.ts';
 import red from '../colors/r.red.v1.ts';
@@ -41,6 +42,35 @@ function compositeForeground(foreground: string, background: string) {
     })
     .join('')}`;
 }
+
+it('keeps Light Outline Alt legible over the vivid Card and canvas, including Hover', () => {
+  const select = schema.components.select!.variants.standard.modes.outline!.elements;
+  const input = field.variants.standard!.modes.outline!.elements.e4!;
+  for (const segment of ['default', 'teams'] as const) {
+    const hosts =
+      schema.components.container!.elements.e1.palettes[segment]!.light!.onSubtle.standard.boxColor;
+    const alt = (element: { palettes?: ElementPalettes<typeof segment> } | undefined) =>
+      resolveColorVariantPalette(element!.palettes![segment]!.light!.onVivid!, 'alternative');
+    const fill = alt(select.e3).boxColor!.neutral!.medium!;
+    const value = alt(select.e5).textColor!.neutral!.medium!.rest as string;
+    const placeholder = alt(select.e11).textColor!.neutral!.medium!.rest as string;
+    const edge = alt(select.e4).borderColor!.neutral!.medium!.focus as string;
+    const ring = schema.themeTokens!.palettes![segment]!.light!.focusColor as string;
+    expect(alt(input).textColor!.neutral!.medium!.rest).toBe(value);
+    expect(contrastRatio(ring, edge)).toBeGreaterThanOrEqual(3);
+    for (const host of [hosts.primary!.highest!, hosts.primaryComplementary!.highest!]) {
+      for (const surface of [fill.rest, fill.hover]) {
+        const background = compositeForeground(surface as string, host.rest as string);
+        for (const ink of [value, placeholder]) {
+          expect(
+            contrastRatio(compositeForeground(ink, background), background)
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(contrastRatio(edge, background)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  }
+});
 
 describe('Fluent TextField internal content', () => {
   it('keeps neutral informational icons legible and subdued on the inspected vivid backgrounds', () => {
@@ -198,15 +228,19 @@ describe('Fluent TextField internal content', () => {
         expect(mode.contentSurfaceContext).toBeUndefined();
         expect(mode.contentRegionSurfaceContext).toBeUndefined();
         const { e3, e8 } = fieldOutput.variants[variant].modes[modeName].regions;
-        const expected =
-          variant === 'standard' && modeName !== 'borderless' ? 'inherit' : 'onSubtle';
         for (const segment of ['default', 'teams'] as const) {
           for (const theme of ['light', 'dark', 'darker'] as const) {
+            const transparent =
+              modeName === 'underline' || (modeName === 'outline' && theme !== 'light');
             for (const context of ['onSubtle', 'onVivid'] as const) {
               for (const intent of ['neutral', 'error', 'warning'] as const) {
-                expect(e3.output[segment]![theme]![context]!.standard[intent]!.medium!.rest).toBe(
-                  expected
+                const output = e3.output[segment]![theme]![context]!;
+                expect(output.standard[intent]!.medium!.rest).toBe(
+                  transparent ? 'inherit' : 'onSubtle'
                 );
+                if (theme === 'light' && modeName === 'outline') {
+                  expect(output.alternative![intent]!.medium!.rest).toBe('inherit');
+                } else expect(output.alternative).toBeUndefined();
                 expect(e8.output[segment]![theme]![context]!.standard[intent]!.lowest!.rest).toBe(
                   'inherit'
                 );
@@ -366,21 +400,22 @@ describe('Fluent TextField canonical surfaces', () => {
       );
     }
   });
-  it('shares the Standard Low outline and stays transparent beside a filled Standard Low Button', () => {
+  it('shares both Button Low fills without changing the onSubtle contour', () => {
     for (const segment of ['default', 'teams'] as const) {
       const fieldPaint =
-        field.variants!.standard!.modes.outline!.elements.e3!.palettes![segment]!.light!.onSubtle!
-          .standard;
+        field.variants!.standard!.modes.outline!.elements.e3!.palettes![segment]!.light!.onSubtle!;
       const button = schema.components.button!.elements!.e1!.palettes![segment]!.light!.onSubtle!;
-      expect(fieldPaint.borderColor!.neutral!.medium!.rest).toEqual(
+      expect(fieldPaint.standard.borderColor!.neutral!.medium!.rest).toEqual(
         button.standard.borderColor!.neutral!.low!.rest
       );
-      expect(fieldPaint.boxColor!.neutral!.medium!.rest).toBe('#ffffff00');
-      expect(button.alternative!.boxColor!.neutral!.low!.rest).toBe('#ffffff00');
-      expect(button.standard.boxColor!.neutral!.low!.rest).toBe(
-        schema.components.container!.elements.e1.palettes![segment]!.light!.onSubtle.standard
-          .boxColor!.neutral!.low!.rest
-      );
+      for (const variant of ['standard', 'alternative'] as const) {
+        const paint = resolveColorVariantPalette(fieldPaint, variant);
+        expect(paint.borderColor).toEqual(fieldPaint.standard.borderColor);
+        expect(paint.borderBottomColor).toEqual(fieldPaint.standard.borderBottomColor);
+        expect(paint.boxColor!.neutral!.medium!.rest).toBe(
+          button[variant]!.boxColor!.neutral!.low!.rest
+        );
+      }
     }
   });
 });
@@ -485,11 +520,14 @@ it('publishes terminal visual states only under neutral', () => {
 });
 
 describe('Fluent TextField onVivid', () => {
-  it('preserves transparent surfaces and light contours on vivid backgrounds', () => {
+  it('preserves the transparent Outline recipe in Light Alt and Dark Standard', () => {
     const control = field.variants!.standard!.modes.outline!.elements.e3!;
     for (const segment of ['default', 'teams'] as const) {
       for (const theme of ['light', 'dark'] as const) {
-        const paint = control.palettes![segment]![theme]!.onVivid!.standard;
+        const paint = resolveColorVariantPalette(
+          control.palettes![segment]![theme]!.onVivid!,
+          theme === 'light' ? 'alternative' : 'standard'
+        );
         expect(paint.borderColor!.neutral!.medium!.rest).toBe(
           theme === 'light' ? '#ffffff4d' : '#ffffffd9'
         );
@@ -518,13 +556,18 @@ describe('Fluent TextField onVivid', () => {
   });
 });
 
-it('keeps external labels on vivid when floating labels use a filled surface', () => {
+it('keeps external Outline labels on vivid while the input follows its surface', () => {
   const standard = field.variants!.standard!.modes.outline!.elements;
   const floating = field.variants!.floating!.modes.inside!.elements;
   const color = (element: Pick<NonNullable<typeof standard.e2>, 'palettes'> | undefined) =>
     element!.palettes!.default!.light!.onVivid!.standard.textColor!.neutral!.medium!.rest;
-  expect(color(standard.e2)).toEqual(color(standard.e4));
-  expect(color(standard.e7)).toEqual(color(standard.e4));
+  expect(color(standard.e2)).not.toEqual(color(standard.e4));
+  expect(color(standard.e7)).toEqual(color(standard.e2));
+  expect(color(standard.e4)).toBe(color(floating.e2));
+  const altInput =
+    standard.e4!.palettes!.default!.light!.onVivid!.alternative!.textColor!.neutral!.medium!.rest;
+  expect(altInput).not.toBe(color(standard.e2));
+  expect(altInput).not.toBe(color(standard.e4));
   expect(color(floating.e2)).not.toEqual(color(standard.e2));
 });
 
@@ -533,10 +576,15 @@ it('preserves the transparent-field hover and bottom contours across themes and 
   for (const segment of ['default', 'teams'] as const) {
     for (const theme of ['light', 'dark'] as const) {
       for (const context of ['onSubtle', 'onVivid'] as const) {
-        const fieldPaint = fieldElements.e3!.palettes![segment]![theme]![context]!.standard;
-        const line =
-          fieldElements.e6!.palettes![segment]![theme]![context]!.standard.boxColor!.neutral!
-            .medium!;
+        const variant = theme === 'light' ? 'alternative' : 'standard';
+        const fieldPaint = resolveColorVariantPalette(
+          fieldElements.e3!.palettes![segment]![theme]![context]!,
+          variant
+        );
+        const line = resolveColorVariantPalette(
+          fieldElements.e6!.palettes![segment]![theme]![context]!,
+          variant
+        ).boxColor!.neutral!.medium!;
         const button =
           schema.components.button!.elements!.e1!.palettes![segment]![theme]![context]!.standard;
         // Transparent fields retain their ambient overlays; solid Low Buttons use their own fill.

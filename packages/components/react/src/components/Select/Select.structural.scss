@@ -62,6 +62,16 @@
 .k-sel-e3b:not(.-d):has(.k-sel-e4.-a.-f.-k):not(.k-sel-e3d) .k-sel-e4 { border-color: var(--k-focus-color); }
 
 /*
+ * element trigger modifier 'a' / e4a
+ * On an exposed vivid surface, line the inside of the global stroke with the
+ * trigger's focus ink. Keep the primary shadow independent of that optional ink.
+ */
+.k-sel-e3b:not(.k-sel-e3d):not(.-d) .k-sel-e4a.-a.-f.-k {
+  outline: calc(var(--k-focus-offset) * 1px) solid var(--k-bdc);
+  outline-offset: calc(-1 * (max(var(--k-bdw), var(--k-focus-width) * 1px) + var(--k-focus-offset) * 1px));
+}
+
+/*
  * element control modifier 'c' / e3c
  * Outer focus surrounds the common shell only when the trigger has highlighted focus.
  */

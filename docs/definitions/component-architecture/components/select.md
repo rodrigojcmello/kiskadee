@@ -17,6 +17,7 @@ The `6b5f50cb` move kept the Select source intact. Sequential navigation arrived
 
 ## Composition
 
+- Pending revision. [Outline color variants](../../../../packages/components/react/docs/definitions/select.md#presentation-and-resource-ownership) use the [shared field resolver](../../../../packages/components/react/src/shared/class-resolution/regionPaint.ts). The e3 variant applies to the trigger and its selected value. The open list retains its own surface.
 - [Core](../../../../packages/core/src/components/select.ts) defines the control. The [Web artifact](../../../../packages/web-builder/src/component-artifacts/selectComponentArtifact.ts) supplies options by mode. [React](../../../../packages/components/react/src/components/Select/Select.tsx) resolves an explicit mode, the preset mode, then outline. Control and inner region contexts are resolved separately.
 - [Headless Select](../../../../packages/headless/react/src/components/select/Select.tsx) owns the combobox, active option, committed value, open state and optional previous/next buttons. These buttons move among enabled values without opening the list. Dropdown supplies visual rows, checkmarks, scrolling and presence through render callbacks.
 - [SEP](../../../../packages/web-builder/src/style-emission/web-build-policy.ts) exposes control height as a token and mirrors shell paint on e3. [Structural CSS](../../../../packages/components/react/src/components/Select/Select.structural.scss) composes the control, inner shell and dividers. Dropdown's own projections stay with Dropdown.
