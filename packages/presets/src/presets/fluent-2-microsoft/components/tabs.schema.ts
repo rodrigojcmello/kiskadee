@@ -1,4 +1,4 @@
-import type { Schema } from '@kiskadee/core';
+import type { DerivedContainerComponent, Schema } from '@kiskadee/core';
 import type { Fluent2MicrosoftColorResolver } from '../fluent-2-microsoft.color.ts';
 import { createTabsPalettes } from './tabs.palette.ts';
 
@@ -23,11 +23,13 @@ function triggerScales(inline: ReturnType<typeof sizes>, outer = sizes(0, 0), sm
 }
 
 export function createFluent2MicrosoftTabsSchema({
-  c
+  c,
+  container
 }: {
   c: Fluent2MicrosoftColorResolver;
+  container: DerivedContainerComponent;
 }): TabsComponent {
-  const palettes = createTabsPalettes(c);
+  const palettes = createTabsPalettes(c, container);
   const bar = { name: 'bar', palettes: palettes('bar') };
   const inline = sizes(8, 12);
   const rounded = { rounded: 4 };
@@ -154,7 +156,7 @@ export function createFluent2MicrosoftTabsSchema({
             scales: { borderRadius: rounded },
             palettes: palettes('segmentSelection')
           },
-          e6: separator
+          e6: { ...separator, palettes: palettes('segmentDivider') }
         }
       },
       bridge: {

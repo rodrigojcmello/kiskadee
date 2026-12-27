@@ -7,7 +7,7 @@
       0,
       0
     ],
-    "revision": "37efb00d3dc21299a371cd920e19ba3ad373a64f70390b81a74a1eae36cead92"
+    "revision": "164e7b0edf2d4874c6812206693375be6ad4ee28a5fe427d9a716bbfedd1d737"
   },
   "components": {
     "container": {
@@ -12495,12 +12495,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12511,12 +12517,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12529,12 +12541,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12545,12 +12563,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12563,12 +12587,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12579,12 +12609,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12599,12 +12635,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12615,12 +12657,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12633,12 +12681,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12649,12 +12703,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12667,12 +12727,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12683,12 +12749,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12707,12 +12779,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12723,12 +12801,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12741,12 +12825,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12757,12 +12847,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12775,12 +12871,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12791,12 +12893,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12811,12 +12919,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12827,12 +12941,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12845,12 +12965,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12861,12 +12987,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12879,12 +13011,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12895,12 +13033,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12923,12 +13067,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12939,12 +13089,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12957,12 +13113,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12973,12 +13135,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -12991,12 +13159,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13007,12 +13181,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13027,12 +13207,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13043,12 +13229,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13061,12 +13253,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13077,12 +13275,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13095,12 +13299,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13111,12 +13321,18 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       },
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13135,6 +13351,11 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
+                            "selected": "onVivid",
+                            "disabled": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
                             "selected": "onSubtle",
                             "disabled": "onSubtle"
                           }
@@ -13145,6 +13366,9 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13154,7 +13378,12 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
-                            "selected": "onVivid",
+                            "selected": "onSubtle",
+                            "disabled": "onVivid"
+                          },
+                          "low": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
                             "disabled": "onVivid"
                           }
                         }
@@ -13162,6 +13391,10 @@
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "onVivid",
+                            "selected": "onSubtle"
+                          },
+                          "low": {
                             "rest": "onVivid",
                             "selected": "onSubtle"
                           }
@@ -13175,24 +13408,10 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
-                            "selected": "onSubtle",
+                            "selected": "onVivid",
                             "disabled": "onSubtle"
-                          }
-                        }
-                      },
-                      "alternative": {
-                        "neutral": {
-                          "medium": {
-                            "rest": "onSubtle",
-                            "selected": "onVivid"
-                          }
-                        }
-                      }
-                    },
-                    "onVivid": {
-                      "standard": {
-                        "neutral": {
-                          "medium": {
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle",
                             "disabled": "onSubtle"
@@ -13204,6 +13423,36 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onVivid",
+                            "disabled": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13215,24 +13464,10 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
-                            "selected": "onSubtle",
+                            "selected": "onVivid",
                             "disabled": "onSubtle"
-                          }
-                        }
-                      },
-                      "alternative": {
-                        "neutral": {
-                          "medium": {
-                            "rest": "onSubtle",
-                            "selected": "onVivid"
-                          }
-                        }
-                      }
-                    },
-                    "onVivid": {
-                      "standard": {
-                        "neutral": {
-                          "medium": {
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle",
                             "disabled": "onSubtle"
@@ -13244,6 +13479,36 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onVivid",
+                            "disabled": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13257,6 +13522,11 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
+                            "selected": "onVivid",
+                            "disabled": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
                             "selected": "onSubtle",
                             "disabled": "onSubtle"
                           }
@@ -13267,6 +13537,9 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13276,7 +13549,12 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
-                            "selected": "onVivid",
+                            "selected": "onSubtle",
+                            "disabled": "onVivid"
+                          },
+                          "low": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
                             "disabled": "onVivid"
                           }
                         }
@@ -13284,6 +13562,10 @@
                       "alternative": {
                         "neutral": {
                           "medium": {
+                            "rest": "onVivid",
+                            "selected": "onSubtle"
+                          },
+                          "low": {
                             "rest": "onVivid",
                             "selected": "onSubtle"
                           }
@@ -13297,6 +13579,11 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
+                            "selected": "onVivid",
+                            "disabled": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
                             "selected": "onSubtle",
                             "disabled": "onSubtle"
                           }
@@ -13307,6 +13594,9 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13315,6 +13605,11 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit",
+                            "selected": "onVivid",
+                            "disabled": "onSubtle"
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle",
                             "disabled": "onSubtle"
@@ -13325,6 +13620,11 @@
                         "neutral": {
                           "medium": {
                             "rest": "onVivid",
+                            "disabled": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "onVivid",
+                            "selected": "onSubtle",
                             "disabled": "onSubtle"
                           }
                         }
@@ -13337,24 +13637,10 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
-                            "selected": "onSubtle",
+                            "selected": "onVivid",
                             "disabled": "onSubtle"
-                          }
-                        }
-                      },
-                      "alternative": {
-                        "neutral": {
-                          "medium": {
-                            "rest": "onSubtle",
-                            "selected": "onVivid"
-                          }
-                        }
-                      }
-                    },
-                    "onVivid": {
-                      "standard": {
-                        "neutral": {
-                          "medium": {
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle",
                             "disabled": "onSubtle"
@@ -13366,6 +13652,36 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
+                          }
+                        }
+                      }
+                    },
+                    "onVivid": {
+                      "standard": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "inherit",
+                            "selected": "onVivid",
+                            "disabled": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
+                            "selected": "onSubtle",
+                            "disabled": "onSubtle"
+                          }
+                        }
+                      },
+                      "alternative": {
+                        "neutral": {
+                          "medium": {
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13387,6 +13703,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13395,6 +13714,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13407,6 +13729,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13415,6 +13740,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13427,6 +13755,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13435,6 +13766,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13449,6 +13783,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13457,6 +13794,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13469,6 +13809,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13477,6 +13820,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13489,6 +13835,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13497,6 +13846,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13515,6 +13867,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13523,6 +13878,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13535,6 +13893,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13543,6 +13904,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13555,6 +13919,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13563,6 +13930,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13577,6 +13947,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13585,6 +13958,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13597,6 +13973,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13605,6 +13984,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13617,6 +13999,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13625,6 +14010,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13646,6 +14034,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "onVivid"
+                          },
+                          "low": {
                             "rest": "onSubtle"
                           }
                         }
@@ -13656,6 +14047,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13666,6 +14060,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "onVivid"
+                          },
+                          "low": {
                             "rest": "onSubtle"
                           }
                         }
@@ -13676,6 +14073,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13686,6 +14086,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "onVivid"
+                          },
+                          "low": {
                             "rest": "onSubtle"
                           }
                         }
@@ -13696,6 +14099,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13708,6 +14114,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "onVivid"
+                          },
+                          "low": {
                             "rest": "onSubtle"
                           }
                         }
@@ -13718,6 +14127,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13728,6 +14140,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "onVivid"
+                          },
+                          "low": {
                             "rest": "onSubtle"
                           }
                         }
@@ -13738,6 +14153,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13748,6 +14166,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "onVivid"
+                          },
+                          "low": {
                             "rest": "onSubtle"
                           }
                         }
@@ -13758,6 +14179,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13776,6 +14200,9 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13784,8 +14211,11 @@
                       "standard": {
                         "neutral": {
                           "medium": {
-                            "rest": "onVivid",
-                            "selected": "onSubtle"
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13798,6 +14228,9 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13806,8 +14239,11 @@
                       "standard": {
                         "neutral": {
                           "medium": {
-                            "rest": "onVivid",
-                            "disabled": "onSubtle"
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13820,6 +14256,9 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13828,8 +14267,11 @@
                       "standard": {
                         "neutral": {
                           "medium": {
-                            "rest": "onVivid",
-                            "disabled": "onSubtle"
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13844,6 +14286,9 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13852,8 +14297,11 @@
                       "standard": {
                         "neutral": {
                           "medium": {
-                            "rest": "onVivid",
-                            "selected": "onSubtle"
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13866,6 +14314,9 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13874,8 +14325,11 @@
                       "standard": {
                         "neutral": {
                           "medium": {
-                            "rest": "onVivid",
-                            "disabled": "onSubtle"
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13888,6 +14342,9 @@
                           "medium": {
                             "rest": "onSubtle",
                             "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13896,60 +14353,11 @@
                       "standard": {
                         "neutral": {
                           "medium": {
-                            "rest": "onVivid",
-                            "disabled": "onSubtle"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "against": {
-                "[\"onVivid\",\"standard\",\"neutral\",\"medium\",\"rest\"]": {
-                  "default": {
-                    "dark": {
-                      "onVivid": {
-                        "standard": {
-                          "neutral": {
-                            "medium": {
-                              "rest": "onVivid"
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "darker": {
-                      "onVivid": {
-                        "standard": {
-                          "neutral": {
-                            "medium": {
-                              "rest": "onVivid"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "teams": {
-                    "dark": {
-                      "onVivid": {
-                        "standard": {
-                          "neutral": {
-                            "medium": {
-                              "rest": "onVivid"
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "darker": {
-                      "onVivid": {
-                        "standard": {
-                          "neutral": {
-                            "medium": {
-                              "rest": "onVivid"
-                            }
+                            "rest": "onSubtle",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "onSubtle"
                           }
                         }
                       }
@@ -13971,6 +14379,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13979,6 +14390,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -13991,6 +14405,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -13999,6 +14416,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -14011,6 +14431,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -14019,6 +14442,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -14033,6 +14459,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -14041,6 +14470,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -14053,6 +14485,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -14061,6 +14496,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -14073,6 +14511,9 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit"
+                          },
+                          "low": {
+                            "rest": "inherit"
                           }
                         }
                       }
@@ -14081,6 +14522,9 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit"
+                          },
+                          "low": {
                             "rest": "inherit"
                           }
                         }
@@ -14099,6 +14543,10 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "inherit",
                             "selected": "onSubtle"
                           }
                         }
@@ -14108,6 +14556,10 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle"
                           }
@@ -14122,6 +14574,10 @@
                           "medium": {
                             "rest": "inherit",
                             "selected": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
                           }
                         }
                       }
@@ -14130,6 +14586,10 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle"
                           }
@@ -14144,6 +14604,10 @@
                           "medium": {
                             "rest": "inherit",
                             "selected": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
                           }
                         }
                       }
@@ -14152,6 +14616,10 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle"
                           }
@@ -14167,6 +14635,10 @@
                         "neutral": {
                           "medium": {
                             "rest": "inherit",
+                            "selected": "onVivid"
+                          },
+                          "low": {
+                            "rest": "inherit",
                             "selected": "onSubtle"
                           }
                         }
@@ -14176,6 +14648,10 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle"
                           }
@@ -14190,6 +14666,10 @@
                           "medium": {
                             "rest": "inherit",
                             "selected": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
                           }
                         }
                       }
@@ -14198,6 +14678,10 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle"
                           }
@@ -14212,6 +14696,10 @@
                           "medium": {
                             "rest": "inherit",
                             "selected": "onSubtle"
+                          },
+                          "low": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
                           }
                         }
                       }
@@ -14220,6 +14708,10 @@
                       "standard": {
                         "neutral": {
                           "medium": {
+                            "rest": "inherit",
+                            "selected": "onSubtle"
+                          },
+                          "low": {
                             "rest": "inherit",
                             "selected": "onSubtle"
                           }

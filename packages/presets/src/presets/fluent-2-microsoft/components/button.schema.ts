@@ -617,11 +617,17 @@ export function createFluent2MicrosoftButtonSchema({
 
   const createDividerContextPalettes = (theme: ButtonRecipeTheme) => {
     if (theme === 'light') {
-      const divider = (palettes: typeof onSubtleButtonIntentPalettes.light) => ({
+      const divider = (
+        palettes: typeof onSubtleButtonIntentPalettes.light,
+        neutral?: SolidColor
+      ) => ({
         standard: {
           boxColor: Object.fromEntries(
             Object.entries(palettes).map(([intent, paint]) => {
-              const { rest } = paint.borderBottomColor.low as { rest: SolidColor };
+              const rest =
+                intent === 'neutral' && neutral
+                  ? neutral
+                  : (paint.borderBottomColor.low as { rest: SolidColor }).rest;
               return [
                 intent,
                 { high: { rest }, medium: { rest }, low: { rest }, lowest: { rest } }
@@ -631,7 +637,11 @@ export function createFluent2MicrosoftButtonSchema({
         }
       });
       return {
-        onSubtle: divider(onSubtleButtonIntentPalettes.light),
+        // The neutral seam stays opaque as adjacent Button backgrounds change.
+        onSubtle: divider(
+          onSubtleButtonIntentPalettes.light,
+          c.resolve('default', 'l', exactColor('textField.neutral', 12, 'component.text-field'))
+        ),
         onVivid: divider(onVividButtonIntentPalettes.light)
       };
     }

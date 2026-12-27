@@ -29,28 +29,38 @@ vi.mock('@/components/ShowcaseBackground/ShowcaseExampleCard', () => ({
 }));
 vi.mock('@/components/ShowcaseControls', () => {
   const group = ({ children }: { children: ReactNode }) => children;
+  const select = ({
+    label,
+    value,
+    disabled,
+    options,
+    onValueChange
+  }: {
+    label: string;
+    value: string;
+    disabled?: boolean;
+    options: { value: string; label: string }[];
+    onValueChange: (value: string) => void;
+  }) => (
+    <select
+      aria-label={label}
+      value={value}
+      disabled={disabled}
+      onChange={(event) => onValueChange(event.target.value)}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
   return {
     ShowcaseRouteControls: group,
     ShowcaseControlGroup: group,
     ShowcaseControlPanel: group,
-    ShowcaseSelectControl: () => null,
-    ShowcaseContentSelectControl: ({
-      value,
-      options,
-      onValueChange
-    }: {
-      value: string;
-      options: { value: string; label: string }[];
-      onValueChange: (value: string) => void;
-    }) => (
-      <select value={value} onChange={(event) => onValueChange(event.target.value)}>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    ),
+    ShowcaseSelectControl: select,
+    ShowcaseContentSelectControl: select,
     ShowcaseSegmentedControl: () => null,
     ShowcaseBooleanControl: ({
       label,
@@ -181,7 +191,7 @@ it('keeps the inert state comparison independent of the live tab selection', asy
     expect(selected!.getAttribute('aria-selected')).toBe('true');
     expect(focus!.classList.contains(state.focusVisible)).toBe(true);
 
-    const target = host.querySelector<HTMLSelectElement>('select')!;
+    const target = host.querySelector<HTMLSelectElement>('select[aria-label="Focus target"]')!;
     expect(target.value).toBe('focus');
     const choose = async (value: string) => {
       target.value = value;
@@ -205,6 +215,123 @@ it('keeps the inert state comparison independent of the live tab selection', asy
   }
 });
 
+it('uses published emphasis across Segmented examples without resetting live selection', async () => {
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  const palette = { s: { neutral: { m: 'medium', l: 'low' } } };
+  const trigger = { c: { s: palette, v: palette } };
+  const scoped = {
+    ...context,
+    classesMap: { ...context.classesMap, tabs: { segmented: { e2: trigger, e5: trigger } } }
+  };
+  try {
+    await act(async () =>
+      root.render(
+        <KiskadeeContext.Provider value={scoped}>
+          <TabsLayout>
+            <Segmented />
+          </TabsLayout>
+        </KiskadeeContext.Provider>
+      )
+    );
+    const items = host.querySelectorAll('[role=tab]');
+    expect(host.querySelector('#tabs-sizes-title')).toBeTruthy();
+    expect(host.querySelector('[inert] [role=tab]')).toBeTruthy();
+    expect(host.querySelectorAll('[role=tab].medium')).toHaveLength(items.length);
+    const shared = host.querySelectorAll<HTMLButtonElement>(
+      '[aria-label="Asset library"] [role=tab]'
+    )[1]!;
+    await act(() => shared.click());
+    const target = host.querySelector<HTMLSelectElement>('select[aria-label="Emphasis"]')!;
+    const preview = host.querySelector<HTMLSelectElement>('select[aria-label="Preview emphasis"]')!;
+    expect(preview.disabled).toBe(false);
+    const choose = (select: HTMLSelectElement, value: string) =>
+      act(() => {
+        select.value = value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    expect(Array.from(preview.options, (option) => option.value)).toEqual([
+      'follow',
+      'low',
+      'medium'
+    ]);
+    await choose(target, 'low');
+    expect(host.querySelectorAll('[role=tab].low')).toHaveLength(items.length);
+    await choose(preview, 'medium');
+    expect(shared.classList.contains('medium')).toBe(true);
+    expect(host.querySelectorAll('[role=tab].medium')).toHaveLength(
+      host.querySelectorAll('[aria-label="Asset library"] [role=tab]').length
+    );
+    expect(target.value).toBe('low');
+    await choose(target, 'medium');
+    await choose(target, 'low');
+    expect(shared.classList.contains('medium')).toBe(true);
+    await choose(preview, 'follow');
+    expect(host.querySelectorAll('[role=tab].low')).toHaveLength(items.length);
+    expect(shared.getAttribute('aria-selected')).toBe('true');
+    await choose(preview, 'low');
+    const reset = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Reset tab settings')
+    );
+    await act(() => reset!.click());
+    expect(preview.value).toBe('follow');
+    expect(host.querySelectorAll('[role=tab].medium')).toHaveLength(items.length);
+  } finally {
+    act(() => root.unmount());
+  }
+});
+
+it('keeps the Fluent Bridge panel joined to the preview selection on both surfaces', async () => {
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  const levels = { s: { neutral: { m: 'medium', l: 'low' } } };
+  const trigger = { c: { s: levels, v: levels } };
+  const panel = {
+    s: { s: { primary: { hh: 'strong' }, primaryComplementary: { m: 'soft' } } },
+    v: { s: { primaryComplementary: { m: 'inverse', l: 'pale' } } }
+  };
+  const scoped = {
+    ...context,
+    designSystem: 'fluent-2-microsoft',
+    classesMap: {
+      ...context.classesMap,
+      container: { e1: { c: panel } },
+      tabs: { bridge: { e2: trigger, e5: trigger } }
+    }
+  };
+  try {
+    const render = (surface: 'onSubtle' | 'onVivid') =>
+      act(() =>
+        root.render(
+          <KiskadeeContext.Provider value={scoped}>
+            <SurfaceContextProvider value={surface}>
+              <TabsLayout>
+                <Bridge />
+              </TabsLayout>
+            </SurfaceContextProvider>
+          </KiskadeeContext.Provider>
+        )
+      );
+    const panels = (paint: string) => host.querySelectorAll(`.${paint} [role=tabpanel]`);
+    await render('onSubtle');
+    const total = host.querySelectorAll('[role=tabpanel]').length;
+    expect(panels('strong')).toHaveLength(total);
+    const select = host.querySelector<HTMLSelectElement>('[aria-label="Preview emphasis"]')!;
+    await act(() => {
+      select.value = 'low';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const local = panels('soft').length;
+    expect(local).toBeGreaterThan(0);
+    expect(local).toBeLessThan(total);
+    await render('onVivid');
+    expect(panels('pale')).toHaveLength(local);
+    expect(panels('inverse')).toHaveLength(total - local);
+  } finally {
+    act(() => root.unmount());
+  }
+});
+
 it.each(
   Object.entries(variants)
 )('applies published Alt to all %s examples including Sizes', async (_, Page) => {
@@ -222,6 +349,9 @@ it.each(
     );
     const items = host.querySelectorAll('[role=tab]');
     expect(items.length).toBeGreaterThan(0);
+    const preview = host.querySelector<HTMLSelectElement>('select[aria-label="Preview emphasis"]')!;
+    expect(preview.disabled).toBe(true);
+    expect(preview.value).toBe('medium');
     expect(host.querySelector('#tabs-sizes-title')).toBeTruthy();
     expect(host.querySelectorAll('[role=tab].standard')).toHaveLength(items.length);
     const toggle = Array.from(host.querySelectorAll('button')).find(

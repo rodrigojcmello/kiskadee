@@ -7,6 +7,21 @@ const paint = (value: unknown): unknown =>
     entry && typeof entry === 'object' && 'ref' in entry ? entry.ref : entry
   );
 const select = schema.components.select!;
+it('paints the Light Outline bottom once over the solid control in either context', () => {
+  const { e3, e7 } = select.variants.standard.modes.outline!.elements;
+  for (const segment of ['default', 'teams'] as const) {
+    for (const context of ['onSubtle', 'onVivid'] as const) {
+      const edge =
+        e3!.palettes![segment]!.light![context]!.standard.borderBottomColor!.neutral!.medium!;
+      const line = e7!.palettes![segment]!.light![context]!.standard.boxColor!.neutral!.medium!;
+      expect(edge.rest).toBe('#ffffff00');
+      expect(edge.hover).toBeUndefined();
+      expect(line.rest).toBe('#25252539');
+      expect(line.hover).toEqual({ ref: '#a3a3a3' });
+    }
+  }
+});
+
 it('publishes independent Select elements across modes, themes and segments', () => {
   expect(select.options?.mode).toBe('outline');
   for (const mode of ['outline', 'underline', 'borderless'] as const) {

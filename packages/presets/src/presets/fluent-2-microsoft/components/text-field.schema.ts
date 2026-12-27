@@ -41,6 +41,7 @@ export function createFluent2MicrosoftTextFieldSchema({
       disabledText,
       disabledStroke,
       outlineStroke,
+      outlineBottomBorder,
       neutralControl,
       outlineIndicator,
       outlineIndicatorHover,
@@ -175,13 +176,13 @@ export function createFluent2MicrosoftTextFieldSchema({
         ...(mode === 'outline'
           ? {
               borderBottomColor: intents((intent) => ({
-                rest: intent === 'neutral' ? outlineIndicator : semantic(intent),
+                rest: intent === 'neutral' ? outlineBottomBorder : semantic(intent),
                 ...(intent === 'neutral'
                   ? {
                       hover: ref(outlineIndicatorHover),
                       // Restore the base contour when focus/press overlaps hover; e6 owns emphasis.
-                      focus: ref(outlineIndicator),
-                      pressed: ref(outlineIndicator)
+                      focus: ref(outlineBottomBorder),
+                      pressed: ref(outlineBottomBorder)
                     }
                   : {}),
                 disabled: ref(disabledStroke),

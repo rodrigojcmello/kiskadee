@@ -9,6 +9,7 @@ import {
 import { parseDensityScaleMap } from '@kiskadee/core/density-contract';
 import { assert, expect, it } from 'vitest';
 import { schema } from '../fluent-2-microsoft.schema.ts';
+import { composeOpaqueSurface } from './button-color-formula.ts';
 
 const tabs = schema.components.tabs!;
 const line = tabs.variants.line!;
@@ -80,19 +81,21 @@ it('keeps Box and Segmented selection visible under the trigger in both interact
     for (const theme of ['light', 'dark', 'darker'] as const) {
       for (const context of ['onSubtle', 'onVivid'] as const) {
         const selection = box.elements.e5!.palettes![segment]![theme]![context]!;
-        const filled = selection.alternative!.boxColor!.neutral!.medium!.rest;
-        expect(selection.standard.boxColor!.neutral!.medium!.rest).not.toBe(filled);
-        const group = segmented.elements.e5!.palettes![segment]![theme]![context]!;
-        expect(group.standard.boxColor!.neutral!.medium!.rest).toEqual(filled);
+        for (const variant of ['standard', 'alternative'] as const) {
+          const fill = resolveColorVariantPalette(selection, variant).boxColor!.neutral!;
+          expect(fill.low!.rest).not.toBe(fill.medium!.rest);
+        }
         const tabs = box.elements.e2!.palettes![segment]![theme]![context]!;
         const segmentTab = segmented.elements.e2!.palettes![segment]![theme]![context]!;
         const clear = tabs.standard.boxColor!.neutral!.medium!.rest;
         for (const paint of [tabs.standard, tabs.alternative!, segmentTab.standard]) {
-          const fill = paint.boxColor!.neutral!.medium!;
-          expect(fill.selected?.rest ?? fill.rest).toEqual(clear);
-          for (const state of ['hover', 'pressed'] as const) {
-            expect(fill[state]).not.toEqual(clear);
-            expect(fill.selected?.[state]).toEqual(clear);
+          for (const level of ['medium', 'low'] as const) {
+            const fill = paint.boxColor!.neutral![level]!;
+            expect(fill.selected?.rest ?? fill.rest).toEqual(clear);
+            for (const state of ['hover', 'pressed'] as const) {
+              expect(fill[state]).not.toEqual(clear);
+              expect(fill.selected?.[state]).toEqual(clear);
+            }
           }
         }
       }
@@ -100,7 +103,72 @@ it('keeps Box and Segmented selection visible under the trigger in both interact
   }
 });
 
-it('joins the selected Bridge trigger to the neutral Lowest panel', () => {
+it('uses an opaque Button Medium surface for Low and the primary fill for Medium', () => {
+  const { e1, e2, e3, e4, e5, e6 } = tabs.variants.segmented!.elements;
+  const button = schema.components.button!.elements.e1!;
+  for (const segment of segments) {
+    for (const theme of ['light', 'dark', 'darker'] as const) {
+      const {
+        rest: tint,
+        hover: buttonHover,
+        pressed: buttonPressed,
+        selected
+      } = button.palettes![segment]![theme]!.onSubtle!.standard.boxColor!.primary!.medium!;
+      const primary =
+        tabs.variants.box!.elements.e5!.palettes![segment]![theme]!.onSubtle.standard.boxColor!
+          .neutral!.medium!.rest;
+      const base = e2!.palettes![segment]![theme]!.onSubtle.standard.boxColor!.neutral!;
+      const panel = base.medium!.rest;
+      assert(
+        typeof panel === 'string' && typeof tint === 'string' && typeof buttonHover === 'string'
+      );
+      const low = composeOpaqueSurface(tint, panel);
+      const lowEdge = theme === 'light' ? buttonHover : low;
+      const hover =
+        theme === 'light'
+          ? segment === 'teams'
+            ? '#f4f6ff'
+            : '#f1f7ff'
+          : composeOpaqueSurface(buttonHover, panel);
+      expect(low).not.toBe(primary);
+      expect(base.low!.hover).toBe(hover);
+      expect(base.low!.hover).not.toBe(low);
+      assert(typeof buttonPressed === 'string');
+      expect(buttonPressed).toBe(selected!.rest);
+      const pressed = composeOpaqueSurface(buttonPressed, panel);
+      expect(base.low).toEqual({ ...base.medium, pressed });
+      expect(base.medium!.pressed).not.toEqual(pressed);
+      for (const context of ['onSubtle', 'onVivid'] as const) {
+        const frame = e1!.palettes![segment]![theme]![context]!;
+        expect(frame.alternative).toBeUndefined();
+        expect(e2!.palettes![segment]![theme]![context]!.standard.boxColor!.neutral).toEqual(base);
+        for (const emphasis of ['low', 'medium'] as const) {
+          const color = emphasis === 'low' ? low : primary;
+          const contour = emphasis === 'low' ? lowEdge : primary;
+          expect(color).toMatch(/^#[0-9a-f]{6}$/i);
+          expect(frame.standard.borderColor!.neutral![emphasis]!.rest).toBe(contour);
+          expect(
+            e6!.palettes![segment]![theme]![context]!.standard.boxColor!.neutral![emphasis]!.rest
+          ).toBe(contour);
+          expect(
+            e5!.palettes![segment]![theme]![context]!.standard.boxColor!.neutral![emphasis]!.rest
+          ).toBe(color);
+          const ink =
+            e3!.palettes![segment]![theme]![context]!.standard.textColor!.neutral![emphasis]!;
+          expect(
+            e4!.palettes![segment]![theme]![context]!.standard.textColor!.neutral![emphasis]
+          ).toEqual(ink);
+          expect(ink.selected!.rest).not.toEqual({ ref: color });
+          if (theme === 'light') expect(ink.rest).toBe(primary);
+          if (emphasis === 'medium') expect(ink.selected!.rest).toEqual({ ref: '#ffffff' });
+          else expect(ink.selected!.rest).not.toEqual({ ref: '#ffffff' });
+        }
+      }
+    }
+  }
+});
+
+it('joins each Bridge selection to the matching primary panel', () => {
   const shell = tabs.variants.bridge!.elements.e5!;
   const panel = schema.components.container!.elements.e1;
   for (const segment of segments) {
@@ -108,10 +176,40 @@ it('joins the selected Bridge trigger to the neutral Lowest panel', () => {
       for (const context of ['onSubtle', 'onVivid'] as const) {
         const paint = shell.palettes![segment]![theme]![context]!.standard;
         const surface = panel.palettes[segment]![theme]![context]!.standard;
-        expect(paint.boxColor!.neutral!.medium!.rest).toBe(surface.boxColor.neutral!.lowest!.rest);
+        const fills = paint.boxColor!.neutral!;
+        if (theme === 'light' && context === 'onVivid') {
+          expect(fills.low!.rest).toBe(surface.boxColor.primaryComplementary!.low!.rest);
+          expect(fills.medium!.rest).toBe(surface.boxColor.primaryComplementary!.medium!.rest);
+          expect(fills.medium!.rest).not.toBe(surface.boxColor.primary!.highest!.rest);
+        } else {
+          expect(fills.low!.rest).toBe(surface.boxColor.primaryComplementary!.medium!.rest);
+          expect(fills.medium!.rest).toBe(
+            surface.boxColor.primary![theme === 'dark' ? 'medium' : 'highest']!.rest
+          );
+        }
+        expect(fills.low!.rest).not.toBe(fills.medium!.rest);
       }
     }
   }
+});
+
+it('changes only the indicator when switching Line and Dot emphasis', () => {
+  for (const variant of [line, tabs.variants.dot!])
+    for (const segment of segments)
+      for (const theme of ['light', 'dark', 'darker'] as const)
+        for (const surface of ['onSubtle', 'onVivid'] as const) {
+          const { e1, e2, e3, e4, e5 } = variant.elements;
+          for (const layer of [e1!, e2!]) {
+            const colors = layer.palettes![segment]![theme]![surface]!.standard.boxColor!.neutral!;
+            expect(colors.low).toEqual(colors.medium);
+          }
+          for (const layer of [e3!, e4!]) {
+            const colors = layer.palettes![segment]![theme]![surface]!.standard.textColor!.neutral!;
+            expect(colors.low).toEqual(colors.medium);
+          }
+          const marker = e5!.palettes![segment]![theme]![surface]!.standard.boxColor!.neutral!;
+          expect(marker.low!.rest).not.toBe(marker.medium!.rest);
+        }
 });
 
 it('adds interaction fills only in Alt and keeps keyboard focus independent', () => {

@@ -1,8 +1,10 @@
 'use client';
 
 import {
+  type ComponentEmphasis,
   type ComponentSize,
   type ComponentSizeSupport,
+  componentEmphasisBuckets,
   componentScaleToSize,
   elementSizeValues,
   selectSizeSupport,
@@ -30,6 +32,14 @@ import {
 } from '@/components/ShowcaseControls';
 import styles from './TabsControls.module.scss';
 
+const emphasisOptions: Array<{ value: ComponentEmphasis; label: string }> = [
+  { value: 'lowest', label: 'Lowest' },
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' },
+  { value: 'highest', label: 'Highest' }
+];
+
 function publishedSizes(support: ComponentSizeSupport | undefined, variant: TabsVariant) {
   if (!support) return [];
   const available = selectSizeSupport(support, { variant });
@@ -48,6 +58,8 @@ function publishedSizes(support: ComponentSizeSupport | undefined, variant: Tabs
 
 type Settings = {
   size?: ComponentSize;
+  emphasis?: ComponentEmphasis;
+  previewEmphasis?: ComponentEmphasis;
   tabWidth?: TabsTabWidth;
   alt?: boolean;
   separator?: 'show' | 'hide';
@@ -115,7 +127,32 @@ export function useTabsSettings(variant: TabsVariant) {
   const sizes = publishedSizes(metadata?.sizeSupport, variant);
   const size = sizes.find((entry) => entry.value === values.size)?.value;
   const elements = tabsClassesMap?.[variant];
-  const supportsAlt = !!elements?.e2?.c?.[surfaceContextBuckets[surface]]?.a?.neutral?.m;
+  const paint = elements?.e2?.c?.[surfaceContextBuckets[surface]];
+  const emphases = emphasisOptions.filter(
+    ({ value }) => paint?.s?.neutral?.[componentEmphasisBuckets[value]]
+  );
+  const emphasis =
+    emphases.find(({ value }) => value === values.emphasis)?.value ??
+    (paint?.s?.neutral?.m ? undefined : emphases[0]?.value);
+  const activeEmphasis = emphasis ?? 'medium';
+  const hasEmphasisChoice = emphases.length > 1;
+  const previewEmphasis = emphases.find(({ value }) => value === values.previewEmphasis)?.value;
+  const previewControl = {
+    disabled: !hasEmphasisChoice,
+    value: hasEmphasisChoice ? (previewEmphasis ?? 'follow') : (emphases[0]?.value ?? ''),
+    options: hasEmphasisChoice
+      ? [
+          {
+            value: 'follow',
+            label: `Follow sidebar (${emphases.find(({ value }) => value === activeEmphasis)?.label})`
+          },
+          ...emphases
+        ]
+      : emphases,
+    onValueChange: (value: string) =>
+      change({ previewEmphasis: emphases.find((entry) => entry.value === value)?.value })
+  };
+  const supportsAlt = !!paint?.a?.neutral?.[componentEmphasisBuckets[activeEmphasis]];
   const supportsSeparator = (variant === 'box' || variant === 'segmented') && !!elements?.e6;
   const supportsPosition = variant === 'line' || variant === 'dot';
   const supportsSpring = variant === 'line' || variant === 'box';
@@ -149,6 +186,16 @@ export function useTabsSettings(variant: TabsVariant) {
           value={values.tabWidth}
           onChange={(tabWidth) => change({ tabWidth })}
         />
+        {hasEmphasisChoice && (
+          <ShowcaseSelectControl
+            label="Emphasis"
+            options={emphases}
+            value={activeEmphasis}
+            onValueChange={(value) =>
+              change({ emphasis: emphases.find((entry) => entry.value === value)?.value })
+            }
+          />
+        )}
         {supportsAlt && (
           <ShowcaseBooleanControl
             label="Alt"
@@ -271,6 +318,9 @@ export function useTabsSettings(variant: TabsVariant) {
     controls,
     size,
     sizes,
+    emphasis,
+    previewControl,
+    previewEmphasis: hasEmphasisChoice ? (previewEmphasis ?? emphasis) : emphasis,
     tabWidth: values.tabWidth,
     intent: supportsAlt && values.alt ? 'neutral-alt' : undefined,
     separator: supportsSeparator && values.separator ? values.separator === 'show' : undefined,

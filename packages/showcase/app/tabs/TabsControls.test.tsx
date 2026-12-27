@@ -22,7 +22,9 @@ vi.mock('@kiskadee/react-components/tabs/config', () => ({
     options: { tabWidth: 'content' },
     tabsClassesMap: {
       line: { e2: { c: { s: { a: { neutral: { m: 'alt' } } } } } },
-      box: { e6: {} }
+      box: { e6: {} },
+      bridge: { e2: { c: { s: { s: { neutral: { l: 'soft' } } } } } },
+      segmented: { e2: { c: { s: { s: { neutral: { m: 'standard', l: 'soft' } } } } } }
     }
   })
 }));
@@ -120,13 +122,30 @@ it('carries compatible overrides between remounted examples and resets to preset
     expect(props().boxShape).toBeUndefined();
     expect(props().intent).toBeUndefined();
     expect(host.querySelector('[aria-label="Alt"]')).toBeNull();
+    await navigate('segmented');
+    const emphasis = () => host.querySelector<HTMLSelectElement>('[aria-label="Emphasis"]');
+    expect(Array.from(emphasis()!.options, (option) => option.value)).toEqual(['low', 'medium']);
+    expect(emphasis()!.value).toBe('medium');
+    expect(host.querySelector('[aria-label="Alt"]')).toBeNull();
+    await act(() => select('Emphasis', 'low'));
+    expect(props().emphasis).toBe('low');
     await navigate('dot');
+    expect(emphasis()).toBeNull();
+    expect(props().emphasis).toBeUndefined();
+    expect(props().previewControl).toMatchObject({ disabled: true, options: [] });
+    expect(props().previewEmphasis).toBeUndefined();
     expect(props().size).toBeUndefined();
     expect(props().sizes).toEqual([
       { value: 'md', label: 'Medium' },
       { value: 'lg', label: 'Large' }
     ]);
     await navigate('bridge');
+    expect(props().previewControl).toMatchObject({
+      disabled: true,
+      options: [{ value: 'low', label: 'Low' }],
+      value: 'low'
+    });
+    expect(props().previewEmphasis).toBe('low');
     expect(props().sizes).toEqual([]);
     expect(host.querySelector('[aria-label="Size"]')).toBeNull();
     await navigate('line');
@@ -134,7 +153,10 @@ it('carries compatible overrides between remounted examples and resets to preset
     await act(() => select('Indicator shape', 'rounded'));
     await navigate('box');
     expect(props().boxShape).toBe('rounded');
+    await navigate('segmented');
+    expect(emphasis()!.value).toBe('low');
     await act(() => host.querySelector('button')!.click());
+    expect(emphasis()!.value).toBe('medium');
     await navigate('line');
     expect(props()).toEqual(defaults);
   } finally {

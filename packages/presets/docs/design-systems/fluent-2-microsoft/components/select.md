@@ -43,6 +43,15 @@ appearance naming.
 The Select schema declares its elements independently and only neutral intent, with no
 TextField validation or read-only states. Height is 24/32/40 for sm/md/lg.
 
+**Kiskadee extension.** The [shared neutral lower edge](text-field.md#canonical-neutral-outlined-controls-2026-09-28)
+uses neutral Vivid at 22.4% opacity in Light. Outline resolves this recipe against
+its own solid Card Low surface in both ambient contexts, including onVivid.
+This applies to Microsoft and Teams. The native `e3` lower border stays transparent
+during ordinary interaction. When only the shell is hovered, the translucent line
+blends with the Hover fill without a second stroke underneath. The `e7` indicator
+retains its own opaque L22 Hover recipe and brand Focus and Pressed colors.
+The independent `e12` step dividers continue to use the separator profile.
+
 Outline has the neutral contour and solid Card Low Rest surface; hover uses Button's calibrated
 neutral fill. Underline retains only the lower delimitation. Borderless uses its existing canonical
 Card neutral fill. Focus changes e7 color and height; lateral controls retain individual focus

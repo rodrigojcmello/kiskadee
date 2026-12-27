@@ -3,14 +3,20 @@ import { describe, expect, it } from 'vitest';
 import { schema } from '../fluent-2-microsoft.schema.ts';
 
 describe('Fluent Low directional border', () => {
-  it('uses the Light Low bottom stroke for every divider of the same intent and context', () => {
+  it('keeps the Light neutral divider solid when the subtle Low edge is translucent', () => {
     const { e1, e6 } = schema.components.button!.elements;
     for (const segment of ['default', 'teams'] as const)
       for (const context of ['onSubtle', 'onVivid'] as const) {
         const root = e1!.palettes![segment]!.light![context]!.standard;
         const divider = e6!.palettes[segment]!.light![context]!.standard;
         for (const intent of ['primary', 'neutral', 'destructive', 'positive'] as const) {
-          const rest = root.borderBottomColor![intent]!.low!.rest;
+          const bottom = root.borderBottomColor![intent]!.low!;
+          const independent = intent === 'neutral' && context === 'onSubtle';
+          if (independent) {
+            expect(bottom.rest).toBe('#25252539');
+            expect(bottom.hover).toBe('#a3a3a3');
+          }
+          const rest = independent ? '#cbcbcb' : bottom.rest;
           for (const level of ['high', 'medium', 'low', 'lowest'] as const)
             expect(divider.boxColor[intent]![level]).toEqual({ rest });
         }

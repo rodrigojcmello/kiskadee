@@ -3,14 +3,15 @@ import { bindPresetColorRole } from '../../../utils/presetColor.ts';
 import {
   absoluteCap,
   exactColor,
-  type Fluent2MicrosoftColorResolver
+  type Fluent2MicrosoftColorResolver,
+  referenceColor
 } from '../fluent-2-microsoft.color.ts';
 import {
   FLUENT_BUTTON_DEFAULT_TONAL_RECIPE,
   FLUENT_BUTTON_ON_VIVID_RECIPE
 } from './button-color-formula.ts';
 
-// Shared authoring recipe for Outline TextField, low-neutral Button and future Select.
+// Shared authoring recipe for Outline TextField, neutral Low Button and Outline Select.
 export function createNeutralControlRecipe(
   c: Fluent2MicrosoftColorResolver,
   theme: 'light' | 'dark' | 'darker',
@@ -34,12 +35,15 @@ export function createNeutralControlRecipe(
           bindPresetColorRole('button.neutral', FLUENT_BUTTON_DEFAULT_TONAL_RECIPE[theme].low.hover)
         ),
     bottom: {
+      // Light on subtle matches the former solid edge on Neutral Low and reveals selected fills.
       rest: vivid
         ? cap(dark ? 85 : 38)
         : c.resolve(
             'default',
             track,
-            exactColor('textField.neutral', dark ? 80 : 12, 'component.text-field')
+            dark
+              ? exactColor('textField.neutral', 80, 'component.text-field')
+              : referenceColor('textField.neutral', 'vivid', 0, 22.4)
           ),
       hover: vivid
         ? cap(100)

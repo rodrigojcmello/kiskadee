@@ -329,6 +329,9 @@ Notes:
 
 - The separator fallback is `true` only when both instance and preset leave it unspecified.
 - The selected fill is structural to the variant and does not expose the line/box indicator API.
+- For a continuous appearance, use the same or a nearby tone for the frame (`e1`),
+  dividers (`e6`) and selected fill (`e5`). A slightly stronger edge can help define a
+  pale selection. This is a design recommendation. The Schema allows independent colors.
 
 ### Bridge
 

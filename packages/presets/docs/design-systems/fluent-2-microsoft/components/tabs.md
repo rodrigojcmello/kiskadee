@@ -53,9 +53,10 @@ measurement is independent. On Blink for macOS, Bridge already overlaps the pane
 0.2 px to hide the seam. Chromium reported 31.8125 and 43.8125 CSS px for the outer bar.
 This platform adjustment stays in structural CSS.
 
-The Showcase keeps the selected example and explicit size when navigating between the
-five routes. The default follows the preset density. Only Line and Box expose Alt,
-based on their local trigger class maps. Dot, Segmented and Bridge have Standard paint.
+**Kiskadee extension.** All five variants publish Medium (default) and Low under
+`neutral`. Emphasis changes selection paint independently of size and density.
+Line and Box also offer Alt at either level. The Showcase keeps compatible choices
+and the selected example when navigating between routes.
 
 All five use the [shared keyboard focus policy](../../../../../../CROSS-COMPONENT-RULES.md#focus-ring-color-and-geometry).
 Both segments use the [theme focus color](../source-evidence.md#keyboard-focus-color),
@@ -64,7 +65,7 @@ bar height and the selection indicator remains independent of keyboard focus.
 
 ## Line geometry and state ownership
 
-`options.variant` recommends Line. The bar `e1` is clear. The `neutral.medium` trigger
+`options.variant` recommends Line. The bar `e1` is clear. The `neutral` trigger
 `e2` maps Standard to Transparent and Alt (`neutral-alt`) to Subtle. Both are clear at
 rest. Only Alt adds a background on Hover and Pressed, whether selected or unselected.
 The other elements reuse Standard through the existing palette resolution.
@@ -105,7 +106,7 @@ weight 600 from moving adjacent tabs. The filled icon swap is deferred.
 `e3` and `e4` use parent references for interaction, including Disabled.
 Hover and Pressed strengthen unselected foregrounds. The selected label stays strong while
 the selected icon uses compound brand steps. Focus uses the existing keyboard affordance
-without a palette reset. The single measured `e5` retains the selected Rest accent. This
+without a palette reset. At Medium, the measured `e5` retains the selected Rest accent. This
 omits the kit's inactive gray hover/press previews and state-dependent stroke colors.
 Horizontal overflow uses the existing scroller.
 
@@ -166,13 +167,27 @@ The icon, other states and the other four variants keep their previous recipes.
 | Light | subtle +8/+9/+10 (L14/16/18) | #94C7FF / #85BFFF / #76B7FF | #B4BDFF / #AAB3FF / #A1ABFF |
 | Dark and Darker | vivid +11/+12/+10 (D95/99/90) | #DEEDFF / #F9FCFF / #BADAFF | #E7EBFF / #FAFBFF / #CED5FF |
 
+### Line and Dot emphasis
+
+**Kiskadee extension.** Low changes only the color of the underline or dot (`e5`).
+The icon keeps the Medium brand steps. Text, trigger interaction fills, focus and
+indicator geometry stay the same. The darker themes soften the marker against
+the dark surface by using a lower step on the Dark ramp.
+
+| Theme and host | Medium / Low primary lookup | Default | Teams |
+| --- | --- | --- | --- |
+| Light onSubtle | vivid / subtle +8 | #0064B4 / #94C7FF | #5B5FC7 / #B4BDFF |
+| Light onVivid | subtle +8 / subtle +4 | #94C7FF / #C1DEFF | #B4BDFF / #D2D8FF |
+| Dark and Darker onSubtle | vivid +8 / vivid +5 | #79B9FF / #408DDD | #A4AEFF / #7880E2 |
+| Dark and Darker onVivid | vivid +11 / vivid +9 | #DEEDFF / #9BCAFF | #E7EBFF / #B8C2FF |
+
 ## Box and the circular kit appearances
 
 **Official adapted.** The Small and Medium Subtle circular samples start at
 `9116:18871` and `9116:18767`. Filled circular starts at `9116:18923` and `9116:18819`.
 The layout references are `9116:17952` and `9116:17910`. The five interaction states
-were inspected both with and without selection. Standard maps to Subtle circular and
-Alt maps to Filled circular through `neutral-alt`. The selected `e5` uses `pill`.
+were inspected both with and without selection. Inactive Standard triggers follow
+Subtle circular and Alt follows Filled circular through `neutral-alt`. The selected `e5` uses `pill`.
 The shared `e6` is optional and defaults off.
 
 - **Official exact** for the inner Small 24 px and Medium 32 px capsule heights.
@@ -197,32 +212,38 @@ The [palette factory](../../../../src/presets/fluent-2-microsoft/components/tabs
 uses the same neutral and primary assets as Line. Each lookup in this table is a
 functional reference relative to that theme's primitive. Values in parentheses are
 Delta E OK against the inspected Default kit swatch. Darker inherits Dark unless noted.
+The table covers onSubtle. **Kiskadee extension.** Emphasis controls the selected
+capsule and its ink in both Standard and Alt. Medium takes the strong fill from
+Filled circular. Low uses the pale Button Primary Medium color in Light and the
+Subtle circular recipe in Dark and Darker.
 
 | Role | Light source | Light lookup and result | Dark source | Dark lookup and result |
 | --- | --- | --- | --- | --- |
-| Standard selected background, Brand Background 2 | Brand 160 #EBF3FC | subtle -1 L3 #E9F3FF (0.0046) | Brand 20 #082338 | subtle +3 D7 #122438 (0.0116) |
-| Standard selected label, Brand Foreground 2 | Brand 70 #115EA3 | vivid +1 L55 #0059A1 (0.0165) | Brand 110 #62ABF5 | vivid +8 D80 #79B9FF (0.0469) |
+| Low selected background, Brand Background 2 | Brand 160 #EBF3FC | subtle L4 #E1EFFF (0.0183) | Brand 20 #082338 | subtle +3 D7 #122438 (0.0116) |
+| Low selected label and icon, Brand Foreground 2 | Brand 70 #115EA3 | vivid +1 L55 #0059A1 (0.0165) | Brand 110 #62ABF5 | vivid +8 D80 #79B9FF (0.0469) |
 | Same label on Hover | Brand 60 #0F548C | vivid +2 L60 #045091 (0.0164) | Brand 130 #96C6FA | vivid +9 D85 #9BCAFF (0.0134) |
 | Same label on Pressed | Brand 30 #0A2E4A | vivid +4 L70 #123F6B (0.0749) | Brand 100 #479EF5 | vivid +7 D75 #61A7F3 (0.0355) |
-| Alt selected background, Brand Background 1 | Brand 80 #0F6CBD | vivid L50 #0064B4 (0.0263) | Brand 70 #115EA3 | vivid -1 D35 #005BA4 (0.0112) |
+| Medium selected background, Brand Background 1 | Brand 80 #0F6CBD | vivid L50 #0064B4 (0.0263) | Brand 70 #115EA3 | vivid -1 D35 #005BA4 (0.0112) |
 | Alt inactive background, Neutral Background 3 | Grey 96 #F5F5F5 | subtle -2 L2 #F6F6F6 (0.0030) | Grey 8 #141414 | subtle -1 D3 #141414 (0) |
 | Same background on Hover | Grey 92 #EBEBEB | subtle L4 #EDEDED (0.0060) | Grey 16 #292929 | subtle +2 D6 #202020 (0.0374) |
 | Same background on Pressed | Grey 84 #D6D6D6 | subtle +5 L9 #D6D6D6 (0) | Grey 4 #0A0A0A | subtle -3 D1 #070707 (0.0162) |
 | Disabled background | Grey 94 #F0F0F0 | subtle -1 L3 #F2F2F2 (0.0060) | Grey 8 #141414 | subtle -1 D3 #141414 (0) |
 
-Standard reuses the Line icon and Subtle interaction fills. Inactive foregrounds
+Standard reuses the Line Subtle interaction fills. Inactive foregrounds
 follow the shared secondary recipe, including the 68% cap on vivid surfaces.
-Alt selects the physical white cap (L0/D100, #FFFFFF) for Neutral Foreground On Brand.
+Medium uses the physical white cap (L0/D100, #FFFFFF) for Neutral Foreground On Brand.
 The disabled Alt fill in Dark already matches Rest and has no extra rule.
 
 **Kiskadee extensions.** Teams follows the same formulas with `pb.indigo.v2`.
-Soft fills resolve to L2 #EFF1FF / D6 #1C1D47 and strong fills to L45 #5B5FC7 /
+Soft fills resolve to L4 #E9ECFF / D6 #1C1D47 and strong fills to L45 #5B5FC7 /
 D35 #4B4FAB. Soft selected labels use L50/55/65 (#5053B2, #494CA1, #3B3E7D) and
-D80/85/75 (#A4AEFF, #B8C2FF, #919BF7). On vivid, Standard uses a dark cap at 20%
-with a white selected label. Alt uses the light cap at 8% and 12% for Rest and Hover,
-dark at 10% for Pressed, and an opaque light cap for selection with primary vivid ink.
-Disabled fills use the light cap at 4%. The primary vivid positions are L50/D40
-(#0064B4 on both) or Teams L45/D40 (#5B5FC7 / #5357B9).
+D80/85/75 (#A4AEFF, #B8C2FF, #919BF7).
+
+On a vivid Light host, Medium switches to primary subtle +8 (#94C7FF or Teams
+#B4BDFF) with primary vivid +4 ink (#123F6B or Teams #3B3E7D) to separate the
+capsule from the surrounding brand color. Low keeps its pale fill. On vivid
+surfaces, inactive Alt triggers use the light cap at 8% and 12% for Rest and
+Hover and the dark cap at 10% for Pressed. Disabled fills use the light cap at 4%.
 
 ## Kiskadee extensions beyond the kit
 
@@ -233,17 +254,84 @@ They are independent of Microsoft's documented Tablist appearances.
   replaces the underline. Its 4/6 px diameter and 1/3 px edge inset fit in the
   existing vertical padding, including when the indicator moves to the top.
 - **Segmented** uses one rounded 4 px frame with a 1 px outline. The 1 px divider
-  (`e6`, 16/20 px high) defaults on. Both use neutral subtle +6 in Light (L10 #D1D1D1),
-  +14 in Dark and Darker (D26 #484848) or a 32% light cap on vivid. Box uses the
-  same optional divider. The inset surface follows the panel below on subtle and
-  primary vivid on vivid. The selection uses Box's strong treatment.
+  (`e6`, 16/20 px high) defaults on. It shares dimensions with Box and follows the
+  [Segmented selection color](#segmented-selection-color).
 - **Bridge** uses curved shoulders of 6/8 px and transparent inactive triggers
   with Line's Subtle interaction fills. The selected trigger switches directly
-  to `e5`. Its fill follows [Card](card.md) Neutral Lowest Standard, using the light
-  cap in Light, neutral subtle +5 (D9 #2A2A2A) in Dark and -1 (D3 #141414) in Darker.
-  Selected text and icon use the onSubtle primary foreground even on a vivid host
-  because their own surface is the panel. The Fluent Showcase example supplies that
-  panel through the existing Neutral Lowest Container. Consumers own panel composition.
+  to `e5`. The selected shell and content panel form one continuous surface.
+
+### Bridge selection and panel
+
+**Kiskadee extension.** The preset reads the [Container](container.md) Standard Rest
+fill for the current host and segment when authoring `e5`. Consumers compose the
+panel. The [Showcase](../../../../../showcase/app/tabs/TabsExamples.tsx) uses the
+same Container coordinates for the selected level, including local preview changes.
+
+| Host | Medium Container | Low Container | Default Medium / Low | Teams Medium / Low |
+| --- | --- | --- | --- | --- |
+| Light onSubtle | primary.highest | primaryComplementary.medium | #0059A1 / #E1EFFF | #494CA1 / #E9ECFF |
+| Light onVivid | primaryComplementary.medium | primaryComplementary.low | #B1D5FF / #E9F3FF | #C7CEFF / #EFF1FF |
+| Dark, either host | primary.medium | primaryComplementary.medium | #142D48 / #142A43 | #282B50 / #24274F |
+| Darker, either host | primary.highest | primaryComplementary.medium | #133D68 / #0B1929 | #34386F / #161736 |
+
+On a vivid Light Card, primary Highest can match the host exactly. Both levels
+therefore use lighter surfaces there. Medium uses the same selected ink as Box
+Medium. Low uses primary vivid +2 in Light and +9 in Dark and Darker. In Dark,
+the two panel fills are close, so the change from white to tinted ink carries
+most of the distinction. Both segments stay on their Dark track.
+
+### Segmented selection color
+
+**Kiskadee extension.** The [iOS 7 segmented control](https://developer.apple.com/library/archive/documentation/UserExperience/Conceptual/TransitionGuide/Art/segmented_control_7_2x.png)
+inspired the continuous outline. Both levels use the existing `neutral` intent.
+Standard Medium is the default and preserves the former Alt selection. Low uses
+the [Button Primary Medium](button.md) Rest surface. Following the [Segmented design
+recommendation](../../../../../components/react/src/components/Tabs/Tabs.GUIDE.md#segmented),
+the frame (`e1.borderColor`) and dividers (`e6.boxColor`) share an opaque color close
+to the selected fill (`e5.boxColor`). They match it exactly except in Light Low.
+
+| Level and theme | Selected fill | Selected label and icon |
+| --- | --- | --- |
+| Low Light | Primary subtle, L4 #E1EFFF or Teams L4 #E9ECFF | Primary vivid +2, L60 #045091 or Teams L55 #494CA1 |
+| Low Dark | Button overlay on neutral D9, #373F47 or Teams #3C3D47 | Primary vivid +9, D85 #9BCAFF or Teams #B8C2FF |
+| Low Darker | Primary subtle, D4 #0B1929 or Teams D3 #121428 | Primary vivid +9, D85 #9BCAFF or Teams #B8C2FF |
+| Medium Light | Primary vivid, L50 #0064B4 or Teams L45 #5B5FC7 | Light cap L0 #FFFFFF |
+| Medium Dark and Darker | Primary vivid -1, D35 #005BA4 or Teams #4B4FAB | Light cap D100 #FFFFFF |
+
+The [shared Button formula](../../../../src/presets/fluent-2-microsoft/components/button-color-formula.ts)
+uses the approved primary families above. In Dark, Button tints the physical white cap
+with its D75 foreground at 75% and applies 14% opacity. The resulting #89BDF624 or
+Teams #ADB4F924 is composited once over the inactive panel (#2A2A2A) during preset
+authoring. This prevents repeated alpha blending at the seams. Light and Darker already
+have opaque fills.
+
+**Light Low contour.** The approved frame and dividers use Primary subtle +2
+(L6 #D3E7FF, Teams #DEE3FF) to define the pale L4 selection. At high magnification
+the short divider can reveal a small step where the measured indicator falls
+between device pixels.
+
+Unselected Hover uses the same primary tint in Low and Medium. Light uses subtle -2
+(L2 #F1F7FF, Teams #F4F6FF). Dark uses the Button Medium 10% Hover tint over neutral
+D9 (#34393F, Teams #37383F). Darker uses Button Medium Hover at subtle +2
+(D6 #102134, Teams D5 #181943).
+
+Unselected Low Pressed uses the Button Primary Medium onSubtle Pressed fill, which
+also supplies that Button's Selected Rest. The same recipe applies in both ambient
+contexts. Medium Pressed retains its neutral fill. Pressing an already selected tab
+keeps the selection visible.
+
+| Low Pressed | Button source | Microsoft | Teams |
+| --- | --- | --- | --- |
+| Light | Primary subtle +4 | L8 #C1DEFF | L8 #D2D8FF |
+| Dark | D75 tint at 6%, composited once over neutral D9 | #89BDF60F over #2A2A2A → #303336 | #ADB4F90F over #2A2A2A → #323236 |
+| Darker | Primary subtle +4 | D8 #13273E | D7 #1E1F50 |
+
+Inactive content uses the onSubtle compound brand steps from Line's icon for Rest,
+Hover and Pressed at both levels. Both use neutral Disabled ink and the opaque inactive
+Rest surface of Neutral Lowest (white in Light, neutral D9 in Dark and D3 in Darker).
+The frame determines the bar's surface context, so changing emphasis can switch the
+context used by its children. Both contexts publish the same self-contained recipe
+to keep the fill, label and divider aligned with the outer frame.
 
 ### Compound-state precedence
 
@@ -254,7 +342,7 @@ or change the foreground to an unsuitable color.
 - Box and Segmented use a separate `e5` behind `e2`. A selected trigger clears
   regular Hover and Pressed backgrounds in both static and motion rendering. Only
   a filled Rest trigger also needs a selected Rest reset.
-- Box Alt, Segmented and Bridge keep selected `e3` and `e4` ink over the selected
+- Box Medium, Segmented and Bridge keep selected `e3` and `e4` ink over the selected
   shell. They reset ordinary Hover and Pressed ink only when it differs from the
   selected color. This is why the sparse-state audit reports selected submaps.
   All other interaction deltas, including the unselected Disabled fill, remain sparse.

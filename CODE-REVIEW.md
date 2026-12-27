@@ -1,7 +1,7 @@
 # Code Review
 
-**Review status — all six findings resolved.** The report stays open while the affected
-package suites and type checks have baseline failures. See the final validation below.
+**Review status — two open Fluent Light contrast findings.** The six earlier findings
+remain resolved. The affected package suites and type checks still have baseline failures.
 
 ## Change Context
 
@@ -81,6 +81,48 @@ package suites and type checks have baseline failures. See the final validation 
 - Motivation: Square focus, hover and pressed outlines conflicted with the rounded Fluent reference and its circular Box selection.
 - Delivered: Mirrored the existing radius utilities on Line and Dot triggers and on both Box surfaces. Fluent and Material share one Box radius scale per preset between trigger and fill. Kept Segmented, Bridge and the global focus settings intact. Updated evidence, guidance and regression coverage. Only the revisions changed in the two surface companions.
 - Validation: 702 tests passed across Web Builder and the focused Tabs suites. Tonal origin checks, all ten surface maps, Web build, sync, registry, scoped Biome and whitespace checks passed. Chromium covered all five variants, both sizes, Fluent Light/Dark/Darker and Material Light/Dark, with additional narrow and motion checks. Full type diagnostics match `f4cb5772` (10 Presets, 8 Web Builder, none in Tabs). Previous unrelated failures were not rerun.
+
+### Fluent 2 — Translucent neutral control edge
+
+- Request: Soften the Light/onSubtle Neutral Low bottom edge in Button and its shared Outline controls, preserving the opaque Button divider.
+- Motivation: The gray group frame crossed selected blue members without picking up their fill.
+- Delivered: Used neutral Vivid at 22.4% for the shared Rest edge, kept the neutral divider independently at L12, and prevented duplicate bottom paint in TextField and Select. Updated preset evidence, regression tests and the Fluent surface revision. No changes to Tabs, React or the Schema contract.
+- Validation: 1,161 scoped tests, 11 color-origin tests, all ten surface checks, Web build, sync, registry, Biome and whitespace checks passed. Chromium sampled #cbcbcb at Rest and on the divider, and #9eb5ce under the blue selection. Presets retains the same ten type diagnostics as 4003cd75. Earlier unrelated failures were not rerun.
+
+### KIS-124 — Fluent 2 Segmented Standard and Alt
+
+- Request: Try a neutral Standard and a primary Alt with matching frame, divider and selection colors before considering structural changes.
+- Motivation: The gray frame interrupted the blue selection and exposed a small step at the ends of the short divider.
+- Delivered: Published the two opaque Segmented palettes for both Fluent segments and all themes. The inactive tabs retain their own panel surface in either context. Updated the preset evidence, companion and regression tests. The existing Showcase Alt control uses the generated maps. No geometry, Schema contract or React changes.
+- Validation: 855 scoped tests and 11 tonal checks passed, along with both builds, all ten surface checks, sync, registry and scoped Biome. Only Segmented changed in the generated schema comparison. At 6x Chromium showed continuous edges in both palettes. Audited 112 Hover and 112 Pressed matches, all intentional selected resets. Presets and Web Builder retain the same 10 and 8 type diagnostics as 4003cd75. Earlier unrelated failures were not rerun.
+
+### KIS-124 — Fluent 2 Segmented Low and Medium
+
+- Request: Promote the blue Alt appearance to Standard Medium, remove gray, and add Low using the Button Primary Medium fill. Keep the neutral intent.
+- Motivation: Compare two strengths of the same primary selection while keeping the frame and divider continuous.
+- Delivered: Supersedes the preceding Segmented Standard and Alt entry. Both levels use Standard. Low shares the Button fill formula and flattens the Dark tint over the panel during preset authoring. Showcase derives Emphasis and Alt support from each trigger map. Updated evidence, regression tests and the Fluent surface companion.
+- Validation: 856 scoped tests and 11 tonal checks passed. Verified all ten surface maps, Web build, Showcase sync, registry, type checking, scoped Biome and whitespace. Compared generated recipes against the pre-change snapshot. Medium matches the previous Alt at every coordinate. Only Segmented changed. Chromium covered both segments, all three themes, keyboard, interactions, mobile and 6x seam checks. The audit's 108 Hover and 116 Pressed matches are intentional resets against competing state paint. Presets and Web Builder retain 10 and 8 baseline diagnostics respectively. Earlier unrelated failures were not rerun.
+
+### KIS-124 — Segmented contour and Hover experiment
+
+- Request: Darken only the Light Low frame and dividers and use a primary Hover tint at both emphasis levels.
+- Motivation: Evaluate a subtle difference between outline and fill before deciding whether they should always match.
+- Delivered: Kept the L4 selection, moved the Light Low frame and divider to L6, and used L2 on Hover. Dark and Darker reuse Button Medium Hover on the panel. Updated tests, evidence and the Fluent revision. The experiment leaves selection measurement and geometry unchanged.
+- Validation: 201 scoped tests, 11 tonal checks, ten surface maps, Web build, sync, registry, Biome and whitespace checks passed. Only the intended 32 palette leaves changed. Chromium verified both sizes, segments, themes and a narrow viewport. A 6x capture showed a 2-device-pixel step at the left seam of the center selection in Low. Medium stayed continuous. Presets still has the ten baseline diagnostics. Earlier unrelated failures were not rerun.
+
+### KIS-124 — Segmented Low Pressed and local preview controls
+
+- Request: Keep the stronger Light Low contour, document similar tones as optional guidance, reuse Button Primary Medium Pressed for Low, and add a control bar to the first example.
+- Motivation: Keep the interaction colors consistent and allow a direct comparison against the sidebar settings.
+- Delivered: Accepted the preceding contour experiment. Only Low Pressed changed in the preset. The file library now has a sequential Preview emphasis selector when the variant publishes multiple levels. It follows the sidebar until overridden. Updated the guide, evidence, Showcase documentation and tests.
+- Validation: 201 scoped tests and 11 color-origin checks passed, along with ten surface checks, Web build and sync, Showcase type checking, scoped Biome and whitespace checks. Compared 12 changed Low Pressed values with the previous snapshot. Verified real and projected presses in Chromium, both segments and three themes, local override, reset, navigation and mobile. The ten Presets type diagnostics match 4003cd75. Earlier unrelated failures were not rerun.
+
+### KIS-124 — Fluent 2 Tabs emphasis across variants
+
+- Request: Offer Medium and Low on every Fluent variant, change only the Line and Dot markers, explore Bridge paint and keep the preview toolbar visible.
+- Motivation: Compare stronger and softer selections without shifting the library when changing variants.
+- Delivered: Preserved Segmented. Box now uses emphasis for selection and Alt for inactive paint. Bridge pairs the selected shell and panel through existing Container colors, with lighter selections on vivid Light hosts. The persistent preview selector disables itself with fewer than two available levels, superseding the conditional toolbar above. Updated evidence, Showcase guidance, surface maps and tests.
+- Validation: 858 scoped tests and 11 tonal checks passed, along with all ten surface checks, Web build and sync, Showcase type checking and scoped Biome. Compared generated paint with the preceding snapshot. All 120 Hover and 128 Pressed audit matches were intentional selected resets. Chromium covered five Fluent variants, local and sidebar emphasis, Bridge panels across both segments and three themes, narrow screens and the disabled Material 3 toolbar. Presets and Web Builder retain the same 10 and 8 type diagnostics as 4003cd75. Earlier unrelated failures were not rerun.
 
 ## Scope
 
@@ -288,3 +330,83 @@ Publish theme focus colors and verify their contrast on the supported surfaces.
 - Full React and Presets type checks returned the same 109 and 10 diagnostics as
   `f4cb5772`, respectively. The earlier 44 Headless and 8 Web Builder diagnostics
   were not rerun. The full monorepo suite was not run.
+
+## Follow-up Review — Fluent Tabs emphasis and neutral control edge
+
+### Scope
+
+- Reviewed 26 modified files against `4003cd75` on 2026-12-27. The index and the
+  non-ignored untracked inventory were empty.
+- Covered the Fluent Button, Select and TextField edge, the five Fluent Tabs palettes,
+  the regenerated surface companion, Web Builder capabilities and the Showcase controls.
+
+### Governance Review
+
+- Applied the project governance, composition strategies, preset evidence and color
+  workflows, and the interaction-state rules to the current diff.
+- Presets supply the neutral control recipes and Tabs paint. Surface Builder derives the
+  portable context, Web Builder publishes the available coordinates, and Showcase uses
+  those coordinates to select instance emphasis. The new findings concern preset values
+  after this handoff. No responsibility boundary or Schema shape changed.
+- The six earlier fixes remain in place. The Bridge finding below concerns the new
+  selected fill in Light. The earlier Dark/Darker focus correction remains intact.
+
+### Findings
+
+#### 1. [P2] Keep the Line and Dot selection identifiable at Low emphasis
+
+`packages/presets/src/presets/fluent-2-microsoft/components/tabs.palette.ts:43`
+
+Fluent Light `onSubtle` Low replaces the selected underline or dot with `#94c7ff`
+in Default and `#b4bdff` in Teams. On the canonical white Neutral Lowest Card, the
+marker reaches only 1.77:1 and 1.80:1, respectively. The existing Medium colors reach
+6.03:1 and 5.38:1 on the same surface. In the Showcase's Text only example, the marker
+is the only shape identifying the selected tab. Choose a softer Low color that still
+contrasts at least 3:1 on the supported backgrounds and cover both segments.
+
+#### 2. [P2] Preserve focus contrast on the selected Bridge Medium shell
+
+`packages/presets/src/presets/fluent-2-microsoft/components/tabs.palette.ts:198`
+
+For Fluent Light `onSubtle`, Bridge Medium now takes `primary.highest` from Container.
+When the selected tab receives keyboard focus, its internally drawn black ring is
+adjacent to `#0059a1` in Default and `#494ca1` in Teams. Contrast drops from 21:1 on the
+previous white fill to 2.94:1 and 2.83:1. Preserve at least 3:1 for the internal ring
+while keeping the selected shell and the example panel continuous. Cover the compound
+Focus + Selected state in both segments.
+
+Both findings use the [WCAG non-text contrast criterion](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+
+### Validation
+
+- Passed 102 focused tests, all 11 tonal-origin checks, all ten surface companion checks,
+  Showcase type checking, scoped Biome and Git whitespace checks.
+- The Presets, Surface Builder, Web Builder and Showcase app runs passed 1,166 of 1,170
+  tests. The three `promoted-tonal-assets.test.ts` checks for Carbon, iOS 27 and Material 3
+  and Material's Fluent component coverage assertion reproduced with the same results
+  on `4003cd75`. The React structural fallback check also reproduced its eight
+  unregistered Button `--k-bdr` fallbacks on that base. The focused shared focus and
+  Fluent segment tests passed.
+- Presets and Web Builder type checks still report 10 and 8 diagnostics, respectively.
+  The files and diagnostics match the base after accounting for the line shift in the
+  Fluent Select test and the isolated checkout's duplicate dependency path. The earlier
+  109 React and 44 Headless React diagnostics were outside this run.
+- The contrast checks used exact palette and surface values. The current review did not
+  run Chromium or rebuild the synced Showcase artifacts.
+
+### Contrast recheck — pending visual decisions
+
+- Line and Dot Low remain unchanged. The request accepts low contrast from pairing
+  similarly pale colors. In Light the marker also falls below 3:1 against white and
+  the ordinary Neutral Low example Card (#fbfbfb). Chromium confirmed the latter
+  in Text only for both segments, with ratios of 1.71:1 and 1.74:1. Choosing Medium
+  restores contrast. If Low should work independently on these neutral backgrounds,
+  the existing primary L30 stops would reach 3.74:1 and 3.89:1 on white.
+- Bridge Medium is a separate decision. Chromium confirmed the black 2 px inner
+  ring over the selected fill in both keyboard focus and the Focus + Selected
+  preview. The outer Card color cannot change that contrast. White would reach
+  7.13:1 and 7.42:1 on those fills. A local exception would need to reconcile the
+  [global Tabs policy](CROSS-COMPONENT-RULES.md#focus-ring-color-and-geometry).
+- Compared the alternatives in an isolated browser session only. No product changes.
+  All 102 focused tests and ten surface checks passed. The wider baseline failures
+  above were not rerun.

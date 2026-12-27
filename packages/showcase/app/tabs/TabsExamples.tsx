@@ -8,7 +8,7 @@ import {
   Icon
 } from '@kiskadee/react-components/icon';
 import { Layout } from '@kiskadee/react-components/layout';
-import { useKiskadee } from '@kiskadee/react-components/resources';
+import { useKiskadee, useSurfaceContext } from '@kiskadee/react-components/resources';
 import { Separator } from '@kiskadee/react-components/separator';
 import type { TabsLine, TabsLineRootProps } from '@kiskadee/react-components/tabs/line';
 import { Text } from '@kiskadee/react-components/text';
@@ -165,18 +165,58 @@ const sizeItems: Entry[] = [
 
 type Settings = Pick<
   ReturnType<typeof useTabsSettings>,
-  'controls' | 'activationMode' | 'size' | 'sizes' | 'intent'
+  | 'controls'
+  | 'activationMode'
+  | 'size'
+  | 'sizes'
+  | 'intent'
+  | 'emphasis'
+  | 'previewEmphasis'
+  | 'previewControl'
 >;
 type SelectionProps = Pick<
   TabsLineRootProps,
-  'value' | 'onValueChange' | 'children' | 'size' | 'activationMode' | 'intent' | 'inert'
+  | 'value'
+  | 'onValueChange'
+  | 'children'
+  | 'size'
+  | 'activationMode'
+  | 'intent'
+  | 'emphasis'
+  | 'inert'
 >;
+
+// Resolve the host inside the example Card so the panel meets the selected Bridge shell.
+function FluentBridgePanel({ low, children }: { low: boolean; children: ReactNode }) {
+  const { theme } = useKiskadee();
+  const surface = useSurfaceContext();
+  const inverse = theme === 'light' && surface === 'onVivid';
+  const lowPanel = inverse ? 'low' : 'medium';
+  const mediumPanel = inverse || theme === 'dark' ? 'medium' : 'highest';
+  return (
+    <Container
+      intent={low || inverse ? 'primaryComplementary' : 'primary'}
+      emphasis={low ? lowPanel : mediumPanel}
+    >
+      {children}
+    </Container>
+  );
+}
 
 // Each route supplies its own typed Root and lazy entry. Examples reuse the same slots.
 export function TabsExamples({
   variant,
   tabs: Tabs,
-  settings: { controls, activationMode, size, sizes, intent },
+  settings: {
+    controls,
+    activationMode,
+    size,
+    sizes,
+    intent,
+    emphasis,
+    previewEmphasis,
+    previewControl
+  },
   renderRoot
 }: {
   variant: TabsVariant;
@@ -192,6 +232,7 @@ export function TabsExamples({
   const bridge = variant === 'bridge' && designSystem === 'fluent-2-microsoft';
 
   function example(id: Example | Settings['sizes'][number]) {
+    const level = id === 'library' ? previewEmphasis : emphasis;
     const { items, title } =
       typeof id === 'string' ? examples[id] : { items: sizeItems, title: `${id.label} tabs` };
     const panels = items.map(({ value, panel }) => (
@@ -209,6 +250,7 @@ export function TabsExamples({
       size: typeof id === 'string' ? size : id.value,
       activationMode,
       intent,
+      emphasis: level,
       children: (
         <>
           <Tabs.Bar aria-label={title}>
@@ -224,13 +266,7 @@ export function TabsExamples({
               />
             ))}
           </Tabs.Bar>
-          {bridge ? (
-            <Container intent="neutral" emphasis="lowest">
-              {panels}
-            </Container>
-          ) : (
-            panels
-          )}
+          {bridge ? <FluentBridgePanel low={level === 'low'}>{panels}</FluentBridgePanel> : panels}
         </>
       )
     });
@@ -249,8 +285,23 @@ export function TabsExamples({
 
   return (
     <TabsShowcasePageShell title="Tabs" activeVariant={variant} controls={controls}>
-      <ShowcaseExampleCard className={s.preview} padding="lg" shadow={false}>
-        {example('library')}
+      <ShowcaseExampleCard className={s.preview} padding={false} clipContent shadow={false}>
+        <Container intent="neutralComplementary" emphasis="low">
+          <Layout padding="md">
+            <ShowcaseContentSelectControl
+              label="Preview emphasis"
+              placeholder="Unavailable"
+              size="sm"
+              variant="sequential"
+              loop
+              width="100%"
+              maxWidth={previewControl.disabled ? '100%' : 260}
+              {...previewControl}
+            />
+          </Layout>
+        </Container>
+        <Separator intent="neutral" emphasis="low" />
+        <Layout padding="lg">{example('library')}</Layout>
       </ShowcaseExampleCard>
       {sizes.length > 0 && (
         <section className={s.section} aria-labelledby="tabs-sizes-title">
@@ -302,6 +353,7 @@ export function TabsExamples({
               value: 'selected',
               size,
               intent,
+              emphasis,
               children: (
                 <Tabs.Bar aria-labelledby="tabs-states-title">
                   <Tabs.Tab value="rest" label="Rest" />

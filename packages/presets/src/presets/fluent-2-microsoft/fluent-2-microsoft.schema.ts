@@ -71,6 +71,11 @@ export function createFluent2MicrosoftSchema(
       { x: 0, y, blur, spread: 0, color: shadowBlack(alpha) }
     ] as const;
 
+  const surfaces = createFluent2MicrosoftCardSchema({
+    sourceSegment,
+    c: colorResolver,
+    segmentNames
+  });
   return {
     name: 'Fluent',
     prefix: 'fm', // Fluent by MicroSoft
@@ -246,11 +251,7 @@ export function createFluent2MicrosoftSchema(
       bottomSheet: createFluent2MicrosoftBottomSheetSchema({ c: colorResolver }),
       slider: createFluent2MicrosoftSliderSchema({ c: colorResolver }),
       button: createFluent2MicrosoftButtonSchema({ c: colorResolver }),
-      ...createFluent2MicrosoftCardSchema({
-        sourceSegment,
-        c: colorResolver,
-        segmentNames
-      }),
+      ...surfaces,
       chip: createFluent2MicrosoftChipSchema({ c: colorResolver }),
       dropdown: createFluent2MicrosoftDropdownSchema({ c: colorResolver }),
       icon: createFluent2MicrosoftIconSchema({ c: colorResolver }),
@@ -260,7 +261,7 @@ export function createFluent2MicrosoftSchema(
         c: colorResolver
       }),
       select: createFluent2MicrosoftSelectSchema({ c: colorResolver }),
-      tabs: createFluent2MicrosoftTabsSchema({ c: colorResolver }),
+      tabs: createFluent2MicrosoftTabsSchema({ c: colorResolver, container: surfaces.container }),
       textField: createFluent2MicrosoftTextFieldSchema({ c: colorResolver }),
       text: createFluent2MicrosoftTextSchema()
     }

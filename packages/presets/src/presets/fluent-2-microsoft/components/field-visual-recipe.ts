@@ -76,6 +76,8 @@ export function createFieldVisualRecipe(
       });
   const neutralControl = createNeutralControlRecipe(c, theme, vivid);
   const outlineIndicator = neutralControl.bottom.rest;
+  // The indicator covers the native bottom edge. Avoid compositing its translucent ink twice.
+  const outlineBottomBorder = !dark && !vivid ? transparent : outlineIndicator;
   const outlineIndicatorHover = neutralControl.bottom.hover;
   const borderlessSurface = c.resolve(
     'default',
@@ -101,6 +103,7 @@ export function createFieldVisualRecipe(
     disabledText,
     disabledStroke,
     outlineStroke,
+    outlineBottomBorder,
     neutralControl,
     outlineIndicator,
     outlineIndicatorHover,

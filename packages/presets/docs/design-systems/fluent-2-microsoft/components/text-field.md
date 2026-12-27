@@ -296,9 +296,10 @@ color `#cccccc` is a target, not a verified official Microsoft token. Button rem
   physical white cap with target Delta E 0.06, using the existing Button color helper.
   This resolves to `#25252517`, matching Button low neutral. No Hover/Pressed/Focus contour
   delta is authored; semantic validation and terminal-state overrides remain unchanged.
-- Outline e6 Rest: Black v1 L12, `#cbcbcb`, exact `component.text-field`; each channel is
-  one byte below the user-provided `#cccccc` target. Hover uses the approved L22 adaptation below; Focus/Pressed retain
-  the brand indicator. Geometry, clipping, radius, positioning and thickness are unchanged.
+- The original Outline e6 Rest used Black v1 L12, `#cbcbcb`, one byte per channel below the
+  sampled `#cccccc` target. The [shared neutral recipe](#canonical-neutral-outlined-controls-2026-09-28)
+  supersedes that opaque Rest paint. Hover retains the L22 adaptation below and Focus/Pressed
+  keep the brand indicator. Geometry, clipping, radius, positioning and thickness are unchanged.
 - Borderless surface: Card neutral/medium Light Rest, `card.neutral` Black v1 L3 (`#f2f2f2`),
   exact `component.card`. This reuses the canonical Card recipe without a runtime dependency.
   All validation intents use this same neutral surface.
@@ -310,7 +311,9 @@ mappings above. No primitive asset, Button recipe, structural CSS or runtime beh
 ## Native Outline border with bottom indicator
 
 Outline shells with e6 use a single native border box, with e3 borderBottomColor overriding
-its bottom color. No pseudo-element paints the contour. Shells without e6 retain their
+its bottom color. In neutral Light/onSubtle, e3 keeps the lower border transparent at Rest.
+The overlaid e6 supplies the translucent line once. Painting the same alpha twice would
+raise effective opacity to about 40%. Shells without e6 retain their
 existing outline treatment. Fluent compensates its Outline padding by the authored 1px
 border on each side, preserving control height and input alignment. The absolute e6 insets
 compensate that border to retain its outer-shell position. e6 remains visible at Rest and
@@ -319,8 +322,8 @@ retains its existing Focus/Pressed thickness and color. Visual acceptance remain
 ## Outline hover contrast
 
 Approved Kiskadee adaptation: Outline neutral e6 and native bottom border use Black v1 L22
-(`#a3a3a3`) on Hover, versus L12 (`#cbcbcb`) at Rest. Both use exact locators with
-`component.text-field` evidence; the approved existing tonal asset is unchanged. Thickness
+(`#a3a3a3`) on Hover via the exact `textField.neutral` locator with
+`component.text-field` evidence. The approved existing tonal asset is unchanged. Thickness
 remains 1px on Hover. Error/warning do not acquire neutral hover paint. Disabled/read-only
 retain their existing terminal overrides. Focus/Pressed keep the e6 brand treatment; the
 native bottom border explicitly resets to Rest to suppress simultaneous Hover paint behind it.
@@ -415,21 +418,32 @@ Headless behavior. Regression coverage checks a live onSubtle-to-onVivid context
 ## Canonical neutral outlined controls (2026-09-28)
 
 **Kiskadee extension**, approved from the user's Showcase comparison. Outline TextField,
-low-neutral Button and future Select share the preset-owned `neutral-control-recipe.ts`.
-This is schema-authoring reuse, with no runtime dependency between components.
+[Neutral Low Button](button.md#light-onsubtle-neutral-bottom-contour) and
+[Outline Select](select.md#shared-recipes) share the preset-owned
+[`neutral-control-recipe.ts`](../../../../src/presets/fluent-2-microsoft/components/neutral-control-recipe.ts).
+Each component publishes its own palette.
+
+For Microsoft and Teams, the Light/onSubtle neutral lower edge at Rest now uses the
+functional `textField.neutral` Vivid reference at offset 0 with 22.4% opacity. The approved
+[`n.black.v1` asset](../../../../src/presets/fluent-2-microsoft/colors/n.black.v1.ts)
+resolves Vivid to L85 (`#252525`). The alpha byte rounds to `39` in hexadecimal,
+yielding `#25252539`. A single pass over the Button Standard and Select Outline
+surface (`#fbfbfb`) approximates the previous opaque L12 (`#cbcbcb`). The transparent
+TextField Outline lets its actual host contribute to the edge.
 
 - Outline Hover background consumes the existing Button neutral Low locator: exact
   `button.neutral` L2/D14 (`component.button`) onSubtle; physical white 8% in Light
   onVivid and physical black 10% in Dark onVivid.
-- Button neutral Low bottom Rest/Hover now consumes the TextField indicator recipe:
-  exact `textField.neutral` L12/L22 or D80/D90 (`component.text-field`); onVivid uses
-  physical white 38%/100% in Light and 85%/100% in Dark.
-- Outline Focus/Pressed reset the hover fill to its transparent Rest, leaving e6 as the
-  focus signal. These Rest-equal overrides intentionally suppress concurrent Hover.
+- The shared lower Hover color keeps the exact `textField.neutral` L22 locator
+  (`component.text-field`). Dark field recipes retain D80/D90 for Rest/Hover.
+  TextField onVivid retains physical white at 38%/100% in Light and 85%/100% in Dark.
+  Button's separate onVivid overrides remain unchanged.
+- In Light/onSubtle, TextField Outline Focus/Pressed reset the hover fill and native
+  bottom edge to transparent Rest. This suppresses concurrent Hover and leaves e6
+  to paint the brand indicator.
 - Button retains its activation/focus policy and terminal states. Pending visibility is
   calculated from the new bottom Rest color. Other Button intents/emphases are unchanged.
-- Underline/Borderless/Floating fills are unchanged. Darker is deferred until the TextField
-  recipe exists. The future Select adopts this composition when implemented.
+- Underline/Borderless/Floating fills are unchanged.
 
 This supersedes earlier notes that Outline never changes its Hover surface and that Button's
 bottom color remains untouched. Primitive assets, geometry, and e6 thickness are unchanged.

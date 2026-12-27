@@ -148,14 +148,38 @@ describe('shared color variant handoff', () => {
     };
     for (const [key, palette] of Object.entries(result.maps.palettes)) {
       expect(tabs?.alternative?.[key], key).toEqual({
-        onSubtle: { neutral: ['medium'] },
-        onVivid: { neutral: ['medium'] }
+        onSubtle: { neutral: ['medium', 'low'] },
+        onVivid: { neutral: ['medium', 'low'] }
       });
       for (const [component, map] of Object.entries(palette)) {
         if (component === 'tabs') {
           for (const surface of ['s', 'v']) {
-            expect(map, key).toHaveProperty(`line.e2.c.${surface}.a.neutral.m`, expect.any(String));
-            expect(map, key).toHaveProperty(`box.e5.c.${surface}.a.neutral.m`, expect.any(String));
+            for (const emphasis of ['l', 'm']) {
+              for (const variant of ['line', 'box', 'dot', 'segmented', 'bridge']) {
+                for (const slot of ['e2', 'e3', 'e4', 'e5']) {
+                  expect(map, key).toHaveProperty(
+                    `${variant}.${slot}.c.${surface}.s.neutral.${emphasis}`,
+                    expect.any(String)
+                  );
+                }
+              }
+              for (const slot of ['e1', 'e6']) {
+                expect(map, key).toHaveProperty(
+                  `segmented.${slot}.c.${surface}.s.neutral.${emphasis}`,
+                  expect.any(String)
+                );
+              }
+              for (const variant of ['line', 'box']) {
+                expect(map, key).toHaveProperty(
+                  `${variant}.e2.c.${surface}.a.neutral.${emphasis}`,
+                  expect.any(String)
+                );
+                expect(map, key).toHaveProperty(
+                  `${variant}.e5.c.${surface}.a.neutral.${emphasis}`,
+                  expect.any(String)
+                );
+              }
+            }
           }
           for (const variant of ['dot', 'segmented', 'bridge'] as const) {
             expect(map, key).toHaveProperty(variant);

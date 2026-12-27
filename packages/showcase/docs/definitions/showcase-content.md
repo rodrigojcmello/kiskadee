@@ -117,8 +117,22 @@ and keeps an independent selection. All other applicable controls remain active 
 these bars. The file library is sample content backed by local
 illustrations. It has no persistence or external storage.
 
+The sidebar offers Emphasis when the active variant's neutral trigger map publishes
+multiple Standard levels for the current surface. All five Fluent 2 Microsoft variants
+start at Medium and also support Low. Alt is available only when the current level
+has alternative paint.
+
+The file library always reserves the same toolbar for **Preview emphasis** so the
+example stays in place when switching variants. The selector is disabled when only
+one level is published or none is available. It shows the single level or
+**Unavailable**, respectively. With multiple levels, **Follow sidebar** is
+the default and displays the current sidebar value. Choosing a level overrides only
+the library. Sizes, Interaction states and the other examples continue to follow
+the sidebar. Select **Follow sidebar** again to remove the local choice, or reset all
+tab settings. The active file tab stays selected throughout.
+
 The [Interaction states preview](../../app/tabs/TabsExamples.tsx) uses the same variant,
-size, intent and indicator settings. Its six triggers show Rest, Hover, Pressed, Focus,
+size, emphasis, intent and indicator settings. Its six triggers show Rest, Hover, Pressed, Focus,
 Selected and Disabled together. `Tabs.Tab` projects Hover, Pressed and the visible keyboard
 ring through `status`. The Focus target selector moves the ring from Focus (default)
 to the selected tab, labeled Focus + Selected. The target persists across variants.
@@ -130,7 +144,9 @@ The [controls](../../app/tabs/TabsControls.tsx) retain compatible choices inside
 layout. Preset defaults resolve from the active variant whenever no override applies.
 Reset tab settings clears the overrides, preserving selected panels and the environment.
 The canvas and supporting Cards follow the [shared background scope](./background-surface-catalogs.md).
-The Fluent Bridge example continues to join its selected trigger to a Neutral Lowest Container.
+Each Fluent Bridge example pairs the selected trigger with a matching [Container
+surface](../../../presets/docs/design-systems/fluent-2-microsoft/components/tabs.md#bridge-selection-and-panel)
+using its own emphasis, theme and surrounding Card context.
 
 ## Related definitions
 

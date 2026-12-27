@@ -105,6 +105,20 @@ Both variants share label, icon, contours, Hover, Pressed, Selected and Disabled
 recipes. Pending follows Rest. Surface Builder publishes `onSubtle` for Standard
 Low Rest and `inherit` for Alternative. BrandPack projections retain their solid recipe.
 
+## Light onSubtle neutral bottom contour
+
+**Kiskadee extension.** In Microsoft and Teams, Neutral Low Standard and Alternative
+use the [shared control recipe](text-field.md#canonical-neutral-outlined-controls-2026-09-28)
+for the lower edge. Rest uses neutral Vivid at 22.4% opacity. Over the Standard fill
+it approximates the previous gray. The transparent Alternative lets the host contribute
+to the edge. The other sides retain their own contour. Pending retains 60% of the
+Rest alpha, and the standalone Hover and Disabled recipes remain unchanged.
+
+The connected group retains its Rest frame over ordinary selections, including those
+with a different intent. A Primary selection can therefore tint the lower edge blue.
+Members promoted to High still suppress their frame segment. The
+[internal divider](#connected-button-divider) retains an independent opaque color.
+
 ## Shared Light onVivid paint below High (2026-12-05)
 
 **Kiskadee extension.** The owner approved sharing Medium, Low and Lowest content between
@@ -1009,10 +1023,12 @@ position table is introduced. Badge remains an independent Rest-only component i
 
 ## Connected Button Divider
 
-**Kiskadee extension (2026-12-13).** In Light, the divider uses the Low bottom edge
-at Rest for the group's intent in both segments and variants. On subtle surfaces,
-the Neutral divider uses `#cbcbcb` and chromatic dividers reuse their respective
-balanced Low bottom strokes. On vivid surfaces every intent uses the physical
+**Kiskadee extension.** In Light/onSubtle, the Neutral divider (`e6`) preserves the
+former opaque Low bottom color independently of the shared translucent contour.
+The exact `textField.neutral` locator at L12 (`component.text-field` evidence) resolves
+to `#cbcbcb` in [n.black.v1](../../../../src/presets/fluent-2-microsoft/colors/n.black.v1.ts).
+This keeps the divider stable as the adjacent fills change. Chromatic dividers reuse
+their respective balanced Low bottom strokes. On vivid surfaces every intent uses the physical
 white cap at 45%. All four emphases share this treatment. It also applies to an
 enabled disclosure divider. Dark and Darker keep their neutral fallback.
 
@@ -1782,9 +1798,10 @@ Dark/Darker/onVivid retain their recipes. No tonal assets or runtime behavior ch
   fill.
 - Every intent exposes High, Medium, Low, and Lowest in Light, Dark, and Darker.
 - Low uses `e1.borderColor` for the perimeter and `e1.borderBottomColor` for the stronger lower
-  edge in all four intents. In `onSubtle`, each channel's alpha is resolved against the canonical
-  Neutral surface using Delta E OK targets: `0.06/0.13` (perimeter/bottom) in Light and
-  `0.18/0.22` in Dark/Darker. Hover and Focus inherit Rest; both Disabled channels are transparent.
+  edge in all four intents. Light/onSubtle uses the `0.06` Delta E OK perimeter target and
+  `0.13` for chromatic bottom edges. The [Neutral lower edge](#light-onsubtle-neutral-bottom-contour)
+  has its own shared Rest and Hover colors. Dark keeps its physical-white overrides.
+  Darker retains the `0.18/0.22` targets. Both Disabled channels are transparent.
   Medium retains its Light/onVivid White10% Rest/Hover contour and its Pending6%/Disabled7%
   treatment; Pressed, Selected and Selected Hover use transparent contour paint. Low onSubtle
   retains its solid neutral fill. Light Low onVivid uses its Button-local White45% lower Rest and Neutral

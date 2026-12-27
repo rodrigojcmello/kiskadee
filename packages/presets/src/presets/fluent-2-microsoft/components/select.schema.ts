@@ -43,6 +43,7 @@ export function createFluent2MicrosoftSelectSchema({
       borderless && vivid ? r.neutral(theme === 'light' ? 16 : 35) : control.disabledText;
     const stroke = borderless || !outline ? r.transparent : control.outlineStroke;
     const bottom = outline ? control.outlineIndicator : borderless ? r.transparent : r.underline;
+    const bottomBorder = outline ? control.outlineBottomBorder : bottom;
     const bottomHover = outline ? control.outlineIndicatorHover : r.underlineHover;
     const controlScales = {
       boxHeight: sizes(24, 32, 40),
@@ -74,8 +75,11 @@ export function createFluent2MicrosoftSelectSchema({
         disabled: borderless ? r.transparent : control.disabledStroke
       }),
       borderBottomColor: neutral({
-        rest: bottom,
-        ...(!borderless ? { hover: bottomHover, focus: bottom, pressed: bottom } : {}),
+        rest: bottomBorder,
+        // Hover on the shell alone must not darken the translucent e7 line underneath the pointer.
+        ...(bottomBorder !== r.transparent
+          ? { hover: bottomHover, focus: bottomBorder, pressed: bottomBorder }
+          : {}),
         disabled: borderless ? r.transparent : control.disabledStroke
       })
     });

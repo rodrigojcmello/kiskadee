@@ -268,6 +268,29 @@ export function composeOpaqueSurface(paint: SolidColor, surface: SolidColor): So
   return normalizeHexColor(`#${channels.join('')}`);
 }
 
+/** Shared by Button and the opaque Segmented Low surface during preset authoring. */
+export function resolveOnSubtleMediumFills(
+  theme: FluentButtonFormulaTheme,
+  roleColor: (locator: Fluent2MicrosoftFamilyColorLocator) => SolidColor,
+  whiteOverlay: (alpha: number) => SolidColor,
+  tintDarkMedium: boolean
+) {
+  const recipe = FLUENT_BUTTON_DEFAULT_TONAL_RECIPE[theme];
+  if (theme !== 'dark') {
+    return {
+      rest: roleColor(recipe.medium.rest),
+      hover: roleColor(recipe.medium.hover),
+      pressed: roleColor(recipe.medium.pressed)
+    };
+  }
+
+  const tint = tintDarkMedium
+    ? composeOpaqueSurface(withAlpha(roleColor(recipe.foreground), 75), whiteOverlay(100))
+    : undefined;
+  const overlay = (alpha: number) => (tint ? withAlpha(tint, alpha) : whiteOverlay(alpha));
+  return { rest: overlay(14), hover: overlay(10), pressed: overlay(6) };
+}
+
 export function createFluentButtonOnSubtleIntent({
   theme,
   family,
@@ -320,21 +343,7 @@ export function createFluentButtonOnSubtleIntent({
   const roleColor = (locator: Fluent2MicrosoftFamilyColorLocator) => family.resolve(scale, locator);
   const whiteOverlay = (alpha: number) =>
     neutralButtonFamily.resolve(scale, absoluteCap(primitive('black', 'v1'), 'light', alpha));
-  const darkMediumOverlay = (alpha: number) =>
-    tintDarkMedium
-      ? withAlpha(
-          composeOpaqueSurface(withAlpha(roleColor(recipe.foreground), 75), whiteOverlay(100)),
-          alpha
-        )
-      : whiteOverlay(alpha);
-  const medium =
-    theme === 'dark'
-      ? { rest: darkMediumOverlay(14), hover: darkMediumOverlay(10), pressed: darkMediumOverlay(6) }
-      : {
-          rest: roleColor(recipe.medium.rest),
-          hover: roleColor(recipe.medium.hover),
-          pressed: roleColor(recipe.medium.pressed)
-        };
+  const medium = resolveOnSubtleMediumFills(theme, roleColor, whiteOverlay, tintDarkMedium);
   const lowBorder =
     theme === 'dark'
       ? whiteOverlay(DARK_SUBTLE_LOW_CONTOUR.perimeter)

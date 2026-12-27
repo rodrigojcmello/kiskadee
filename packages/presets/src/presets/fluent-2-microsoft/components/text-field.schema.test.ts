@@ -308,9 +308,9 @@ describe('Fluent TextField Light onSubtle', () => {
     const outline = field.variants!.standard!.modes.outline!.elements;
     const underline = field.variants!.standard!.modes.underline!.elements;
     expect(outline.e6!.scales).toEqual(underline.e6!.scales);
-    expect(
-      outline.e6!.palettes!.default!.light!.onSubtle!.standard.boxColor!.neutral!.medium!.rest
-    ).toBe('#cbcbcb');
+    const rest =
+      outline.e6!.palettes!.default!.light!.onSubtle!.standard.boxColor!.neutral!.medium!.rest;
+    expect(compositeForeground(rest as string, '#fbfbfb')).toBe('#cbcbcb');
     expect(outline.e6!.scales!.boxHeight).toBe(1);
     expect(
       outline.e3!.palettes!.default!.light!.onSubtle!.standard.borderColor!.neutral!.medium!.rest
@@ -386,13 +386,18 @@ describe('Fluent TextField canonical surfaces', () => {
 });
 
 describe('Fluent Outline bottom contour', () => {
-  it('matches the persistent indicator at rest and terminal states without affecting other modes', () => {
+  it('paints the translucent edge only once while preserving validation and terminal contours', () => {
     for (const segment of ['default', 'teams'] as const) {
       const outline = field.variants!.standard!.modes.outline!.elements;
       const bottom = outline.e3!.palettes![segment]!.light!.onSubtle!.standard.borderBottomColor!;
       const indicator = outline.e6!.palettes![segment]!.light!.onSubtle!.standard.boxColor!;
+      expect(bottom.neutral!.medium!.rest).toBe('#ffffff00');
+      expect(indicator.neutral!.medium!.rest).toBe('#25252539');
+      for (const intent of ['error', 'warning'] as const) {
+        expect(bottom[intent]!.medium!.rest).toEqual(indicator[intent]!.medium!.rest);
+      }
       for (const intent of ['neutral', 'error', 'warning'] as const) {
-        for (const state of ['rest', 'disabled', 'readOnly'] as const) {
+        for (const state of ['disabled', 'readOnly'] as const) {
           expect(bottom[intent]!.medium![state]).toEqual(indicator[intent]!.medium![state]);
         }
       }
