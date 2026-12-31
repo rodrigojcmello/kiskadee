@@ -189,11 +189,28 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
       ])
     );
 
+  // Dark field and option dots reuse the contrast-safe inks of Low text badges.
+  const fieldDotInk = (theme: ThemeName) =>
+    theme === 'light'
+      ? {
+          neutral: {
+            high: {
+              rest: c.resolve('default', 'l', referenceColor('badge.neutral', 'vivid', 0, 32))
+            }
+          }
+        }
+      : {
+          primary: { high: { rest: lowForeground(theme, 'primary') } },
+          attention: { high: { rest: lowForeground(theme, 'attention') } },
+          novelty: { high: { rest: lowForeground(theme, 'novelty') } }
+        };
+
   const createSurfacePalette = (theme: ThemeName, indicator = false) => ({
     onSubtle: {
       standard: {
         boxColor: createSurfaceIntentStates(theme)
-      }
+      },
+      ...(indicator ? { alternative: { boxColor: fieldDotInk(theme) } } : {})
     },
     onVivid: {
       standard: {
@@ -228,6 +245,9 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
     darker: factory('darker')
   });
 
+  // The extra-small field dot shares the same size catalog as the other Badge presentations.
+  const dotDiameter = { 's:sm:2': 6, 's:sm:1': 10, 's:md:1': 10, 's:lg:1': 10 };
+
   return {
     effects: {
       shadow: {
@@ -240,26 +260,31 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
         name: 'badge-surface',
         scales: {
           boxHeight: {
+            's:sm:2': 14,
             's:sm:1': 14,
             's:md:1': 16,
             's:lg:1': 16
           },
           paddingTop: {
+            's:sm:2': 0,
             's:sm:1': 0,
             's:md:1': 0,
             's:lg:1': 0
           },
           paddingBottom: {
+            's:sm:2': 0,
             's:sm:1': 0,
             's:md:1': 0,
             's:lg:1': 0
           },
           paddingLeft: {
+            's:sm:2': 3,
             's:sm:1': 3,
             's:md:1': 4,
             's:lg:1': 4
           },
           paddingRight: {
+            's:sm:2': 3,
             's:sm:1': 3,
             's:md:1': 4,
             's:lg:1': 4
@@ -267,7 +292,7 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
           borderRadius: {
             square: 0,
             rounded: 4,
-            pill: { 's:sm:1': 7, 's:md:1': 8, 's:lg:1': 8 }
+            pill: { 's:sm:2': 7, 's:sm:1': 7, 's:md:1': 8, 's:lg:1': 8 }
           }
         },
         palettes: { default: themes(createSurfacePalette) }
@@ -275,6 +300,7 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
       e2: {
         name: 'badge-content',
         typography: {
+          's:sm:2': 'caption-extra-small-strong',
           's:sm:1': 'caption-extra-small-strong',
           's:md:1': 'caption-small-strong',
           's:lg:1': 'caption-small-strong'
@@ -284,16 +310,20 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
       e3: {
         name: 'badge-full-bleed-mark',
         iconSize: {
+          's:sm:2': 's:sm:1',
           's:sm:1': 's:sm:1',
           's:md:1': 's:md:1',
           's:lg:1': 's:lg:1'
         },
-        scales: { borderRadius: { pill: { 's:sm:1': 8, 's:md:1': 10, 's:lg:1': 12 } } },
+        scales: {
+          borderRadius: { pill: { 's:sm:2': 8, 's:sm:1': 8, 's:md:1': 10, 's:lg:1': 12 } }
+        },
         palettes: { default: themes((theme) => createTextPalette(theme, true)) }
       },
       e4: {
         name: 'badge-contained-mark-icon',
         iconSize: {
+          's:sm:2': 's:sm:5',
           's:sm:1': 's:sm:3',
           's:md:1': 's:sm:2',
           's:lg:1': 's:sm:1'
@@ -303,9 +333,9 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
       e5: {
         name: 'badge-dot-surface',
         scales: {
-          boxHeight: 10,
-          boxWidth: 10,
-          borderRadius: { pill: 5 }
+          boxHeight: dotDiameter,
+          boxWidth: dotDiameter,
+          borderRadius: { pill: { 's:sm:2': 3, 's:sm:1': 5, 's:md:1': 5, 's:lg:1': 5 } }
         },
         palettes: { default: themes((theme) => createSurfacePalette(theme, true)) }
       },
@@ -313,6 +343,7 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
         name: 'badge-separation-ring',
         scales: {
           borderWidth: {
+            's:sm:2': 1,
             's:sm:1': 1,
             's:md:1': 2,
             's:lg:1': 2
@@ -320,7 +351,7 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
           borderRadius: {
             square: 0,
             rounded: 4,
-            pill: { 's:sm:1': 7, 's:md:1': 8, 's:lg:1': 8 }
+            pill: { 's:sm:2': 3, 's:sm:1': 7, 's:md:1': 8, 's:lg:1': 8 }
           }
         },
         palettes: { default: themes(createSeparationPalette) }

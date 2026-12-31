@@ -1,3 +1,7 @@
+export type {
+  FieldIndicatorConfig,
+  FieldValidationStatus
+} from '../../shared/fields/FieldIndicator.tsx';
 export { TextFieldFloatingInside } from './floating-inside/TextField.floating-inside.tsx';
 export { TextFieldFloatingNotched } from './floating-notched/TextField.floating-notched.tsx';
 export { TextFieldStandardBorderless } from './standard-borderless/TextField.standard-borderless.tsx';

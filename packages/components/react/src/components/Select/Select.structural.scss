@@ -8,7 +8,7 @@
  * element control / e3
  * Owns the complete border box while leaving external focus paint unclipped.
  */
-.k-sel-e3 { position: relative; display: flex; align-items: stretch; min-inline-size: 0; box-sizing: border-box; min-block-size: var(--k-bxh); }
+.k-sel-e3 { --k-sel-obi: calc(-1 * var(--k-bdw)); position: relative; display: flex; align-items: stretch; min-inline-size: 0; box-sizing: border-box; min-block-size: var(--k-bxh); }
 
 /*
  * element trigger / e4
@@ -38,7 +38,7 @@
  * extra element for e3 / x2
  * Clips only bottom paint at the outer border edge and inherits the shell radius.
  */
-.k-sel-x2 { position: absolute; inset: calc(-1 * var(--k-bdw)); overflow: hidden; border-radius: inherit; pointer-events: none; }
+.k-sel-x2 { position: absolute; inset: var(--k-sel-obi); overflow: hidden; border-radius: inherit; pointer-events: none; }
 
 /*
  * element indicator / e7
@@ -90,6 +90,48 @@
  * Reinterprets global separator thickness vertically with a schema-owned extent.
  */
 .k-sel-e12 { flex: 0 0 auto; align-self: center; inline-size: var(--k-bxw); block-size: var(--k-bxh); pointer-events: none; }
+
+/*
+ * extra element for e4 / x3
+ * Keep the marker and its divider centered without increasing the trigger height.
+ */
+.k-sel-x3 { display: inline-flex; align-items: center; flex: 0 0 auto; block-size: 0; margin-inline-start: var(--k-pdl); }
+
+/*
+ * element Badge dot relation / e14
+ * Keep missing sides from inheriting the trigger inset.
+ */
+:where(.k-sel-e14) { --k-pdl: initial; --k-pdr: initial; }
+
+/*
+ * element Badge dot relation / e14
+ * Reserve the dot's logical spacing independently of the adjacent divider.
+ */
+.k-sel-e14 { padding-inline-start: var(--k-pdl); padding-inline-end: var(--k-pdr); }
+
+/*
+ * element divider / e12
+ * Match the full trigger inset, measured from the outside of the e3 border, on both sides.
+ */
+.k-sel-x3 > .k-sel-e12 { margin-inline: calc(var(--k-pdl) - var(--k-sel-obi)); }
+
+/*
+ * element chevron / e6
+ * The divider already supplies the disclosure gap when the marker lane is available.
+ */
+.k-sel-x3:has(> .k-fmi:not([data-unavailable]) + .k-sel-e12) + .k-sel-e6 { margin-inline: 0; }
+
+/*
+ * extra element for e4 / x3
+ * Suppress the entire lane when there is no marker recipe for this preset.
+ */
+.k-sel-x3:has(> .k-fmi[data-unavailable]) { display: none; }
+
+/*
+ * element divider modifier 'a' / e12a
+ * Preserve the same space next to the disclosure when the field signal clears.
+ */
+.k-sel-e12a { visibility: hidden; }
 
 /*
  * element previous / e8 and next / e9

@@ -16,6 +16,15 @@ vi.mock('./useTextFieldArtifactConfig.ts', () => ({
     textFieldClassesMap: {
       standard: {
         outline: {
+          e3: {
+            c: {
+              s: {
+                s: { error: { l: 'solid-low' } },
+                a: { error: { l: 'clear-low' } }
+              },
+              v: { s: { neutral: { m: 'vivid-shell' } } }
+            }
+          },
           e4: {
             c: {
               s: {
@@ -27,7 +36,9 @@ vi.mock('./useTextFieldArtifactConfig.ts', () => ({
               },
               v: { s: { neutral: { m: 'vivid-paint' } } }
             }
-          }
+          },
+          e5: { c: { s: { s: { error: { m: 'error-message' } } } } },
+          e6: { c: { s: { s: { error: { l: 'quiet-edge' } } } } }
         }
       }
     },
@@ -92,6 +103,30 @@ it.each([
   expect(input.getAttribute('aria-invalid')).toBe('true');
   result.rerender(view(false));
   expect(input.classList.contains('error-paint')).toBe(true);
+});
+
+it('keeps Low validation and the message when switching Outline fill with a sparse palette', () => {
+  const tree = (intent: 'error' | 'error-alt') => (
+    <KiskadeeContext.Provider value={context}>
+      <TestTextField
+        label="Email"
+        intent={intent}
+        emphasis="low"
+        validationStatus="error"
+        message="Check your address"
+        fieldIndicator
+      />
+    </KiskadeeContext.Provider>
+  );
+  const view = render(tree('error'));
+  const input = view.getByLabelText('Email');
+  const shell = input.closest('[data-text-field-control]');
+  expect(shell?.classList).toContain('solid-low');
+  view.rerender(tree('error-alt'));
+  expect(shell?.classList).toContain('clear-low');
+  expect(shell?.querySelector('.quiet-edge')).not.toBeNull();
+  expect(view.getByRole('alert').classList).toContain('error-message');
+  expect(input.getAttribute('aria-invalid')).toBe('true');
 });
 
 it('follows the inherited surface context when it changes', () => {

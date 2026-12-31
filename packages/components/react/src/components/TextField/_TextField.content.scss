@@ -111,6 +111,24 @@
   }
 
   /*
+   * element Badge dot relation / e11
+   * Keep missing sides from inheriting the content region or shell insets.
+   */
+  :where(.k-txf-e11-#{$branch}) {
+    --k-pdl: initial;
+    --k-pdr: initial;
+  }
+
+  /*
+   * element Badge dot relation / e11
+   * Preserve the host's logical spacing while the available signal is hidden.
+   */
+  .k-txf-e11-#{$branch} {
+    padding-inline-start: var(--k-pdl);
+    padding-inline-end: var(--k-pdr);
+  }
+
+  /*
    * element content region modifier 'c' / e8c
    * Paints one continuous panel up to the shell's inner boundary without moving its contents.
    */

@@ -49,6 +49,17 @@ blue NeutralStroke2 family with Kiskadee's approved achromatic Black v1 scale:
 - Dropdown does not render the standalone Separator component; equal style keys deduplicate in the
   Builder.
 
+## Field divider
+
+**Kiskadee extension.** The Kiskadee Sandbox FL11 section 05 divider uses the
+same paint as FL17's subtle separator. The inspected line has a 1 px stroke
+and neutral `#252525` at 17% opacity. The `field` profile resolves the existing
+`neutral` role through `reference` Vivid +0 on the Light track of `n.black.v1`
+(L85, `#2525252b`). Both Microsoft and Teams use that achromatic mapping on
+subtle surfaces. Other contexts and themes reuse their existing Neutral Medium
+contour. [Select e12](select.md#one-divider-for-the-control) owns the extent.
+The standalone Separator and group boundaries retain the `subtle` profile.
+
 ## Validation
 
 - The mapping uses the approved zero-chroma Black v1 family and introduces no literal in schema

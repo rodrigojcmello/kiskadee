@@ -90,6 +90,11 @@ const separatorThicknessEmission = {
   boxWidthEmission: 'token'
 } as const satisfies ElementStyleEmissionPolicy;
 
+const badgeRelationEmission = {
+  paddingLeftEmission: 'token',
+  paddingRightEmission: 'token'
+} as const satisfies ElementStyleEmissionPolicy;
+
 export const DEFAULT_WEB_STYLE_EMISSION_POLICY: WebStyleEmissionPolicy = {
   components: {
     accordion: { elements: { e3: { paddingEmission: 'token', marginRightEmission: 'token' } } },
@@ -171,10 +176,7 @@ export const DEFAULT_WEB_STYLE_EMISSION_POLICY: WebStyleEmissionPolicy = {
           boxHeightEmission: 'token',
           boxWidthEmission: 'token'
         },
-        e7: {
-          paddingLeftEmission: 'token',
-          paddingRightEmission: 'token'
-        },
+        e7: badgeRelationEmission,
         e8: {
           borderRadiusEmission: 'mirrored',
           borderWidthEmission: 'mirrored',
@@ -260,7 +262,8 @@ export const DEFAULT_WEB_STYLE_EMISSION_POLICY: WebStyleEmissionPolicy = {
         e11: {
           boxHeightEmission: 'token',
           boxWidthEmission: 'token'
-        }
+        },
+        e12: badgeRelationEmission
       }
     },
     layout: {
@@ -292,11 +295,14 @@ export const DEFAULT_WEB_STYLE_EMISSION_POLICY: WebStyleEmissionPolicy = {
         },
         e4: {
           borderWidthEmission: 'token',
-          borderColorEmission: 'token'
+          borderColorEmission: 'token',
+          // The optional field marker uses the trigger inset on both sides.
+          paddingLeftEmission: 'mirrored'
         },
         e7: { boxColorEmission: 'token' },
         e12: { ...separatorThicknessEmission, boxHeightEmission: 'token' },
-        e13: { marginTopEmission: 'token', paddingEmission: 'token' }
+        e13: { marginTopEmission: 'token', paddingEmission: 'token' },
+        e14: badgeRelationEmission
       }
     },
     textField: {
@@ -332,7 +338,8 @@ export const DEFAULT_WEB_STYLE_EMISSION_POLICY: WebStyleEmissionPolicy = {
         e9: {
           boxWidthEmission: 'token',
           boxHeightEmission: 'token'
-        }
+        },
+        e11: badgeRelationEmission
       }
     },
     switch: {

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ColorVariant } from '@kiskadee/core';
 import { withComponentResources } from '../../shared/contexts/ComponentResourceBoundary.tsx';
 
 import { useComponentScale } from '../../shared/contexts/DensityContext.tsx';
@@ -28,6 +29,7 @@ function useResolvedBadgeClasses({
   intent,
   radius,
   size,
+  dotVariant,
   shadow,
   surfaceContext
 }: Pick<BadgeProps, 'className' | 'classNames' | 'surfaceContext'> & {
@@ -35,6 +37,7 @@ function useResolvedBadgeClasses({
   intent: NonNullable<BadgeProps['intent']>;
   radius: NonNullable<BadgeProps['radius']>;
   size?: BadgeProps['size'];
+  dotVariant?: ColorVariant;
   shadow: boolean;
 }) {
   const scale = useComponentScale('badge', size);
@@ -43,6 +46,7 @@ function useResolvedBadgeClasses({
   const elements =
     useComponentClassMap('badge', classesMap.badge as BadgeClassesMap | undefined) ?? {};
   return resolveBadgeClassNames({
+    dotVariant,
     elements,
     className,
     classNames,
@@ -97,13 +101,18 @@ const BadgeRoot = forwardRef<HTMLSpanElement, BadgeProps>(function BadgeRoot(
   );
 });
 
-const BadgeDot = forwardRef<HTMLSpanElement, BadgeDotProps>(function BadgeDot(
+/** Internal composition for passive hosts that already resolved the Badge resources. */
+export const BadgeDotSurface = forwardRef<
+  HTMLSpanElement,
+  BadgeDotProps & { dotVariant?: ColorVariant }
+>(function BadgeDotSurface(
   {
     className,
     classNames = {},
     intent = DEFAULT_BADGE_INTENT,
     size,
     separation = 'none',
+    dotVariant,
     shadow = false,
     surfaceContext,
     ...props
@@ -114,6 +123,7 @@ const BadgeDot = forwardRef<HTMLSpanElement, BadgeDotProps>(function BadgeDot(
     className,
     classNames,
     emphasis: 'high',
+    dotVariant,
     intent,
     radius: 'pill',
     size,
@@ -128,6 +138,10 @@ const BadgeDot = forwardRef<HTMLSpanElement, BadgeDotProps>(function BadgeDot(
       <SeparationLayer enabled={separation === 'ring'} className={resolved.e6} />
     </span>
   );
+});
+
+const BadgeDot = forwardRef<HTMLSpanElement, BadgeDotProps>(function BadgeDot(props, ref) {
+  return <BadgeDotSurface {...props} ref={ref} />;
 });
 
 const BadgeMark = forwardRef<HTMLSpanElement, BadgeMarkProps>(function BadgeMark(

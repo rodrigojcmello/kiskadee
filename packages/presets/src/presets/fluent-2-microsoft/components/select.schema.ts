@@ -1,5 +1,6 @@
 import type { Color, ColorVariant, Schema, SelectElements, SelectMode } from '@kiskadee/core';
 import type { Fluent2MicrosoftColorResolver } from '../fluent-2-microsoft.color.ts';
+import { badgeDotRelation } from './badge-dot-relation.ts';
 import {
   applyLightOutlineVariants,
   createFieldVisualRecipe,
@@ -182,8 +183,8 @@ export function createFluent2MicrosoftSelectSchema({
       },
       e12: {
         name: 'divider',
-        separator: { 's:all': 'subtle' },
-        scales: { boxHeight: sizes(16, 24, 32) }
+        separator: { 's:all': 'field' },
+        scales: { boxHeight: 14 }
       }
     };
   }
@@ -193,7 +194,7 @@ export function createFluent2MicrosoftSelectSchema({
       for (const vivid of [false, true]) {
         const source = themed(mode, theme, vivid);
         for (const key of Object.keys(source) as (keyof SelectElements)[]) {
-          if (key === 'e1' || key === 'e12' || key === 'e13') continue;
+          if (key === 'e1' || key === 'e12' || key === 'e13' || key === 'e14') continue;
           const target = result[key];
           const palette = source[key]?.palettes?.default?.[theme];
           if (!target || !palette) continue;
@@ -214,6 +215,7 @@ export function createFluent2MicrosoftSelectSchema({
         ['e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e11']
       );
     }
+    result.e14 = badgeDotRelation('select', sizes(3, 3, 3));
     return result;
   }
   return {

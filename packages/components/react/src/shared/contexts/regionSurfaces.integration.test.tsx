@@ -44,18 +44,19 @@ const fieldShell = {
     }
   }
 };
-const fieldSurface = {
+const fieldSurfaceWithAltOutput = (rest: 'onSubtle' | 'inherit') => ({
   output: {
     default: {
       light: {
         onVivid: {
           standard: { neutral: { medium: { rest: 'onSubtle' } } },
-          alternative: { neutral: { medium: { rest: 'inherit' } } }
+          alternative: { neutral: { medium: { rest } } }
         }
       }
     }
   }
-};
+});
+const fieldSurface = fieldSurfaceWithAltOutput('inherit');
 
 it('uses the TextField shell variant for the input, validation and nested content', () => {
   const elements = {
@@ -202,13 +203,33 @@ it.each([
   expect(view.getByTestId('icon').classList).toContain(`icon-${ink}`);
 });
 
-it('switches Select paint and value surface together and falls back per mode', () => {
-  const outline = { e3: fieldShell, e4: fieldShell };
+it.each([
+  ['inherit', 'onVivid', 'line-on-vivid'],
+  ['onSubtle', 'onSubtle', 'line-on-subtle']
+] as const)('resolves all three Select dividers for Alt output %s', (output, surface, line) => {
+  const divider = {
+    s: { all: 'divider-geometry' },
+    c: {
+      s: { s: { neutral: { m: 'line-on-subtle' } } },
+      v: { s: { neutral: { m: 'standard-vivid' } }, a: { neutral: { m: 'line-on-vivid' } } }
+    }
+  };
+  const outline = { e3: fieldShell, e4: fieldShell, e12: divider };
   const underline = { e3: { c: { v: { s: fieldShell.c.v.s } } }, e4: fieldShell };
-  const regions = { e3: fieldSurface };
+  const regions = { e3: fieldSurfaceWithAltOutput(output) };
   const value = {
     ...base,
-    classesMap: { select: { standard: { outline, underline } } },
+    classesMap: {
+      select: { standard: { outline, underline } },
+      badge: {
+        e5: {
+          c: {
+            s: { s: { primary: { h: 'dot-onSubtle' } } },
+            v: { s: { primary: { h: 'dot-onVivid' } } }
+          }
+        }
+      }
+    },
     componentArtifacts: {
       select: {
         formatVersion: 3,
@@ -223,6 +244,8 @@ it('switches Select paint and value surface together and falls back per mode', (
         <Select
           label="Workspace"
           sequential
+          showDividers
+          fieldIndicator={{ initialValue: 'a' }}
           intent={intent}
           mode={mode}
           defaultValue="a"
@@ -238,12 +261,16 @@ it('switches Select paint and value surface together and falls back per mode', (
   fireEvent.click(view.getByRole('button', { name: 'Next option' }));
   const trigger = view.getByRole('combobox');
   expect(view.getByTestId('selected').textContent).toBe('onSubtle');
+  expect(view.container.querySelectorAll('.k-sel-e12.line-on-subtle')).toHaveLength(3);
   view.rerender(tree('neutral-alt'));
   expect(view.getByRole('combobox')).toBe(trigger);
   expect(trigger.classList).toContain('clear');
   expect(trigger.closest('.k-sel-e3')?.classList).toContain('clear');
-  expect(view.getByTestId('selected').textContent).toBe('onVivid');
+  expect(view.getByTestId('selected').textContent).toBe(surface);
+  expect(trigger.querySelector(`.k-fmi .dot-${surface}`)).not.toBeNull();
+  expect(view.container.querySelectorAll(`.k-sel-e12.divider-geometry.${line}`)).toHaveLength(3);
   view.rerender(tree('neutral-alt', 'underline'));
+  expect(view.container.querySelector('.k-sel-e12')).toBeNull();
   expect(trigger.classList).toContain('solid');
   expect(view.getByTestId('selected').textContent).toBe('onSubtle');
 });

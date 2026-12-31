@@ -1,8 +1,9 @@
 # Form field indicators
 
 **Status.** Canonical cross-platform design guidance for a Kiskadee extension.
-The field dots and option reference markers are design decisions for future adoption.
-This definition adds no public props, Schema fields or automatic form tracking.
+React TextField and Select implement the optional field dot. Select also supports
+references in the list. Presets can author optional spacing around dots.
+The application supplies the comparison reference.
 
 ## Purpose
 
@@ -145,8 +146,9 @@ highlight. Neither establishes a system default.
   [logical end](bidirectional-layout.md).
   Keep labels, values, carets, action hit areas, size and focus geometry stable.
   In the Select study the divider separates the dot from the disclosure arrow.
-  When sequential arrows actually occupy that space on hover, hide the dot there
-  temporarily. Keep it visible on ordinary hover without those arrows.
+  Keep the dot visible on ordinary hover. The current sequential controls remain
+  at the ends of the Select. Temporarily hiding a dot to accommodate a future
+  pair of adjacent arrows remains a separate design study.
 - Follow the [geometry and accessibility rules](state-indicators.md#geometry-and-accessibility).
   The decorative dot has no focus stop or independent action. Communicate required,
   invalid, changed and reference information through the host's semantics and
@@ -155,6 +157,43 @@ highlight. Neither establishes a system default.
 - Preserve the field's own [focus indication](../../CROSS-COMPONENT-RULES.md#focus-ring-color-and-geometry).
   Selection, validation, requiredness and change tracking have separate lifetimes.
   Focus, hovering and opening the list do not change the editing reference.
+
+## Badge spacing in fields and lists
+
+The field decides where to put the signal. Badge owns its intrinsic diameter,
+shape and paint. The host preset can add space on either side of the dot
+without changing the Badge or the host's normal padding. A larger dot therefore
+does not automatically increase the gap. Avoid deriving spacing from a fixed
+ratio of the dot's width or from a measurement made in the browser.
+
+| Host and element | Applies to | What stays independent |
+| --- | --- | --- |
+| Button `e7` | The side of an inline Badge next to the label | Corner overlays, Badge size and paint |
+| TextField `e11` | Both sides of the field dot inside the end region | `e8` spacing for other content and actions |
+| Select `e14` | Both sides of the closed field dot | The only Select divider recipe remains `e12`. The arrow keeps its own inset. |
+| Dropdown `e12` | One group of dots inside `e8` | Generic end text, shortcuts, text badges and spacing between dots |
+
+These element numbers belong to their respective components. The
+[Core relation type](../../packages/core/src/components/badge-relation.zod.ts)
+has a name and two required size maps, `scales.paddingLeft` and
+`scales.paddingRight`. They apply at logical start and end, respectively,
+so RTL mirrors asymmetric spacing. Author values for the **host's sizes**.
+For the three optional dot relations, both maps must be nonempty, and each
+value must be finite and nonnegative. Zero is valid on either side. The
+[Button relation](badge-chip-contract.md#badge-in-button) retains its own
+positive spacing requirement and its one-sided application.
+
+An omitted dot relation adds no space. It does not suppress the signal.
+An enabled marker retains its space while hidden, so editing does not move
+the value, the caret or the disclosure arrow. A field with indicators turned
+off reserves no marker lane.
+
+In a list, only actual dots receive the additional spacing. Keep the normal
+`Dropdown.EndText` insets, then apply the relation once around all the dots in
+that option. When the system default and last saved value coincide, this rule
+keeps both labels accessible and leaves the gap between the dots unchanged.
+Text badges and fallback text use `e8` alone. See the
+[Dropdown composition](../../packages/components/react/docs/definitions/dropdown/shared-dropdown-composition.md#badge-dot-groups).
 
 ## Fluent 2 design decisions
 
@@ -168,6 +207,7 @@ The following choices are Kiskadee extensions.
 | FL25, FL26 | Keep review independent of saving. A new session can load the saved value as its initial reference. |
 | FL15, FL18 | Reserve stable space for the end controls. Keep the marker inside the field. |
 | FL20 | Separate current selection, last saved and system default. Text badges and dots are presentation alternatives. |
+| FL11, FL27 and FL28 | Align the closed field dots with 3 px of additional space on each side. At Medium this leaves 15 px to the outside edge of TextField or to the divider in Select. The disclosure retains 12 px on both sides. |
 | FL27, FL29 | Preserve error and warning meanings at both emphasis levels. Blue indicates a difference from the initial value, including after correction. |
 | FR1 to FR3 | A label-side dot resembled a notification. Crowding the marker and navigation arrows made the controls hard to distinguish. |
 | FL23, FL24 and FR4 to FR6 on the rejected page | Asterisks competed with the review marker. Green success displaced the change signal and could make an unchecked field look unfinished. |
@@ -186,16 +226,44 @@ Fluent 2 Light fields on subtle surfaces at rest, where these recipes are suppor
 | Low | White or near-white | Transparent | Neutral resting contour | Error or warning color |
 
 Low changes the prominence of validation. It leaves the intent, message, focus
-behavior and validity intact. Verify the four combinations independently against
-their actual host surfaces. The separate fill work can ship before the markers
-and Low validation treatment.
+behavior and validity intact. React TextField supports the four combinations
+in Fluent Light Outline. Other Fluent themes and modes keep Medium validation.
+Select exposes the semantic validation status for its marker and trigger.
+Its neutral shell and message retain the existing Select recipes.
+
+## Adopting the React pattern
+
+The [Core resolver](../../packages/core/src/field-indicator.ts) compares scalar
+values. The [React implementation](../../packages/components/react/src/shared/fields/FieldIndicator.tsx)
+uses the value accepted by Headless. It never copies the value into marker state.
+No form provider, Schema field or persistence callback is required.
+
+| React prop | Result |
+| --- | --- |
+| Omitted `fieldIndicator` or `false` | No marker or reserved space. Native field semantics and messages still work. |
+| `fieldIndicator` set to `true` | Display required and validation feedback without tracking edits. |
+| `fieldIndicator={{ initialValue }}` | Also track edits. Supply a string for TextField, a string key or `null` for Select. An omitted or undefined reference means unknown. |
+| `fieldIndicator={{ initialValue, labels }}` | Override any of the accessible descriptions `required`, `changed`, `warning` and `error`. |
+| Select `optionReferences` | Supply `systemDefault`, `lastSaved` and translated `labels` independently. Choose `presentation` of `text` (default) or `dot` for the list badges. |
+
+Use `required` for requiredness and `validationStatus` for an active error or warning.
+Provide visible instructions and feedback, including a text equivalent when color
+alone would be ambiguous. The marker adds a description to the field, preserving
+the existing message and external description IDs. The colored dot is decorative.
+Disabled fields and read-only TextFields suppress the signal while retaining the
+comparison reference. A field with the feature enabled reserves the same slot
+when the signal clears.
+
+For concrete examples see [TextField](../../packages/components/react/src/components/TextField/README.md#field-indicator)
+and [Select](../../packages/components/react/docs/definitions/select.md#field-indicator-and-option-references).
+The marker uses the passive Badge Dot surface in the actual content context.
+Check the dot recipe for the specific intent, emphasis and surface. A missing
+color leaves the field description available without a visible dot or divider.
+For each option reference, fall back to a text badge or its plain translated
+label. Only painted dots receive group spacing. Optional resource failures
+never insert controls inside a trigger or option.
 
 ## Adoption checklist
-
-TextField currently has error and warning feedback. [Select](../../packages/core/docs/definitions/select.md)
-already distinguishes its committed value and keyboard highlight. Their existing
-bottom indicators belong to focus and control paint. The new dots, list markers
-and the Low validation treatment still require implementation.
 
 Before adopting the pattern on a component, document its supported signals,
 opt-in behavior, placement, terminal states and accessible wording. Verify creation,

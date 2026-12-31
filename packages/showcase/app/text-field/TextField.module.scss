@@ -39,6 +39,24 @@
   gap: 14px;
 }
 
+.feedbackHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.feedbackCard {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.feedback :is(h3, h4, p) {
+  margin-block: 0;
+}
+
 .previewSection h3 {
   margin: 0;
   font-size: 1rem;

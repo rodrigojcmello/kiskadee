@@ -12,6 +12,11 @@
 
 ## Composition
 
+Pending revision. The [optional field markers](../../form-field-indicators.md)
+share the internal Dot rendering. The field checks the availability of the
+passive resources before composing them inside an interactive host.
+The Fluent preset adds the existing sm2 scale and muted e5 Alternative for required fields.
+
 [Badge, Badge.Dot and Badge.Mark](../../../../packages/components/react/src/components/Badge/Badge.tsx)
 are passive renderers. The text root accepts one string or number. Mark takes one icon.
 Contained artwork uses an e4 viewport inside e5. Full-bleed uses e3 directly.

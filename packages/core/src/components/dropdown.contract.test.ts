@@ -32,6 +32,23 @@ describe('Dropdown component contract', () => {
     expect(validateDropdownComponentContract(createDropdown())).toEqual([]);
   });
 
+  it('allows independent dot spacing without changing generic end text', () => {
+    const { elements } = createDropdown();
+    const validate = (scales: unknown) =>
+      validateDropdownComponentContract({
+        elements: {
+          ...elements,
+          e8: { ...elements.e8, scales: { paddingLeft: 12, paddingRight: 6 } },
+          e12: { name: 'dropdown-badge-dot-relation', scales }
+        }
+      });
+    const paddingLeft = { 's:md:1': 0, 's:lg:1': 0 };
+    expect(validate({ paddingLeft, paddingRight: { 's:md:1': 1, 's:lg:1': 3 } })).toEqual([]);
+    expect(validate({ paddingLeft, paddingRight: 3 })).toEqual([
+      expect.stringContaining('components.dropdown.elements.e12.scales.paddingRight')
+    ]);
+  });
+
   it('accepts the optional scroll affordance only with icon size and owned palettes', () => {
     const dropdown = createDropdown() as any;
     dropdown.elements.e11 = {

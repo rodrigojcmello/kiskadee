@@ -1,5 +1,9 @@
 import { contour, type SchemaSeparators } from '@kiskadee/core';
-import { exactColor, type Fluent2MicrosoftColorResolver } from './fluent-2-microsoft.color.ts';
+import {
+  exactColor,
+  type Fluent2MicrosoftColorResolver,
+  referenceColor
+} from './fluent-2-microsoft.color.ts';
 
 /** Separator owns line geometry and its context-dependent paint. */
 export function createFluent2MicrosoftSeparators({
@@ -9,8 +13,32 @@ export function createFluent2MicrosoftSeparators({
 }): SchemaSeparators {
   const primaryVivid = (alpha: number) =>
     c.resolve('default', 'l', exactColor('primary', 85, 'global.separators', alpha));
+  const fieldLine = (rest: string) => ({
+    standard: { boxColor: { neutral: { medium: { rest } } } }
+  });
   return {
     profiles: {
+      field: {
+        scales: { boxWidth: 1 },
+        palettes: {
+          default: {
+            light: {
+              onSubtle: fieldLine(
+                c.resolve('default', 'l', referenceColor('neutral', 'vivid', 0, 17))
+              ),
+              onVivid: fieldLine(contour('neutral.standard.light.onVivid.medium'))
+            },
+            dark: {
+              onSubtle: fieldLine(contour('neutral.standard.dark.onSubtle.medium')),
+              onVivid: fieldLine(contour('neutral.standard.dark.onVivid.medium'))
+            },
+            darker: {
+              onSubtle: fieldLine(contour('neutral.standard.darker.onSubtle.medium')),
+              onVivid: fieldLine(contour('neutral.standard.darker.onVivid.medium'))
+            }
+          }
+        }
+      },
       subtle: {
         scales: { boxWidth: 1 },
         palettes: {

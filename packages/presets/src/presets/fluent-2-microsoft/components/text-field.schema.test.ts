@@ -173,8 +173,9 @@ describe('Fluent TextField internal content', () => {
 
   it('authors a neutral region surface without frame geometry or changes to text prefixes', () => {
     for (const mode of modes) {
-      const { e8, e9, e10 } = mode.elements;
-      expect(mode.elements).not.toHaveProperty('e11');
+      const { e8, e9, e10, e11 } = mode.elements;
+      expect(e11).not.toHaveProperty('palettes');
+      expect(Object.keys(e11!.scales).sort()).toEqual(['paddingLeft', 'paddingRight']);
       expect(e8!.scales).not.toHaveProperty('boxHeight');
       expect(e8!.scales).not.toHaveProperty('boxWidth');
       expect(e8!.scales).not.toHaveProperty('borderRadius');
@@ -239,6 +240,8 @@ describe('Fluent TextField internal content', () => {
                   transparent ? 'inherit' : 'onSubtle'
                 );
                 if (theme === 'light' && modeName === 'outline') {
+                  expect(output.standard[intent]!.low!.rest).toBe('onSubtle');
+                  expect(output.alternative![intent]!.low!.rest).toBe('inherit');
                   expect(output.alternative![intent]!.medium!.rest).toBe('inherit');
                 } else expect(output.alternative).toBeUndefined();
                 expect(e8.output[segment]![theme]![context]!.standard[intent]!.lowest!.rest).toBe(
@@ -483,6 +486,69 @@ describe('Fluent TextField Dark onSubtle', () => {
 });
 
 describe('Fluent validation family anchors', () => {
+  it('keeps the Light Outline Low shell neutral while preserving the validation message', () => {
+    const { e3, e5, e6 } = field.variants.standard!.modes.outline!.elements;
+    for (const segment of ['default', 'teams'] as const) {
+      for (const context of ['onSubtle', 'onVivid'] as const) {
+        const message = e5!.palettes![segment]!.light![context]!.standard.textColor!;
+        for (const variant of ['standard', 'alternative'] as const) {
+          const control = resolveColorVariantPalette(
+            e3!.palettes![segment]!.light![context]!,
+            variant
+          );
+          const line = resolveColorVariantPalette(e6!.palettes![segment]!.light![context]!, variant)
+            .boxColor!;
+          for (const paint of [
+            control.boxColor!,
+            control.borderColor!,
+            control.borderBottomColor!,
+            control.textColor!,
+            line
+          ]) {
+            const neutral = paint.neutral!.medium!;
+            expect(paint.neutral!.low).toEqual(neutral);
+            const { disabled, readOnly, ...editable } = neutral;
+            expect(paint.error!.low).toEqual(editable);
+            expect(paint.warning!.low).toEqual(editable);
+          }
+          for (const intent of ['error', 'warning'] as const) {
+            expect(message[intent]!.low!.rest).toBe(message[intent]!.medium!.rest);
+            if (context === 'onSubtle') {
+              expect(message[intent]!.low!.rest).toBe(line[intent]!.medium!.rest);
+            }
+            expect(line[intent]!.low!.rest).not.toBe(line[intent]!.medium!.rest);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps Low and Medium validation text legible on Light vivid Card surfaces', () => {
+    const { e5 } = field.variants.standard!.modes.outline!.elements;
+    for (const segment of ['default', 'teams'] as const) {
+      // Card uses the Container's effective Rest paint, independently of the field fill.
+      const hosts =
+        schema.components.container!.elements.e1.palettes[segment]!.light!.onSubtle.standard
+          .boxColor;
+      const messages = e5!.palettes![segment]!.light!.onVivid!;
+      for (const variant of ['standard', 'alternative'] as const) {
+        const ink = resolveColorVariantPalette(messages, variant).textColor!;
+        for (const emphasis of ['low', 'medium'] as const) {
+          expect(ink.error![emphasis]!.rest).not.toBe(ink.warning![emphasis]!.rest);
+          for (const intent of ['error', 'warning'] as const) {
+            const textColor = ink[intent]![emphasis]!.rest as string;
+            for (const host of [hosts.primary!.highest!, hosts.primaryComplementary!.highest!]) {
+              const background = host.rest as string;
+              expect(
+                contrastRatio(compositeForeground(textColor, background), background)
+              ).toBeGreaterThanOrEqual(4.5);
+            }
+          }
+        }
+      }
+    }
+  });
+
   it('uses each family Vivid reference for contours and messages in both themes and segments', () => {
     for (const theme of ['light', 'dark'] as const) {
       for (const segment of ['default', 'teams'] as const) {

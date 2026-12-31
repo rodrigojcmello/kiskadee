@@ -30,9 +30,8 @@ describe('TextField internal content emission', () => {
     expect(background).not.toContain('background:');
     expect(separator).toContain('--k-bdc: #616161');
     expect(separator).not.toContain('border-color:');
-    expect(DEFAULT_WEB_STYLE_EMISSION_POLICY.components?.textField?.elements).not.toHaveProperty(
-      'e11'
-    );
+    expect(styleEmissionPolicy.paddingLeftEmission).toBe('token');
+    expect(styleEmissionPolicy.marginRightEmission).toBe('token');
   });
   it('publishes shell block spacing for the editing lane while preserving inline and input padding', () => {
     const control = resolveElementStyleEmissionPolicy(
@@ -209,16 +208,28 @@ describe('Button Web style-emission policy', () => {
     expect(disclosurePolicy).not.toHaveProperty('borderWidthEmission');
     expect(disclosurePolicy).not.toHaveProperty('borderColorEmission');
   });
+});
 
-  it('publishes inline Badge relation spacing as logical structural tokens', () => {
+describe('Badge relation spacing', () => {
+  it.each([
+    ['button', 'e7'],
+    ['textField', 'e11'],
+    ['select', 'e14'],
+    ['dropdown', 'e12']
+  ] as const)('emits only logical spacing tokens for %s.%s', (component, element) => {
     const policy = resolveElementStyleEmissionPolicy(
       DEFAULT_WEB_STYLE_EMISSION_POLICY,
-      'button',
-      'e7'
+      component,
+      element
     );
-
-    expect(policy.paddingLeftEmission).toBe('token');
-    expect(policy.paddingRightEmission).toBe('token');
+    expect(
+      transformScaleKeyToCss('paddingLeft__0', breakpoints, 'start', {
+        styleEmissionPolicy: policy
+      })
+    ).toBe('.start { --k-pdl: 0px }');
+    expect(
+      transformScaleKeyToCss('paddingRight__3', breakpoints, 'end', { styleEmissionPolicy: policy })
+    ).toBe('.end { --k-pdr: 3px }');
   });
 });
 

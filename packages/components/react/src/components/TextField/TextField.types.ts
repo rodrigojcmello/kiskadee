@@ -4,6 +4,7 @@ import type {
   ComponentSize,
   RadiusMode,
   TextFieldContentEmphasis,
+  TextFieldElementName,
   TextFieldFocusRingColorSource,
   TextFieldIntent,
   TextFieldLabelOffsetByRadius,
@@ -19,18 +20,9 @@ import type {
 } from '@kiskadee/react-headless';
 import type { ReactNode, Ref } from 'react';
 import type { FieldIntentValue } from '../../shared/class-resolution/regionPaint.ts';
+import type { FieldIndicatorConfig } from '../../shared/fields/FieldIndicator.tsx';
 
-export type TextFieldElementName =
-  | 'e1'
-  | 'e2'
-  | 'e3'
-  | 'e4'
-  | 'e5'
-  | 'e6'
-  | 'e7'
-  | 'e8'
-  | 'e9'
-  | 'e10';
+export type { TextFieldElementName };
 
 export type TextFieldContentState = {
   disabled: boolean;
@@ -104,6 +96,8 @@ export type TextFieldProps = Omit<
   /** Append -alt to request the preset's alternative colors for the same intent. */
   intent?: FieldIntentValue<TextFieldIntent>;
   validationStatus?: TextFieldValidationStatus;
+  /** Show a field marker and optionally compare the accepted value with a session reference. */
+  fieldIndicator?: FieldIndicatorConfig<string>;
   /** Border radius mode. Uses schema radius scales for square, rounded, and pill. */
   radius?: RadiusMode;
   /** Label inline-start offset strategy, or a strategy map keyed by the active radius mode. */

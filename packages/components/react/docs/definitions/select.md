@@ -20,11 +20,13 @@ annotations; they do not introduce additional borders, interaction states or Sch
 The root e1 contains the label, common control surface and supporting message. e3 owns the surface
 shared by the three interactive regions; e4 opens the list, while e8/e9 confirm adjacent values.
 The bottom indicator e7 spans e3 even though only trigger focus can activate its focus presentation.
-e12 is one Schema recipe rendered twice when sequential dividers are enabled. e11 replaces e5
+e12 supplies the two sequential dividers and the optional field-marker divider. e11 replaces e5
 when no value is selected; they are alternative contents of the same trigger lane.
 
-Internal wrappers x1 and x2 are omitted from this overview: they organize the interactive lane and
-clip bottom paint, respectively. They are structural helpers, not additional Schema elements.
+Internal wrappers x1 and x2 organize the interactive lane and clip bottom paint.
+The optional x3 reserves space for the field marker and its divider.
+The optional e14 relation belongs to the marker inside x3. Its two logical
+insets leave the e12 divider and the e6 disclosure outside the padded area.
 
 ### Open list and independent Dropdown presentation
 
@@ -123,6 +125,52 @@ The nullable selection and explicit none-option migration are documented in the
 [Headless contract](../../../../headless/react/docs/definitions/select-selection-and-candidates.md).
 The legacy Showcase control used by header/sidebar retains its string-only adapter and ignores
 nullable clearing requests; s-content uses this public component without a legacy fallback.
+
+## Field indicator and option references
+
+The [field indicator](../../../../../docs/definitions/form-field-indicators.md)
+uses the confirmed Headless selection. Pass `null` for an initially empty field.
+Highlighting a candidate leaves the marker, checkmark and references unchanged.
+
+```tsx
+<Select
+  label="Shipping method"
+  options={methods}
+  value={method}
+  onValueChange={setMethod}
+  fieldIndicator={{ initialValue: openingMethod }}
+  optionReferences={{
+    systemDefault: 'rail',
+    lastSaved: savedMethod,
+    presentation: 'text',
+    labels: { systemDefault: 'Default', lastSaved: 'Last saved' }
+  }}
+/>
+```
+
+Set `required`, `validationStatus` and `message` independently of the marker.
+The combobox exposes requiredness, invalidity for errors and associated
+descriptions. The application decides whether a submission is allowed.
+The field reserves its logical end before the chevron. The optional e12
+divider appears there only with a visible signal and disclosure. The trigger
+mirrors its inset as a spacing token. The marker divider uses the full inset,
+including the outer control border, on each side. This replaces the ordinary
+chevron margin only when the divider lane is available. The same e12 class
+paints all three dividers against the surface produced by the control.
+An Alt shell keeps its own paint when that surface provides only Standard
+for the divider. Previous and Next keep their existing placement and behavior.
+
+List references match option keys. Omit either reference when unknown.
+Both presentations use Badge. The default `text` presentation displays the reference
+labels with Rounded corners. Use `dot` for compact dots with
+accessible names and provide a visible legend. Both references can share a
+row with the checkmark. They occupy Dropdown.EndText. Resolve each reference
+against the actual option surface. If its High dot ink is unavailable, use
+a Medium text badge where both surface and text colors exist, or plain text
+otherwise. Only painted dots share a single trailing
+[Dropdown.BadgeDotGroup](dropdown/shared-dropdown-composition.md#badge-dot-groups).
+This keeps the option's typeahead string and the closed trigger label intact. Applications may
+use option references without enabling a field marker, and vice versa.
 
 ## List resources, scrolling and geometry
 

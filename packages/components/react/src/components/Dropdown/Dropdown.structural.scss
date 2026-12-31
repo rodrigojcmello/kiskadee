@@ -559,6 +559,24 @@
 }
 
 /*
+ * element Badge dot relation / e12
+ * Isolate the group's spacing from the surrounding end text tokens.
+ */
+:where(.k-ddn-e12) {
+  --k-pdl: initial;
+  --k-pdr: initial;
+}
+
+/*
+ * element Badge dot relation / e12
+ * Add the host's logical insets once around all dots within the end text.
+ */
+.k-ddn-e12 {
+  padding-inline-start: var(--k-pdl);
+  padding-inline-end: var(--k-pdr);
+}
+
+/*
  * element end text / e8
  * Occupies the shared end-text track before trailing content and item padding.
  */

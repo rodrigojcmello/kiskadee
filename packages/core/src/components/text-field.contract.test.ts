@@ -13,6 +13,26 @@ describe('TextField optional content anatomy', () => {
     ).toEqual([]);
   });
 
+  it('accepts the same optional dot relation in standard and floating fields', () => {
+    const elements = {
+      e11: {
+        name: 'text-field-badge-dot-relation',
+        scales: {
+          paddingLeft: { 's:md:1': 0 },
+          paddingRight: { 's:md:1': { 'bp:all': 3, 'bp:lg:1': 4 } }
+        }
+      }
+    };
+    expect(
+      validateTextFieldComponentContract({
+        variants: {
+          standard: { modes: { outline: { elements } } },
+          floating: { modes: { inside: { elements } } }
+        }
+      })
+    ).toEqual([]);
+  });
+
   it('accepts passive icon/text references and per-mode surface output', () => {
     expect(
       validateTextFieldComponentContract(

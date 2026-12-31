@@ -31,6 +31,7 @@ import type { ElementEffects } from '../types/effects/index.ts';
 import type { ScaleBySize, StandardScaleProperty } from '../types/scales/scales.types.ts';
 import { validateElementTypographyContract } from '../typography.contract.zod.ts';
 import type { ElementTypography } from '../typography.ts';
+import type { BadgeRelationElementStyle } from './badge-relation.zod.ts';
 import { getElementPaletteValidationIssues } from './palettes.ts';
 
 type ElementPalettesByColor<
@@ -261,13 +262,7 @@ export type ButtonDividerElementStyle<TSegmentName extends SegmentName = never> 
  * The relation owns only the logical spacing between a label and its passive Badge. Placement
  * and Button layout remain structural concerns.
  */
-export type ButtonBadgeRelationElementStyle = {
-  name: string;
-  scales: {
-    paddingLeft: ScaleBySize;
-    paddingRight: ScaleBySize;
-  };
-};
+export type ButtonBadgeRelationElementStyle = BadgeRelationElementStyle;
 
 /** e8 replaces root geometry while e1 retains surface, decoration and effects ownership. */
 export type ButtonStackedContainerElementStyle = {

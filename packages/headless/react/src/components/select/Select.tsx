@@ -78,7 +78,10 @@ export type SelectState = Readonly<{
   activeSource: SelectActiveSource;
 }>;
 
-type SelectRootDivProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'className'>;
+type SelectRootDivProps = Omit<
+  ComponentPropsWithoutRef<'div'>,
+  'children' | 'className' | 'defaultValue'
+>;
 
 export type SelectProps = SelectRootDivProps & {
   children: ReactNode;
@@ -821,6 +824,7 @@ const SelectOption = forwardRef<HTMLLIElement, SelectOptionProps>(function Selec
     disabled: disabledProp,
     textValue,
     render,
+    onMouseDown,
     onClick,
     onPointerEnter,
     onPointerMove,
@@ -881,6 +885,14 @@ const SelectOption = forwardRef<HTMLLIElement, SelectOptionProps>(function Selec
     },
     [forwardedRef, optionRefs, value]
   );
+  const handleMouseDown = useCallback(
+    (event: ReactMouseEvent<HTMLLIElement>) => {
+      onMouseDown?.(event);
+      // Keep DOM focus on the trigger through the press, including on disabled options.
+      if (event.button === 0 && !event.defaultPrevented) event.preventDefault();
+    },
+    [onMouseDown]
+  );
   const handleClick = useCallback(
     (event: ReactMouseEvent<HTMLLIElement>) => {
       onClick?.(event);
@@ -928,6 +940,7 @@ const SelectOption = forwardRef<HTMLLIElement, SelectOptionProps>(function Selec
     'data-disabled': isDisabled || undefined,
     'data-text-value': textValue ?? option?.textValue,
     className: resolvedClassName,
+    onMouseDown: handleMouseDown,
     onClick: handleClick,
     onPointerEnter: handlePointerEnter,
     onPointerMove: handlePointerMove,

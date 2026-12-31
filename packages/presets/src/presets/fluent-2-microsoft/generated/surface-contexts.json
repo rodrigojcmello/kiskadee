@@ -7,7 +7,7 @@
       0,
       0
     ],
-    "revision": "a9b3ea6ab304ddde7c8f7d1572620e8f8c532deeea0d159d248c8e3775810bd4"
+    "revision": "2c5e4f4c93f5bc7dab98312d8ff67cb4906978d3022b361f01ac198852938a99"
   },
   "components": {
     "container": {
@@ -4868,6 +4868,74 @@
                         "rest": "onSubtle"
                       }
                     }
+                  },
+                  "alternative": {
+                    "neutral": {
+                      "high": {
+                        "rest": "onSubtle"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "primary": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "novelty": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "positive": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "warning": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "attention": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    }
                   }
                 },
                 "onVivid": {
@@ -5010,6 +5078,74 @@
                         "rest": "onSubtle"
                       }
                     }
+                  },
+                  "alternative": {
+                    "neutral": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "primary": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "novelty": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "positive": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "warning": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "attention": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    }
                   }
                 },
                 "onVivid": {
@@ -5086,6 +5222,74 @@
               "darker": {
                 "onSubtle": {
                   "standard": {
+                    "neutral": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "primary": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "novelty": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "positive": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "warning": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "attention": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    }
+                  },
+                  "alternative": {
                     "neutral": {
                       "high": {
                         "rest": "onVivid"
@@ -5296,6 +5500,74 @@
                         "rest": "onSubtle"
                       }
                     }
+                  },
+                  "alternative": {
+                    "neutral": {
+                      "high": {
+                        "rest": "onSubtle"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "primary": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "novelty": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "positive": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "warning": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "attention": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    }
                   }
                 },
                 "onVivid": {
@@ -5438,6 +5710,74 @@
                         "rest": "onSubtle"
                       }
                     }
+                  },
+                  "alternative": {
+                    "neutral": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "primary": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "novelty": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "positive": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "warning": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "attention": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    }
                   }
                 },
                 "onVivid": {
@@ -5514,6 +5854,74 @@
               "darker": {
                 "onSubtle": {
                   "standard": {
+                    "neutral": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "primary": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "novelty": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "positive": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "warning": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    },
+                    "attention": {
+                      "high": {
+                        "rest": "onVivid"
+                      },
+                      "medium": {
+                        "rest": "onSubtle"
+                      },
+                      "low": {
+                        "rest": "onSubtle"
+                      }
+                    }
+                  },
+                  "alternative": {
                     "neutral": {
                       "high": {
                         "rest": "onVivid"
@@ -9483,15 +9891,24 @@
                             "neutral": {
                               "medium": {
                                 "rest": "onSubtle"
+                              },
+                              "low": {
+                                "rest": "onSubtle"
                               }
                             },
                             "error": {
                               "medium": {
                                 "rest": "onSubtle"
+                              },
+                              "low": {
+                                "rest": "onSubtle"
                               }
                             },
                             "warning": {
                               "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "low": {
                                 "rest": "onSubtle"
                               }
                             }
@@ -9500,15 +9917,24 @@
                             "neutral": {
                               "medium": {
                                 "rest": "inherit"
+                              },
+                              "low": {
+                                "rest": "inherit"
                               }
                             },
                             "error": {
                               "medium": {
                                 "rest": "inherit"
+                              },
+                              "low": {
+                                "rest": "inherit"
                               }
                             },
                             "warning": {
                               "medium": {
+                                "rest": "inherit"
+                              },
+                              "low": {
                                 "rest": "inherit"
                               }
                             }
@@ -9519,15 +9945,24 @@
                             "neutral": {
                               "medium": {
                                 "rest": "onSubtle"
+                              },
+                              "low": {
+                                "rest": "onSubtle"
                               }
                             },
                             "error": {
                               "medium": {
                                 "rest": "onSubtle"
+                              },
+                              "low": {
+                                "rest": "onSubtle"
                               }
                             },
                             "warning": {
                               "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "low": {
                                 "rest": "onSubtle"
                               }
                             }
@@ -9536,15 +9971,24 @@
                             "neutral": {
                               "medium": {
                                 "rest": "inherit"
+                              },
+                              "low": {
+                                "rest": "inherit"
                               }
                             },
                             "error": {
                               "medium": {
                                 "rest": "inherit"
+                              },
+                              "low": {
+                                "rest": "inherit"
                               }
                             },
                             "warning": {
                               "medium": {
+                                "rest": "inherit"
+                              },
+                              "low": {
                                 "rest": "inherit"
                               }
                             }
@@ -9639,15 +10083,24 @@
                             "neutral": {
                               "medium": {
                                 "rest": "onSubtle"
+                              },
+                              "low": {
+                                "rest": "onSubtle"
                               }
                             },
                             "error": {
                               "medium": {
                                 "rest": "onSubtle"
+                              },
+                              "low": {
+                                "rest": "onSubtle"
                               }
                             },
                             "warning": {
                               "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "low": {
                                 "rest": "onSubtle"
                               }
                             }
@@ -9656,15 +10109,24 @@
                             "neutral": {
                               "medium": {
                                 "rest": "inherit"
+                              },
+                              "low": {
+                                "rest": "inherit"
                               }
                             },
                             "error": {
                               "medium": {
                                 "rest": "inherit"
+                              },
+                              "low": {
+                                "rest": "inherit"
                               }
                             },
                             "warning": {
                               "medium": {
+                                "rest": "inherit"
+                              },
+                              "low": {
                                 "rest": "inherit"
                               }
                             }
@@ -9675,15 +10137,24 @@
                             "neutral": {
                               "medium": {
                                 "rest": "onSubtle"
+                              },
+                              "low": {
+                                "rest": "onSubtle"
                               }
                             },
                             "error": {
                               "medium": {
                                 "rest": "onSubtle"
+                              },
+                              "low": {
+                                "rest": "onSubtle"
                               }
                             },
                             "warning": {
                               "medium": {
+                                "rest": "onSubtle"
+                              },
+                              "low": {
                                 "rest": "onSubtle"
                               }
                             }
@@ -9692,15 +10163,24 @@
                             "neutral": {
                               "medium": {
                                 "rest": "inherit"
+                              },
+                              "low": {
+                                "rest": "inherit"
                               }
                             },
                             "error": {
                               "medium": {
                                 "rest": "inherit"
+                              },
+                              "low": {
+                                "rest": "inherit"
                               }
                             },
                             "warning": {
                               "medium": {
+                                "rest": "inherit"
+                              },
+                              "low": {
                                 "rest": "inherit"
                               }
                             }

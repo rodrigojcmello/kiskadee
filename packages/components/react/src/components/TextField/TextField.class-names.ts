@@ -272,6 +272,9 @@ export function resolveTextFieldClassNames(options: {
       ? (join(`k-txf-e8-${letter}`, elem(elements.e8, options), options.classNames.e8) ?? '')
       : (options.classNames.e8 ?? ''),
     e9: passiveClassNames.iconClassName,
-    e10: passiveClassNames.textClassName
+    e10: passiveClassNames.textClassName,
+    e11: elements.e11
+      ? (join(`k-txf-e11-${letter}`, elem(elements.e11, options), options.classNames.e11) ?? '')
+      : ''
   };
 }

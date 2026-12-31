@@ -10,6 +10,7 @@ import { ShowcaseExampleCard } from '@/components/ShowcaseBackground/ShowcaseExa
 import { ShowcaseRouteControls } from '@/components/ShowcaseControls';
 import { useShowcaseTextProfiles } from '@/utils/showcase-text-profiles';
 import styles from './Select.module.scss';
+import { SelectIndicators } from './SelectIndicators';
 
 const options = [
   { value: 'design', label: 'Design systems' },
@@ -70,6 +71,7 @@ export default function SelectShowcase() {
       <OutlineBackgroundComparison component="select" className={styles.section}>
         {(props) => <Select {...props} mode="outline" options={options} defaultValue="design" />}
       </OutlineBackgroundComparison>
+      <SelectIndicators />
       <section className={styles.section} aria-labelledby="select-sizes-title">
         <Text as="h3" id="select-sizes-title" profile={profiles.sectionTitle}>
           Sizes

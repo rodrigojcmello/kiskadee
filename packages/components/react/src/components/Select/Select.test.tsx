@@ -33,6 +33,13 @@ const view = (context = base, props: Partial<React.ComponentProps<typeof Select>
     <Select label="Workspace" options={options} sequential defaultValue="a" {...props} />
   </KiskadeeContext.Provider>
 );
+function mountSelectStyles() {
+  const source = import.meta.url;
+  const sheet = document.createElement('style');
+  sheet.textContent = compile(new URL('./Select.structural.scss', source).pathname).css;
+  document.head.append(sheet);
+  return sheet;
+}
 describe('Select presentation and unstyled fallback', () => {
   it('separates the global inner stroke only on a focused Alt trigger exposed to vivid paint', () => {
     const colors = { neutral: { m: 'field' } };
@@ -49,10 +56,7 @@ describe('Select presentation and unstyled fallback', () => {
         focusRingColorSource: 'global',
         ...props
       });
-    const sheet = document.createElement('style');
-    const source = import.meta.url;
-    sheet.textContent = compile(new URL('./Select.structural.scss', source).pathname).css;
-    document.head.append(sheet);
+    const sheet = mountSelectStyles();
     try {
       const result = render(tree({}));
       const trigger = screen.getByRole('combobox');
@@ -339,6 +343,272 @@ describe('Select presentation and unstyled fallback', () => {
       })
     );
     expect(await screen.findByRole('alert')).toBeTruthy();
+  });
+});
+
+describe('Select field indicator and option references', () => {
+  const accent = { h: 'accent', m: 'accent' };
+  const colors = {
+    primary: accent,
+    novelty: accent,
+    attention: accent,
+    warning: accent,
+    neutral: accent
+  };
+  const badge = { c: { s: { s: colors } } };
+  const styled: KiskadeeContextValue = {
+    ...base,
+    classesMap: {
+      select: { standard: { outline: { e3: {}, e4: {}, e6: {}, e12: {} } } },
+      dropdown: {
+        e1: {},
+        e2: {},
+        e4: {},
+        e8: { d: 'generic-end-spacing' },
+        e10: {},
+        e12: { s: { 'md:1': 'dot-spacing', 'lg:1': 'dot-spacing-large' } }
+      },
+      badge: {
+        e1: { ...badge, rr: { all: 'rounded-reference' }, rp: { all: 'pill-reference' } },
+        e2: badge,
+        e5: badge
+      }
+    }
+  };
+  const marker = () =>
+    screen
+      .getByRole('combobox')
+      .querySelector('[data-field-indicator]')
+      ?.getAttribute('data-field-indicator');
+
+  it('adds logical spacing to the marker using Select size without moving the divider into it', () => {
+    const sheet = mountSelectStyles();
+    try {
+      const e14 = { s: { 'md:1': 'marker-medium', 'lg:1': 'marker-large' } };
+      const context = {
+        ...styled,
+        classesMap: {
+          ...styled.classesMap,
+          select: { standard: { outline: { e3: {}, e4: {}, e6: {}, e12: {}, e14 } } }
+        }
+      };
+      const result = render(view(context, { fieldIndicator: true, size: 'md', dir: 'ltr' }));
+      const trigger = screen.getByRole('combobox');
+      const dot = trigger.querySelector('.k-fmi')!;
+      expect(dot.classList).toContain('marker-medium');
+      expect(dot.hasAttribute('data-field-indicator')).toBe(false);
+      expect(getComputedStyle(dot).paddingInlineStart).toBe('var(--k-pdl)');
+      expect(getComputedStyle(dot).paddingInlineEnd).toBe('var(--k-pdr)');
+      result.rerender(
+        view(context, { fieldIndicator: true, size: 'lg', dir: 'rtl', required: true })
+      );
+      expect(trigger.querySelector('[data-field-indicator="required"]')).toBe(dot);
+      expect(dot.classList).toContain('marker-large');
+      expect(dot.classList).not.toContain('marker-medium');
+      expect(getComputedStyle(dot).paddingInlineStart).toBe('var(--k-pdl)');
+      expect(getComputedStyle(dot).paddingInlineEnd).toBe('var(--k-pdr)');
+      expect(dot.nextElementSibling).toBe(trigger.querySelector('.k-sel-e12'));
+      result.rerender(
+        view(
+          { ...context, classesMap: { ...context.classesMap, badge: undefined } },
+          { fieldIndicator: true }
+        )
+      );
+      expect(dot.classList).not.toContain('k-sel-e14');
+      result.rerender(view(styled, { fieldIndicator: true, required: true }));
+      expect(trigger.querySelector('.k-fmi')).toBe(dot);
+      expect(dot.classList).not.toContain('k-sel-e14');
+      expect(getComputedStyle(dot).paddingInlineStart).toBe('0');
+      expect(getComputedStyle(dot).paddingInlineEnd).toBe('0');
+    } finally {
+      sheet.remove();
+    }
+  });
+
+  it('preserves descriptions and validation semantics with or without the marker', () => {
+    const form = (
+      fieldIndicator: boolean,
+      validationStatus?: 'error' | 'warning',
+      disabled = false
+    ) => (
+      <>
+        <span id="hint">Workspace hint</span>
+        {view(styled, {
+          required: true,
+          fieldIndicator: fieldIndicator && { labels: { error: 'Invalid' } },
+          validationStatus,
+          disabled,
+          'aria-describedby': 'hint',
+          message: 'Use an active workspace.'
+        })}
+      </>
+    );
+    const result = render(form(false, 'error'));
+    const trigger = screen.getByRole('combobox');
+    expect(trigger.getAttribute('aria-required')).toBe('true');
+    expect(trigger.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      screen.getByRole('combobox', { description: 'Workspace hint Use an active workspace.' })
+    ).toBe(trigger);
+    expect(trigger.querySelector('.k-sel-x3')).toBeNull();
+    result.rerender(form(true, 'error'));
+    expect(marker()).toBe('error');
+    expect(
+      screen.getByRole('combobox', {
+        description: 'Workspace hint Invalid Use an active workspace.'
+      })
+    ).toBe(trigger);
+    result.rerender(form(true, 'warning'));
+    expect(marker()).toBe('warning');
+    expect(trigger.hasAttribute('aria-invalid')).toBe(false);
+    result.rerender(form(true));
+    expect(marker()).toBe('required');
+    result.rerender(form(true, undefined, true));
+    expect(marker()).toBeUndefined();
+  });
+
+  it('tracks confirmed edits and clearing from an explicitly empty reference, not the active option', async () => {
+    const settings = {
+      fieldIndicator: { initialValue: null },
+      defaultValue: null,
+      suggestedValue: 'a',
+      options: [{ value: 'none', label: 'Clear', kind: 'none' as const }, ...options]
+    };
+    const result = render(view(styled, settings));
+    const trigger = screen.getByRole('combobox');
+    const divider = trigger.querySelector('.k-sel-e12')!;
+    expect(divider.classList.contains('k-sel-e12a')).toBe(true);
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    await screen.findByRole('listbox');
+    fireEvent.keyDown(trigger, { key: 'End' });
+    expect(marker()).toBeUndefined();
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    expect(trigger.textContent).toContain('Charlie');
+    expect(marker()).toBe('changed');
+    expect(divider.classList.contains('k-sel-e12a')).toBe(false);
+    expect(
+      document.getElementById(trigger.getAttribute('aria-describedby')!)?.textContent
+    ).toBeTruthy();
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole('option', { name: 'Clear' }));
+    expect(marker()).toBeUndefined();
+    expect(trigger.querySelector('.k-sel-e12')).toBe(divider);
+    result.rerender(view(styled, { ...settings, showChevron: false }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next option' }));
+    expect(marker()).toBe('changed');
+    expect(trigger.querySelector('.k-sel-e12')).toBeNull();
+  });
+
+  it('omits the divider lane without Badge and retains accessible descriptions and list references', async () => {
+    const sheet = mountSelectStyles();
+    try {
+      render(
+        view(
+          { ...styled, classesMap: { ...styled.classesMap, badge: undefined } },
+          {
+            fieldIndicator: { initialValue: 'c' },
+            optionReferences: { lastSaved: 'a', presentation: 'dot' }
+          }
+        )
+      );
+      const trigger = screen.getByRole('combobox', { description: 'Changed' });
+      expect(getComputedStyle(trigger.querySelector('.k-sel-x3')!).display).toBe('none');
+      fireEvent.click(trigger);
+      const fallback = await screen.findByRole('option', { name: /Alpha.*Last saved/ });
+      expect(fallback.querySelector('.generic-end-spacing')).not.toBeNull();
+      expect(fallback.querySelector('.k-ddn-e12')).toBeNull();
+    } finally {
+      sheet.remove();
+    }
+  });
+
+  it('uses only accepted controlled values, independently of saved references and validation', () => {
+    const tree = (value: string | null, validationStatus?: 'error') =>
+      view(styled, {
+        value,
+        fieldIndicator: { initialValue: 'a' },
+        optionReferences: { lastSaved: 'c' },
+        validationStatus
+      });
+    const result = render(tree('a'));
+    fireEvent.click(screen.getByRole('button', { name: 'Next option' }));
+    expect(marker()).toBeUndefined();
+    result.rerender(tree('c', 'error'));
+    expect(marker()).toBe('error');
+    result.rerender(tree('c'));
+    expect(marker()).toBe('changed');
+    result.rerender(tree(null));
+    expect(marker()).toBe('changed');
+    result.rerender(tree('a'));
+    expect(marker()).toBeUndefined();
+  });
+
+  it.each([
+    'text',
+    'dot',
+    undefined
+  ] as const)('keeps both %s references on one row, separate from the checked value', async (presentation) => {
+    render(
+      view(styled, {
+        optionReferences: {
+          systemDefault: 'a',
+          lastSaved: 'a',
+          presentation,
+          labels: { systemDefault: 'Preset', lastSaved: 'Saved' }
+        }
+      })
+    );
+    const trigger = screen.getByRole('combobox');
+    fireEvent.click(trigger);
+    const row = await screen.findByRole('option', { name: /Alpha.*Preset.*Saved/ });
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+    expect(row.getAttribute('aria-selected')).toBe('true');
+    expect(row.querySelectorAll('.k-ddn-e8 [data-option-reference]')).toHaveLength(2);
+    expect(row.querySelector('.k-ddn-e8.generic-end-spacing')).not.toBeNull();
+    expect(row.querySelectorAll('.k-ddn-e12')).toHaveLength(presentation === 'dot' ? 1 : 0);
+    if (presentation === 'dot') {
+      expect(row.querySelectorAll('.k-ddn-e8 > .dot-spacing .k-bdg-e5')).toHaveLength(2);
+      expect(within(row).getByRole('img', { name: 'Preset' }).title).toBe('Preset');
+      expect(within(row).getByRole('img', { name: 'Saved' }).title).toBe('Saved');
+    } else {
+      expect(within(row).getByText('Preset')).toBeTruthy();
+      expect(within(row).getByText('Saved')).toBeTruthy();
+    }
+    expect(row.querySelectorAll('.rounded-reference')).toHaveLength(presentation === 'dot' ? 0 : 2);
+    expect(row.querySelectorAll('.pill-reference')).toHaveLength(0);
+    expect(row.querySelectorAll('button')).toHaveLength(0);
+    expect(trigger.textContent).not.toMatch(/Preset|Saved/);
+    fireEvent.click(screen.getByRole('option', { name: 'Charlie' }));
+    expect(marker()).toBeUndefined();
+    fireEvent.click(trigger);
+    expect(
+      (await screen.findByRole('option', { name: /Alpha.*Preset.*Saved/ })).getAttribute(
+        'aria-selected'
+      )
+    ).toBe('false');
+    expect(screen.getByRole('option', { name: 'Charlie' }).getAttribute('aria-selected')).toBe(
+      'true'
+    );
+  });
+
+  it.each([
+    base,
+    { ...base, classesMap: { select: styled.classesMap.select } }
+  ])('exposes references as text without Dropdown and preserves typeahead', async (context) => {
+    render(
+      view(context, {
+        optionReferences: { systemDefault: 'a', lastSaved: 'c' },
+        options: [options[0]!, { value: 'c', label: <b>Charlie</b>, textValue: 'Workspace C' }]
+      })
+    );
+    const trigger = screen.getByRole('combobox');
+    fireEvent.click(trigger);
+    expect(await screen.findByRole('option', { name: /Alpha.*Default/ })).toBeTruthy();
+    expect(screen.getByRole('option', { name: /Charlie.*Last saved/ })).toBeTruthy();
+    fireEvent.keyDown(trigger, { key: 'Escape' });
+    fireEvent.keyDown(trigger, { key: 'w' });
+    expect(trigger.textContent).toContain('Charlie');
+    expect(trigger.textContent).not.toContain('Last saved');
   });
 });
 

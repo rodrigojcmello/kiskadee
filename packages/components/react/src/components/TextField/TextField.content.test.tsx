@@ -80,7 +80,10 @@ vi.mock('./useTextFieldArtifactConfig.ts', () => {
     useTextFieldArtifactConfig: () => ({
       textFieldClassesMap: {
         standard: {
-          outline: elements,
+          outline: {
+            ...elements,
+            e11: { s: { 'md:1': 'marker-medium', 'lg:1': 'marker-large' } }
+          },
           underline: elements,
           borderless: {
             ...elements,
@@ -360,6 +363,176 @@ describe('TextField managed actions', () => {
     expect((result.getByLabelText('Password') as HTMLInputElement).type).toBe('text');
     result.rerender(tree(false, false, 'text'));
     expect(result.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('TextField indicator', () => {
+  const value = {
+    ...context,
+    classesMap: {
+      badge: {
+        e5: {
+          c: {
+            s: {
+              s: {
+                primary: { h: 'changed-subtle' },
+                neutral: { h: 'required-subtle' },
+                attention: { h: 'error-subtle' },
+                warning: { h: 'warning-subtle' }
+              }
+            },
+            v: { s: { primary: { h: 'changed-vivid' } } }
+          }
+        }
+      }
+    }
+  };
+
+  it('follows the host size for the marker alone and leaves legacy fields uncompensated', () => {
+    const tree = (size: 'md' | 'lg', dir: 'ltr' | 'rtl', Host = Field) => (
+      <KiskadeeContext.Provider value={value}>
+        <Host
+          label="Name"
+          size={size}
+          dir={dir}
+          endContent={<TextFieldText>Suffix</TextFieldText>}
+          fieldIndicator={{ initialValue: '' }}
+        />
+      </KiskadeeContext.Provider>
+    );
+    const view = render(tree('md', 'ltr'));
+    const marker = view.container.querySelector('.k-fmi')!;
+    expect(marker.classList).toContain('marker-medium');
+    expect(marker.hasAttribute('data-field-indicator')).toBe(false);
+    expect(view.getByText('Suffix').closest('.marker-medium')).toBeNull();
+    view.rerender(tree('lg', 'rtl'));
+    fireEvent.change(view.getByLabelText('Name'), { target: { value: 'Odette' } });
+    expect(view.container.querySelector('[data-field-indicator="changed"]')).toBe(marker);
+    expect(marker.classList).toContain('marker-large');
+    expect(marker.classList).not.toContain('marker-medium');
+    view.rerender(tree('lg', 'rtl', fields.find(({ name }) => name === 'underline')!.Field));
+    expect(view.container.querySelector('.k-fmi')!.classList).not.toContain('k-txf-e11-d');
+  });
+
+  it.each(fields)('keeps one end slot while clearing and restoring an optional value in $name', ({
+    Field
+  }) => {
+    const view = render(
+      <KiskadeeContext.Provider value={value}>
+        <Field
+          label="City"
+          dir="rtl"
+          defaultValue="Curitiba"
+          clearAction={clearAction}
+          fieldIndicator={{ initialValue: 'Curitiba', labels: { changed: 'Edited city' } }}
+        />
+      </KiskadeeContext.Provider>
+    );
+    const input = view.getByLabelText('City');
+    const marker = view.container.querySelector('[data-text-field-content="end"] .k-fmi');
+    expect(marker).not.toBeNull();
+    expect(marker?.hasAttribute('data-field-indicator')).toBe(false);
+    fireEvent.click(view.getByRole('button', { name: 'Clear query' }));
+    expect(view.container.querySelector('[data-field-indicator="changed"]')).toBe(marker);
+    expect(view.getByRole('textbox', { description: 'Edited city' })).toBe(input);
+    expect(document.activeElement).toBe(input);
+    fireEvent.change(input, { target: { value: 'Curitiba' } });
+    expect(view.container.querySelector('.k-fmi')).toBe(marker);
+    expect(marker?.hasAttribute('data-field-indicator')).toBe(false);
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('tracks only accepted edits and composes the accessible description with validation', () => {
+    const tree = (current: string, validationStatus?: 'warning' | 'error') => (
+      <KiskadeeContext.Provider value={value}>
+        <span id="help">Work account</span>
+        <Field
+          label="Email"
+          value={current}
+          required
+          inputProps={{ 'aria-describedby': 'help' }}
+          validationStatus={validationStatus}
+          message="Use a business address"
+          fieldIndicator={{
+            initialValue: '',
+            labels: { changed: 'Edited', warning: 'Review', error: 'Invalid' }
+          }}
+        />
+      </KiskadeeContext.Provider>
+    );
+    const view = render(tree(''));
+    const input = view.getByLabelText('Email') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'ignored' } });
+    expect(input.value).toBe('');
+    expect(view.container.querySelector('[data-field-indicator="required"]')).not.toBeNull();
+    for (const [status, description] of [
+      ['warning', 'Review'],
+      ['error', 'Invalid'],
+      [undefined, 'Edited']
+    ] as const) {
+      view.rerender(tree('user', status));
+      expect(input.required).toBe(true);
+      expect(input.getAttribute('aria-invalid')).toBe(status === 'error' ? 'true' : null);
+      expect(
+        view.getByRole('textbox', {
+          description: `Work account ${description} Use a business address`
+        })
+      ).toBe(input);
+    }
+  });
+
+  it('does not reserve a slot unless requested and suppresses its signal in terminal states', () => {
+    const tree = (fieldIndicator?: boolean, terminal?: 'disabled' | 'readOnly') => (
+      <KiskadeeContext.Provider value={value}>
+        <Field
+          label="City"
+          required
+          defaultValue="Curitiba"
+          fieldIndicator={fieldIndicator}
+          disabled={terminal === 'disabled'}
+          readOnly={terminal === 'readOnly'}
+        />
+      </KiskadeeContext.Provider>
+    );
+    const view = render(tree());
+    const input = view.getByLabelText('City');
+    const end = () => view.container.querySelector('[data-text-field-content="end"]');
+    expect(end()).toBeNull();
+    view.rerender(tree(true));
+    expect(end()?.querySelector('[data-field-indicator="required"]')).not.toBeNull();
+    for (const terminal of ['disabled', 'readOnly'] as const) {
+      view.rerender(tree(true, terminal));
+      expect(view.container.querySelector('[data-field-indicator]')).toBeNull();
+      expect(input.hasAttribute('aria-describedby')).toBe(false);
+    }
+    view.rerender(tree(true));
+    expect(end()?.querySelector('[data-field-indicator="required"]')).not.toBeNull();
+    view.rerender(tree(false));
+    expect(end()).toBeNull();
+  });
+
+  it('paints the marker against the same surface as mixed end content', () => {
+    const Borderless = fields.find(({ name }) => name === 'borderless')!.Field;
+    const tree = (endContentEmphasis: 'lowest' | 'medium') => (
+      <KiskadeeContext.Provider value={value}>
+        <SurfaceContextProvider value="onVivid">
+          <Borderless
+            label="Amount"
+            defaultValue="25"
+            fieldIndicator={{ initialValue: '10' }}
+            emphasis="low"
+            endContentEmphasis={endContentEmphasis}
+            endContent={<ContentSurface />}
+          />
+        </SurfaceContextProvider>
+      </KiskadeeContext.Provider>
+    );
+    const view = render(tree('lowest'));
+    expect(view.getByTestId('content-surface').textContent).toBe('onVivid');
+    expect(view.container.querySelector('.changed-vivid')).not.toBeNull();
+    view.rerender(tree('medium'));
+    expect(view.getByTestId('content-surface').textContent).toBe('onSubtle');
+    expect(view.container.querySelector('.changed-subtle')).not.toBeNull();
   });
 });
 

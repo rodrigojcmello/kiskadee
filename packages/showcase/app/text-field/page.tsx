@@ -46,6 +46,7 @@ import { playWowTransition } from '@/utils/playWowTransition';
 import { useShowcaseTextProfiles } from '@/utils/showcase-text-profiles';
 import { TextFieldAutocompleteExample } from './components/TextFieldAutocompleteExample';
 import { TextFieldContentExamples } from './components/TextFieldContentExamples';
+import { TextFieldIndicators } from './components/TextFieldIndicators';
 import s from './TextField.module.scss';
 
 const radiusOptions: Array<{ value: RadiusMode; label: string }> = [
@@ -346,7 +347,8 @@ export default function TextFieldPage() {
     [backgroundTones.tones]
   );
   const supportsDarkSurfaces = useMemo(
-    () => supportsTextFieldEmphasis(textFieldClassesMap, 'low'),
+    // A Low validation contour alone says nothing about input ink on dark samples.
+    () => supportsTextFieldEmphasis(textFieldClassesMap?.standard?.outline?.e4?.c, 'low'),
     [textFieldClassesMap]
   );
   const selectedSurfaceColor =
@@ -710,6 +712,8 @@ export default function TextFieldPage() {
           />
         )}
       </OutlineBackgroundComparison>
+
+      <TextFieldIndicators />
 
       <TextFieldAutocompleteExample />
 

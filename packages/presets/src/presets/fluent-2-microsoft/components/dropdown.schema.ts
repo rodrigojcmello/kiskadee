@@ -6,6 +6,7 @@ import {
   type Fluent2MicrosoftColorResolver,
   referenceColor
 } from '../fluent-2-microsoft.color.ts';
+import { badgeDotRelation } from './badge-dot-relation.ts';
 
 type DropdownComponent = NonNullable<Schema<never>['components']['dropdown']>;
 type ThemeName = 'light' | 'dark' | 'darker';
@@ -444,7 +445,9 @@ export function createFluent2MicrosoftDropdownSchema({
             darker: darker.scrollAffordance
           }
         }
-      }
+      },
+      // Align the outermost dot with the Outline Select chevron while keeping the label gap.
+      e12: badgeDotRelation('dropdown', { 's:md:1': 1, 's:lg:1': 3 }, { 's:md:1': 4, 's:lg:1': 10 })
     }
   };
 }

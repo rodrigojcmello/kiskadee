@@ -113,6 +113,23 @@ uses the published Outline control (`e3`) classes for Neutral Medium on that sur
 only when both recipes are present and distinct. The two examples are independent and leave other
 modes and controls unchanged.
 
+## Field indicators
+
+[TextField](../../app/text-field/components/TextFieldIndicators.tsx) compares
+required and edited fields, then shares an email address and order quantity
+between Medium and Low where available. The local Alt switch changes the fill.
+Low validation controls the contour. Only an input foreground recipe can
+enable legacy dark surface samples. A Low validation contour alone cannot.
+
+[Select](../../app/select/SelectIndicators.tsx) displays one shipping preference
+with text badges (`text`) and dot badges (`dot`). Save updates the last saved value locally.
+Reopen loads it as the new comparison reference. Both actions are demonstration
+state and perform no network writes. See the [field rules](../../../../docs/definitions/form-field-indicators.md).
+
+The Select route scopes its example card grid to the page. The nested Layout
+inherits the grid and the 20 px row gap even when another route loads the base
+Card stylesheet later. Verify Standard after navigating Select to Button and back.
+
 ## Tabs inspection
 
 The [Tabs index](../../app/tabs/ShowcaseTabs.tsx) follows the preset recommendation.

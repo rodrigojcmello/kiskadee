@@ -17,7 +17,9 @@ import type { DecorationSchema } from '../types/decorations/decorations.types.ts
 import type { ScaleBySize, StandardScaleProperty } from '../types/scales/scales.types.ts';
 import { validateElementTypographyContract } from '../typography.contract.zod.ts';
 import type { ElementTypography } from '../typography.ts';
+import { type BadgeRelationElementStyle, badgeDotRelationSchema } from './badge-relation.zod.ts';
 import { getElementPaletteValidationIssues } from './palettes.ts';
+import { formatZodIssue } from './tabs.zod.shared.ts';
 
 type ElementPalettesByColor<
   TSegmentName extends SegmentName,
@@ -48,7 +50,8 @@ export type DropdownElementName =
   | 'e8'
   | 'e9'
   | 'e10'
-  | 'e11';
+  | 'e11'
+  | 'e12';
 
 export const dropdownLeadingIconCompositions = ['item-and-selection', 'selection-only'] as const;
 
@@ -147,6 +150,7 @@ export type DropdownElements<TSegmentName extends SegmentName = never> = {
   e9: DropdownGroupLabelElementStyle<TSegmentName>;
   e10: DropdownIconElementStyle<TSegmentName>;
   e11?: DropdownScrollAffordanceElementStyle<TSegmentName>;
+  e12?: BadgeRelationElementStyle;
 };
 
 type ElementContractRules = {
@@ -179,7 +183,8 @@ const DROPDOWN_ELEMENTS_KEYS = [
   'e8',
   'e9',
   'e10',
-  'e11'
+  'e11',
+  'e12'
 ] as const;
 const DROPDOWN_ELEMENT_BASE_KEYS = [
   'name',
@@ -192,7 +197,7 @@ const DROPDOWN_ELEMENT_BASE_KEYS = [
 ] as const;
 const DROPDOWN_INTENTS = Object.keys(DropdownIntentKeys) as DropdownIntent[];
 
-const DROPDOWN_RULES: Record<(typeof DROPDOWN_ELEMENTS_KEYS)[number], ElementContractRules> = {
+const DROPDOWN_RULES: Record<Exclude<DropdownElementName, 'e12'>, ElementContractRules> = {
   e1: {
     decorations: ['borderStyle'],
     scales: [
@@ -504,11 +509,19 @@ export function validateDropdownComponentContract(
   for (const key of DROPDOWN_ELEMENTS_KEYS) {
     const element = value.elements[key];
     if (element === undefined) {
-      if (key === 'e11') continue;
+      if (key === 'e11' || key === 'e12') continue;
       issues.push(`${path}.elements.${key}: required element`);
       continue;
     }
-    validateElement(element, `${path}.elements.${key}`, DROPDOWN_RULES[key], issues);
+    const elementPath = `${path}.elements.${key}`;
+    if (key === 'e12') {
+      const result = badgeDotRelationSchema.safeParse(element);
+      if (!result.success) {
+        issues.push(...result.error.issues.map((issue) => formatZodIssue(elementPath, issue)));
+      }
+      continue;
+    }
+    validateElement(element, elementPath, DROPDOWN_RULES[key], issues);
   }
 
   return issues;

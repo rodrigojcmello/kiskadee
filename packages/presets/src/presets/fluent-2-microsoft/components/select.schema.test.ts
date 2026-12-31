@@ -7,6 +7,31 @@ const paint = (value: unknown): unknown =>
     entry && typeof entry === 'object' && 'ref' in entry ? entry.ref : entry
   );
 const select = schema.components.select!;
+
+it('shares a single field divider across modes without recoloring other separators', () => {
+  const { field, subtle } = schema.global!.separators!.profiles;
+  for (const mode of Object.values(select.variants.standard.modes)) {
+    const divider = mode.elements.e12!;
+    expect(divider.separator).toEqual({ 's:all': 'field' });
+    expect(divider.scales?.boxHeight).toBe(14);
+  }
+  expect(field!.scales.boxWidth).toBe(1);
+  for (const segment of ['default', 'teams'] as const) {
+    const colors = field!.palettes[segment]!;
+    const original = subtle!.palettes[segment]!;
+    for (const theme of ['light', 'dark', 'darker'] as const) {
+      for (const context of ['onSubtle', 'onVivid'] as const) {
+        const ink = colors[theme]![context]!.standard.boxColor.neutral.medium.rest;
+        const shared = original[theme]![context]!.standard.boxColor.neutral.medium.rest;
+        if (theme === 'light' && context === 'onSubtle') {
+          expect(ink).toBe('#2525252b');
+          expect(ink).not.toBe(shared);
+        } else expect(ink).toEqual(shared);
+      }
+    }
+  }
+});
+
 it('paints the Light Outline bottom once over the solid control in either context', () => {
   const { e3, e7 } = select.variants.standard.modes.outline!.elements;
   for (const segment of ['default', 'teams'] as const) {
@@ -31,7 +56,6 @@ it('publishes independent Select elements across modes, themes and segments', ()
       focusRingColorSource: 'component'
     });
     const elements = configuredMode.elements;
-    expect(elements.e12!.separator).toEqual({ 's:all': 'subtle' });
     for (const segment of ['default', 'teams'] as const)
       for (const theme of ['light', 'dark', 'darker'] as const)
         for (const surface of ['onSubtle', 'onVivid'] as const) {
@@ -125,10 +149,12 @@ it('keeps Light Outline fill, foreground and interaction ink aligned across fiel
               control.borderColor!.neutral!.medium!.rest
             );
           } else {
-            expect(input.borderColor![intent]).toEqual(inputPaint.standard.borderColor![intent]);
-            expect(input.borderBottomColor![intent]).toEqual(
-              inputPaint.standard.borderBottomColor![intent]
-            );
+            for (const edge of ['borderColor', 'borderBottomColor'] as const) {
+              expect(input[edge]![intent]!.medium).toEqual(
+                inputPaint.standard[edge]![intent]!.medium
+              );
+              expect(input[edge]![intent]!.low!.rest).toEqual(input[edge]!.neutral!.medium!.rest);
+            }
           }
         }
         const inputInk = resolveColorVariantPalette(

@@ -9,6 +9,11 @@ DOM focus remains on `Select.Trigger`. While the listbox is open, `aria-activede
 the active option by stable value key. The active key is distinct from the committed selected value;
 Escape closes without committing the active option.
 
+A primary mouse press on an option cancels the browser's default focus transfer
+to the listbox, including on disabled rows. The click still owns selection and
+closing. Consumers can cancel that click. The guard leaves touch scrolling,
+secondary presses, scrollbar interaction and outside dismissal alone.
+
 `Root.options` is authoritative for order, disabled state, and `textValue`. `Select.Option` renders
 the corresponding view. A contradictory option-level disabled value produces a development warning
 and does not change keyboard navigation.

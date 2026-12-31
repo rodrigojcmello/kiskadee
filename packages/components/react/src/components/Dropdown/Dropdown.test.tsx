@@ -190,6 +190,45 @@ afterEach(() => {
 });
 
 describe('styled Dropdown', () => {
+  it('adds one dot group inset inside EndText at the Dropdown size only when authored', () => {
+    const tree = (size: 'md' | 'lg', enabled: boolean) => (
+      <KiskadeeContext.Provider
+        value={{
+          ...context,
+          classesMap: {
+            dropdown: {
+              e8: { d: 'end-text-spacing' },
+              e12: enabled ? { s: { 'md:1': 'dot-md', 'lg:1': 'dot-lg' } } : undefined
+            }
+          }
+        }}
+      >
+        <Dropdown.VisualProvider size={size}>
+          <Dropdown.EndText>Ctrl+K</Dropdown.EndText>
+          <Dropdown.EndText>
+            <Dropdown.BadgeDotGroup>
+              <span data-testid="first-dot" />
+              <span data-testid="second-dot" />
+            </Dropdown.BadgeDotGroup>
+          </Dropdown.EndText>
+        </Dropdown.VisualProvider>
+      </KiskadeeContext.Provider>
+    );
+    const view = render(tree('md', true));
+    expect(view.getByText('Ctrl+K').classList).toContain('end-text-spacing');
+    expect(view.getByText('Ctrl+K').querySelector('.k-ddn-e12')).toBeNull();
+    const group = view.container.querySelector('.end-text-spacing > .k-ddn-e12.dot-md');
+    expect(group).not.toBeNull();
+    expect(view.getByTestId('first-dot').parentElement).toBe(group);
+    expect(view.getByTestId('second-dot').parentElement).toBe(group);
+    view.rerender(tree('lg', true));
+    expect(group?.classList).toContain('dot-lg');
+    expect(group?.classList).not.toContain('dot-md');
+    view.rerender(tree('lg', false));
+    expect(view.container.querySelector('.k-ddn-e12')).toBeNull();
+    expect(view.getByTestId('first-dot').parentElement?.classList).toContain('end-text-spacing');
+  });
+
   it('exposes the native scroll viewport and renders only available edge affordances', async () => {
     installObservers();
     const viewportRef = createRef<HTMLDivElement>();

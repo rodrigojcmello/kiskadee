@@ -1,6 +1,7 @@
 import type {
   ClassNameByElementJSON,
   ComponentSize,
+  DropdownElementName,
   DropdownIntent,
   DropdownLeadingIconComposition,
   DropdownPresence,
@@ -14,18 +15,7 @@ import type {
 } from '@kiskadee/react-headless/dropdown';
 import type { ComponentPropsWithoutRef, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
 
-export type DropdownElementName =
-  | 'e1'
-  | 'e2'
-  | 'e3'
-  | 'e4'
-  | 'e5'
-  | 'e6'
-  | 'e7'
-  | 'e8'
-  | 'e9'
-  | 'e10'
-  | 'e11';
+export type { DropdownElementName };
 export type DropdownClassesMap = Partial<Record<DropdownElementName, ClassNameByElementJSON>>;
 export type DropdownClassNames = Partial<Record<DropdownElementName, string>>;
 

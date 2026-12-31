@@ -235,7 +235,7 @@ export type {
 } from './components/RollingNumber/RollingNumber.tsx';
 export { RollingNumber } from './components/RollingNumber/RollingNumber.tsx';
 export { Rotate, type RotateProps } from './components/Rotate/index.ts';
-export type { SelectProps } from './components/Select/index.ts';
+export type { SelectOptionReferences, SelectProps } from './components/Select/index.ts';
 export { Select } from './components/Select/index.ts';
 export type {
   SeparatorClassesMap,
@@ -399,6 +399,10 @@ export {
 export type { ComponentMetadata } from './shared/contexts/useComponentMetadata.ts';
 export { useComponentMetadata } from './shared/contexts/useComponentMetadata.ts';
 export { useControlCursorStyle } from './shared/contexts/useControlCursorStyle.ts';
+export type {
+  FieldIndicatorConfig,
+  FieldValidationStatus
+} from './shared/fields/FieldIndicator.tsx';
 export type {
   MenuTreeIconNode,
   MenuTreeIconRenderer

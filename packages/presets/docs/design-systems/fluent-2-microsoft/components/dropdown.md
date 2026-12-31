@@ -171,6 +171,7 @@ assets supply every tone, so no literal schema color is introduced.
   independent padding and therefore has exactly the resolved icon height. It independently repeats the `e6` icon-size and
   foreground references plus the `e1` Rest surface reference. This is a Kiskadee extension for
   long Web menus, not evidence of an official Fluent Dropdown state.
+- `e12` adds spacing around option dots inside the end-text region.
 
 `options.leadingIconComposition` is `item-and-selection` and
 `options.selectedItemBackground` is `true`, preserving the current two-track highlighted
@@ -181,6 +182,29 @@ Dropdown groups own their padding and the distance around a boundary. `e7` owns 
 full-bleed line automatically emitted before each group; structural CSS suppresses the first one.
 The shared recipe adapts official NeutralStroke2 geometry to an achromatic color as documented in
 [Separator evidence](separator.md).
+
+### Option dot spacing
+
+**Kiskadee extension.** The FL20 and FL21 studies use a
+[6 px reference dot](badge.md#form-field-dots). The approved Showcase
+refinement aligns the last dot with the disclosure arrow of the
+[Outline Select](select.md#one-divider-for-the-control) that opens the list.
+This supersedes the previous alignment with a neighboring row's trailing icon.
+
+| Matching size | e12 start | e12 end | Center from the trigger and list end |
+| --- | --- | --- | --- |
+| Medium | 1 px | 4 px | 19 px |
+| Large | 3 px | 10 px | 25 px |
+
+The list anchors to the trigger inside the 1 px Outline border. The 4 px
+surface inset, 2 px item inset, 6 px EndText inset, e12 end padding and 3 px
+dot radius place the centers 20 and 26 px from the outer field edge.
+These values calibrate the preset. The runtime performs no measurement.
+
+Every Fluent Dropdown.BadgeDotGroup uses this spacing once per group,
+including in RTL. Text badges, shortcuts and fallback text keep e8's
+original 12 px start and 6 px end. The dots in closed fields have their
+own spacing.
 
 Button disclosure uses the shared Fluent icon-size ramp. It does not duplicate Button palettes or
 create a ButtonMenu schema; the single trigger and both split-button halves continue to resolve the

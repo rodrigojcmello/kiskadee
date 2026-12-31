@@ -2,10 +2,17 @@ import type { RadiusMode } from '@kiskadee/core';
 import { useHeadlessTextFieldActions } from '@kiskadee/react-headless';
 import type { HTMLInputTypeAttribute, ReactNode, RefObject } from 'react';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { FieldIndicator, useFieldIndicator } from '../../shared/fields/FieldIndicator.tsx';
 import { Button } from '../Button/Button.tsx';
 import { TextFieldAction } from './TextField.content.tsx';
 import { bindTextFieldContentLayout } from './TextField.content-layout.runtime.ts';
-import type { TextFieldClearAction, TextFieldVisibilityToggle } from './TextField.types.ts';
+import type { TextFieldProps } from './TextField.types.ts';
+
+export type TextFieldManagedContent = {
+  end: ReactNode;
+  inputType?: HTMLInputTypeAttribute;
+  markerDescriptionId?: string;
+};
 
 export function hasTextFieldContent(content: ReactNode): boolean {
   return content !== undefined && content !== null && content !== false && content !== '';
@@ -15,29 +22,49 @@ export function hasTextFieldContent(content: ReactNode): boolean {
 export function TextFieldManagedActions({
   clearAction,
   visibilityToggle,
+  fieldIndicator,
+  markerRelationClassName,
+  required,
+  validationStatus,
   inputType,
   startContent,
   endContent,
+  endContentEmphasis,
   radius,
   branch,
   controlRef,
   inputRef,
   children
-}: {
-  clearAction?: TextFieldClearAction;
-  visibilityToggle?: TextFieldVisibilityToggle;
+}: Pick<
+  TextFieldProps,
+  | 'clearAction'
+  | 'visibilityToggle'
+  | 'fieldIndicator'
+  | 'required'
+  | 'validationStatus'
+  | 'endContentEmphasis'
+> & {
   inputType?: HTMLInputTypeAttribute;
+  markerRelationClassName?: string;
   startContent: ReactNode;
   endContent: ReactNode;
   radius: RadiusMode;
   branch: string;
   controlRef: RefObject<HTMLDivElement | null>;
   inputRef: RefObject<HTMLInputElement | null>;
-  children: (content: { end: ReactNode; inputType?: HTMLInputTypeAttribute }) => ReactNode;
+  children: (content: TextFieldManagedContent) => ReactNode;
 }) {
   const actions = useHeadlessTextFieldActions({
     inputType,
     visibilityEnabled: visibilityToggle !== undefined
+  });
+  const marker = useFieldIndicator({
+    fieldIndicator,
+    value: actions.value,
+    disabled: actions.disabled,
+    readOnly: actions.readOnly,
+    required,
+    validationStatus
   });
   const [clearRequest, setClearRequest] = useState(0);
   const processedRequest = useRef(0);
@@ -46,8 +73,13 @@ export function TextFieldManagedActions({
     clearAction && actions.value.length > 0 && !actions.disabled && !actions.readOnly;
   const canReveal = visibilityToggle && inputType === 'password';
   const hasCustomEnd = hasTextFieldContent(endContent);
-  const hasEnd = hasCustomEnd || canClear || canReveal;
-  const hasContent = hasTextFieldContent(startContent) || Boolean(hasEnd);
+  const hasEndContent = hasCustomEnd || canClear || canReveal;
+  const hasEnd = hasEndContent || marker !== null;
+  // A passive dot in the default end region needs no layout observers.
+  const needsLayout =
+    hasTextFieldContent(startContent) ||
+    Boolean(hasEndContent) ||
+    (marker !== null && endContentEmphasis === 'medium');
 
   useEffect(() => {
     if (processedRequest.current === clearRequest) return;
@@ -62,9 +94,9 @@ export function TextFieldManagedActions({
   useEffect(() => {
     const controlElement = controlRef.current;
     const inputElement = inputRef.current;
-    if (!hasContent || !controlElement || !inputElement) return;
+    if (!needsLayout || !controlElement || !inputElement) return;
     return bindTextFieldContentLayout({ controlElement, inputElement });
-  }, [controlRef, hasContent, inputRef]);
+  }, [controlRef, needsLayout, inputRef]);
 
   const end = hasEnd ? (
     <>
@@ -113,12 +145,13 @@ export function TextFieldManagedActions({
           </Button>
         </TextFieldAction>
       ) : null}
+      {marker && <FieldIndicator marker={marker} relationClassName={markerRelationClassName} />}
     </>
   ) : null;
 
   return (
     <>
-      {children({ end, inputType: actions.inputType })}
+      {children({ end, inputType: actions.inputType, markerDescriptionId: marker?.descriptionId })}
       {clearAction ? (
         <span role="status" aria-live="polite" aria-atomic="true" className={`k-txf-x4-${branch}`}>
           {announcement ? <span key={announcement.request}>{announcement.text}</span> : null}

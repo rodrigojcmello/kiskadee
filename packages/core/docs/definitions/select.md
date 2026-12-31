@@ -21,8 +21,9 @@ input, filtering, multiple selection or read-only contract in this version.
 | e9 | Next control |
 | e10 | Supporting message |
 | e11 | Placeholder |
-| e12 | Shared decorative divider recipe for the two sequential boundaries |
+| e12 | Shared decorative divider recipe for the field marker and sequential boundaries |
 | e13 | List positioner geometry |
+| e14 | Optional spacing around the closed field's Badge.Dot |
 
 The [p-react visual anatomy](../../../components/react/docs/definitions/select.md#visual-anatomy)
 illustrates how these elements compose in the Web control and how its open list reuses the
@@ -79,12 +80,15 @@ Previous/trigger and trigger/Next boundaries. e12 is a passive, decorative slot 
 interaction states or standalone Separator semantics. It references `global.separators` with the
 existing `ElementSeparator` grammar; the profile owns thickness and Rest color for every theme and
 surface context. Optional `boxHeight` defines the local extent. The slot must not author another thickness or color outside that profile.
-Both occurrences share one recipe; no asymmetric boundary contract is introduced.
+The optional [field marker](../../../../docs/definitions/form-field-indicators.md)
+uses this same recipe between its dot and the disclosure. That line follows
+the visibility of the marker and disclosure independently of `showDividers`.
+All occurrences resolve against the surface produced by the control.
 Without a local extent, the Web line consumes the common control's authored nominal height.
 Presets calibrate the local extent to keep the complete line inside the control; structural CSS
 does not synthesize or subtract another element's geometry.
 
-Dividers are available only with sequential composition and a declared e12 recipe. Unstyled Select
+All divider occurrences require a declared e12 recipe. Unstyled Select
 remains functional without adding replacement divider styles or depending on the public Separator
 component. A declared separator profile that cannot be resolved is a build error, not an absent
 visual treatment to replace at runtime.
@@ -110,6 +114,7 @@ padding sides, and `borderRadius` retains Rounded, Square and Pill scales.
 | e11 placeholder | None | textColor | typography |
 | e12 divider | boxHeight | Profile-owned | separator (required) |
 | e13 positioner | marginTop, padding* (required when present) | None | None |
+| e14 Badge.Dot relation | paddingLeft, paddingRight (required size maps when present) | None | None |
 
 This surface is the union of actual Fluent and Sandbox styling needs, not a general CSS property
 bag. Effects and unused spacing/paint fields are not reserved for hypothetical presets. Add a field
@@ -123,6 +128,13 @@ The audit also removed unused e12 block margins from the accepted grammar. Gener
 radius and typography remain supported on their actual owners; absence of a Sass variable read does
 not imply absence of a generated CSS consumer. Focus palettes remain available for public focus
 presentation overrides even when a preset uses another default.
+
+## Badge dot spacing
+
+The [field relation](../../../../docs/definitions/form-field-indicators.md#badge-spacing-in-fields-and-lists)
+adds logical insets to the marker alone. Omitting e14 leaves the marker at
+its intrinsic size. Select e12 still owns all divider occurrences. Inside the
+popup, Dropdown owns the separate relation for option dots.
 
 ## List positioner geometry
 

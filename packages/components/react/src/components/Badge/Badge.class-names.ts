@@ -3,6 +3,7 @@ import {
   type BadgeIntent,
   type BadgeScale,
   type ClassNameByElementJSON,
+  type ColorVariant,
   stateActivator as cn,
   type RadiusMode,
   type SurfaceContext
@@ -29,6 +30,7 @@ export function resolveBadgeClassNames({
   scale,
   radius,
   shadow,
+  dotVariant,
   surfaceContext
 }: {
   elements: Partial<Record<'e1' | 'e2' | 'e3' | 'e4' | 'e5' | 'e6', ClassNameByElementJSON>>;
@@ -39,6 +41,7 @@ export function resolveBadgeClassNames({
   scale: string;
   radius: Extract<RadiusMode, 'square' | 'rounded' | 'pill'>;
   shadow: boolean;
+  dotVariant?: ColorVariant;
   surfaceContext: SurfaceContext;
 }): BadgeClassNames {
   const resolve = (element: ClassNameByElementJSON | undefined) =>
@@ -71,7 +74,13 @@ export function resolveBadgeClassNames({
     e4: joinClassNames(resolve(elements.e4), classNames.e4, 'k-bdg-e4') ?? '',
     e5:
       joinClassNames(
-        resolve(elements.e5),
+        resolveSchemaElementClassName(elements.e5, {
+          intent,
+          emphasis,
+          scale,
+          surfaceContext,
+          colorVariant: dotVariant
+        }),
         resolveRadiusClassName(elements.e5, scale, 'pill'),
         e5Shadow,
         e5Shadow ? cn.shadow : undefined,

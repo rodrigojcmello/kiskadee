@@ -141,6 +141,57 @@ describe('Headless Select choice and candidate state', () => {
     ).toBe(true);
   });
 
+  it('prevents the listbox taking focus on primary mouse down and commits only on click', () => {
+    const onValueChange = vi.fn();
+    const result = render(
+      <ChoiceSelect options={options} defaultValue="first" onValueChange={onValueChange} />
+    );
+    const trigger = result.getByRole('combobox');
+    trigger.focus();
+    fireEvent.click(trigger);
+    const blocked = result.getByRole('option', { name: 'Disabled' });
+    const last = result.getByRole('option', { name: 'Last' });
+    // jsdom does not transfer focus on mouse down. Check cancellation of the native action.
+    expect(fireEvent.mouseDown(blocked, { button: 0 })).toBe(false);
+    fireEvent.click(blocked);
+    expect(fireEvent.mouseDown(last, { button: 0 })).toBe(false);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(last);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(trigger.textContent).toBe('Last');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('preserves custom option handlers, secondary presses and click cancellation', () => {
+    const onMouseDown = vi.fn();
+    const onValueChange = vi.fn();
+    const result = render(
+      <Select.Root options={options} defaultValue="first" onValueChange={onValueChange}>
+        <Select.Trigger />
+        <Select.Content>
+          <Select.Option
+            value="last"
+            onMouseDown={onMouseDown}
+            onClick={(event) => event.preventDefault()}
+          >
+            <span>Last</span>
+          </Select.Option>
+        </Select.Content>
+      </Select.Root>
+    );
+    const trigger = result.getByRole('combobox');
+    fireEvent.click(trigger);
+    const label = result.getByText('Last');
+    expect(fireEvent.mouseDown(label, { button: 2 })).toBe(true);
+    expect(fireEvent.mouseDown(label, { button: 0 })).toBe(false);
+    expect(onMouseDown).toHaveBeenCalledTimes(2);
+    fireEvent.click(label);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('keeps null controlled until the owner accepts the request and can clear it again', () => {
     const onValueChange = vi.fn();
     const result = render(

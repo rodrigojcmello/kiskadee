@@ -87,7 +87,7 @@ Text Badge supports `square`, `rounded`, and `pill`; `pill` is the default. Dot 
 `pill`. The framework does not introduce a separate `circular` radius term. Shape remains a
 secondary compatibility capability; `pill` is the recommended and primary Badge presentation.
 
-The current catalog contains only sm, md, and lg. Contained Mark glyphs reference existing
+The original sm, md and lg contained Mark glyphs reference existing
 10/12/16 px global icon profiles; full-bleed Mark uses 16/20/24 px viewports.
 These icon references do not introduce additional Badge sizes.
 
@@ -111,9 +111,57 @@ dimensions; lg shares the complete md Text/Number recipe, including typography a
 The sm Text/Number minimum is increased to 14 px while retaining its existing typography and padding.
 The optional separation ring retains its existing size-specific widths. Repeated values keep
 semantic size selection without host-specific mappings; the Builder reuses identical style keys.
-Only sm, md, and lg are published for all Badge anatomies, matching the Button size catalog.
-The former sm3, sm2, and lg2 entries are removed from scales, typography, icon mappings, and ring widths.
-This catalog reduction preserves the retained recipes.
+The original reduction kept sm, md and lg. The field-marker extension below adds
+an explicit sm2 recipe. The density defaults and the three existing sizes stay unchanged.
+
+### Form field dots
+
+**Kiskadee extension.** Kiskadee Sandbox, Fluent 2, FL28 nodes `707728458:6465`
+and `707728458:6486` show 6 px muted and changed dots. FL21 nodes
+`707728458:5489` and `707728458:5493` use the same diameter in the option list.
+These measurements come from the sandbox, independently of the Fluent kit.
+
+- The existing `s:sm:2` size now gives e5 a 6 px diameter and 3 px pill radius.
+  Since Badge publishes one size catalog, text and full-bleed artwork reuse Small
+  metrics, the e4 contained icon uses the 6 px `s:sm:5` viewport and e6 keeps
+  a 1 px ring. The field and list dots omit the ring and shadow.
+- FL28 muted uses `#252525` at 32% opacity. Light onSubtle e5 Alternative supplies
+  `badge.neutral`, `reference` Vivid +0 at 32% (`n.black.v1` L85, `#25252552`).
+  Only requiredness requests this treatment. Ordinary neutral dots and contained
+  marks continue to use Standard. The pale mark is decorative and has limited
+  contrast on white. Always communicate requiredness through the field and its label.
+- FL28 changed and FL21 Last saved match Microsoft Primary `#0064b4`.
+  They use the existing Primary High recipe, including the Teams brand override.
+  Warning and Error reuse Warning and Attention. The FL21 Default sample
+  `#8046b4` maps to the existing Novelty Berry/Purple family, whose Light Vivid
+  reference is `p.purple.v1` L35. This deliberate substitution keeps the same
+  identity on the text Badge and dot. The two reference labels use Medium text
+  Badges at md with the 4 px Rounded corners from FL21. Their height stays at
+  the published 16 px instead of the study's 20 px. Vivid contexts keep the
+  existing inverse Badge palette.
+
+#### Dark field and list marker contrast
+
+**Kiskadee extension.** The [field studies](../../../../../../docs/definitions/form-field-indicators.md#fluent-2-design-decisions)
+establish the meaning of each signal. The Dark and Darker `onSubtle` field and
+option dots need greater contrast against the control's own Hover fill. Their
+`e5` Alternative High Rest colors reuse the [existing Low foreground](#color-and-token-provenance)
+for each intent. All four mappings below use `reference` Vivid +8 on the Dark
+track (D40 to D80) of the [promoted assets](../colors/fluent-tonal-scale-evidence.md).
+Standard Badge.Dot, contained marks and text badges keep their original colors.
+
+| Signal | Badge intent | Tonal asset | Standard High | Field or option dot |
+| --- | --- | --- | --- | --- |
+| Changed and Last saved, Microsoft | `primary` | `b.blue.v1` | `#0064b4` | `#79b9ff` |
+| Changed and Last saved, Teams | `primary` | `pb.indigo.v2` | `#5357b9` | `#a4aeff` |
+| Error | `attention` | `r.red.v1` | `#b6302f` | `#ff958b` |
+| System default | `novelty` | `p.purple.v1` | `#9a348e` | `#eb94dd` |
+
+Across both segments, the minimum contrast for Changed and Error is 7.70:1
+on Dark Outline Select at Rest (`#202020`), 9.12:1 on Darker (`#0e0e0e`) and
+5.80:1 on Hover (`#353535` in both themes). For the two option references,
+the minimum across the panel, hovered, pressed and selected rows is 5.15:1
+on Dark Hover (`#3c3c3c`). Only the host surface changes between these states.
 
 ## Badge anatomy adaptations
 

@@ -3,7 +3,7 @@
 Status: canonical p-react definition.
 
 Badge is passive metadata. The React root is a `span` and accepts exactly one string or number.
-`Badge.Dot` is content-free, defaults to `s:sm:3`, and always uses filled/high presentation.
+`Badge.Dot` is content-free, follows Badge density when size is omitted and uses filled/high presentation.
 `Badge.Mark` accepts exactly one Consumer-provided Icon through `children` and never accepts text or
 numbers.
 
@@ -25,6 +25,14 @@ a pill. Dot and Mark keep independent fixed width and height maps.
 
 Badge resolves its visual classes against `useSurfaceContext`. It never reads the interaction state
 of a parent and never receives parent activator classes. Its Schema supports Rest only.
+
+The optional field indicator and option dots reuse the internal Dot surface once
+Badge resources are available. They request `sm2`, subject to the preset's size
+support. For each field or option dot the adapter checks e5 High for its
+specific intent on the consumed surface. It tries Alternative first, then
+Standard. A missing color suppresses the field dot and its compensation while
+preserving the accessible description. Options retain a visible reference
+label. Public Badge.Dot and contained marks keep their Standard colors.
 
 `shadow` is an opt-in `Badge.Dot` capability intended for an externally overlaid Dot. When the
 active preset publishes the Dot shadow recipe, it applies one static Rest shadow to `e5`; otherwise

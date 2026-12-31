@@ -10,7 +10,8 @@ These meanings must not be inferred from a shared color or shape.
 For form controls, [Form field indicators](form-field-indicators.md) defines the
 optional review marker, its precedence and its relationship to option references.
 The field's focus indicator and the current selection keep their own semantics.
-The form pattern describes intended behavior ahead of component adoption.
+React TextField and Select reuse the passive Badge Dot rendering for this marker.
+Their bottom indicators still belong to focus and control paint.
 
 ## Ownership and availability
 

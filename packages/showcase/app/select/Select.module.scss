@@ -23,11 +23,16 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.card {
+// The inner Layout inherits this grid even when a later route loads Card's block display.
+.page .card,
+.page .feedbackCard {
   min-inline-size: 0;
-  align-content: start;
   display: grid;
   gap: 20px;
+}
+
+.card {
+  align-content: start;
   min-block-size: 180px;
 }
 

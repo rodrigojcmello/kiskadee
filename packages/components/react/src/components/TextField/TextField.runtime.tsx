@@ -19,13 +19,18 @@ import {
   useSurfaceContext
 } from '../../shared/contexts/SurfaceContext.tsx';
 import { resolveRegionSurface } from '../../shared/contexts/useRegionSurface.ts';
-import { hasTextFieldContent, TextFieldManagedActions } from './TextField.actions.tsx';
+import {
+  hasTextFieldContent,
+  TextFieldManagedActions,
+  type TextFieldManagedContent
+} from './TextField.actions.tsx';
 import {
   DEFAULT_TEXT_FIELD_EMPHASIS,
   DEFAULT_TEXT_FIELD_FOCUS_RING_COLOR_SOURCE,
   DEFAULT_TEXT_FIELD_INTENT,
   DEFAULT_TEXT_FIELD_LABEL_PLACEMENT,
   DEFAULT_TEXT_FIELD_RADIUS,
+  join,
   resolveControlColorRecipe,
   resolveTextFieldClassNames,
   resolveTextFieldContentClassNames,
@@ -174,6 +179,7 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
       emphasis = DEFAULT_TEXT_FIELD_EMPHASIS,
       intent,
       validationStatus,
+      fieldIndicator,
       radius,
       labelOffset,
       labelPlacement,
@@ -428,17 +434,16 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
 
     const renderControlLine = ({
       end: managedEnd,
-      inputType
-    }: {
-      end: typeof end;
-      inputType?: typeof restInputProps.type;
-    }) => {
+      inputType,
+      markerDescriptionId
+    }: TextFieldManagedContent) => {
       const hasEnd = hasTextFieldContent(managedEnd);
       const hasContent = hasStart || hasEnd;
       const input = (
         <HeadlessTextField.Input
           ref={mergedInputRef}
           {...restInputProps}
+          aria-describedby={join(restInputProps['aria-describedby'], markerDescriptionId)}
           type={inputType}
           placeholder={placeholder}
           className={inputClassName}
@@ -497,9 +502,14 @@ export function createTextFieldComponent<TProps extends TextFieldRuntimeProps>(
         <TextFieldManagedActions
           clearAction={clearAction}
           visibilityToggle={visibilityToggle}
+          fieldIndicator={fieldIndicator}
+          markerRelationClassName={resolvedClassNames.e11}
+          required={rootProps.required}
+          validationStatus={validationStatus}
           inputType={restInputProps.type}
           startContent={start}
           endContent={end}
+          endContentEmphasis={endContentEmphasis}
           radius={resolvedRadius}
           branch={options.structural.letter}
           controlRef={controlRef}

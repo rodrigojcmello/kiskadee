@@ -5,7 +5,8 @@ import {
   type Schema,
   type TextFieldElements
 } from '@kiskadee/core';
-import type { Fluent2MicrosoftColorResolver } from '../fluent-2-microsoft.color.ts';
+import { type Fluent2MicrosoftColorResolver, referenceColor } from '../fluent-2-microsoft.color.ts';
+import { badgeDotRelation } from './badge-dot-relation.ts';
 import {
   applyLightOutlineVariants,
   createFieldVisualRecipe,
@@ -70,15 +71,34 @@ export function createFluent2MicrosoftTextFieldSchema({
         textColor: intents(() => ({ rest, disabled: ref(disabled) }))
       });
     const labelPalette = text(foreground);
-    const messagePalette = palette({
-      textColor: intents((intent) => ({
-        rest: intent === 'neutral' ? underline : semantic(intent),
-        disabled: ref(disabledText)
-      }))
-    });
 
     const elements = (mode: Mode, colorVariant: ColorVariant = 'standard'): TextFieldElements => {
+      // Low keeps the validation message but paints the editable Outline as a neutral field.
+      const validationPaint = <T extends object>(
+        recipe: (intent: Intent) => T,
+        target: 'control' | 'message' = 'control'
+      ) => {
+        const medium = intents(recipe);
+        if (mode !== 'outline' || dark) return medium;
+        const neutral = medium.neutral.medium;
+        const editable = editableStates(neutral);
+        return {
+          neutral: { ...medium.neutral, low: neutral },
+          error: { ...medium.error, low: target === 'message' ? medium.error.medium : editable },
+          warning: {
+            ...medium.warning,
+            low: target === 'message' ? medium.warning.medium : editable
+          }
+        };
+      };
       const solidOutline = mode === 'outline' && !dark && colorVariant === 'standard';
+      // The external message sits on the host even when the Outline shell is opaque.
+      const messageInk = (intent: Intent) => {
+        if (intent === 'neutral') return underline;
+        return mode === 'outline' && theme === 'light' && vivid
+          ? c.resolve('default', 'l', referenceColor(`textField.${intent}`, 'subtle', 4))
+          : semantic(intent);
+      };
       const floating = mode === 'notched' || mode === 'inside';
       const sizes = (small: number, medium: number, large: number) =>
         floating ? { 's:md:1': medium, 's:lg:1': large } : fieldSizes(small, medium, large);
@@ -170,7 +190,7 @@ export function createFluent2MicrosoftTextFieldSchema({
         readOnly: ref(borderless ? transparent : disabledStroke)
       });
       const controlPalette = palette({
-        boxColor: intents(() => ({
+        boxColor: validationPaint(() => ({
           rest: background,
           ...(mode === 'outline'
             ? {
@@ -187,10 +207,10 @@ export function createFluent2MicrosoftTextFieldSchema({
                 readOnly: ref(solidOutline ? background : transparent)
               })
         })),
-        borderColor: intents(edge),
+        borderColor: validationPaint(edge),
         ...(mode === 'outline'
           ? {
-              borderBottomColor: intents((intent) => ({
+              borderBottomColor: validationPaint((intent) => ({
                 rest: intent === 'neutral' ? outlineBottomBorder : semantic(intent),
                 ...(intent === 'neutral'
                   ? {
@@ -206,7 +226,9 @@ export function createFluent2MicrosoftTextFieldSchema({
             }
           : {}),
         // e3 only carries Rest placeholder color; structural CSS owns its opacity.
-        textColor: intents(() => ({ rest: filledVivid ? onSurfaceForeground : placeholder }))
+        textColor: validationPaint(() => ({
+          rest: filledVivid ? onSurfaceForeground : placeholder
+        }))
       });
       return {
         e1: { name: 'root' },
@@ -270,7 +292,15 @@ export function createFluent2MicrosoftTextFieldSchema({
           name: 'message',
           typography: { 's:all': 'caption-medium' },
           scales: { marginTop: 4 },
-          palettes: messagePalette
+          palettes: palette({
+            textColor: validationPaint(
+              (intent) => ({
+                rest: messageInk(intent),
+                disabled: ref(disabledText)
+              }),
+              'message'
+            )
+          })
         },
         e8: {
           name: 'content-region',
@@ -313,13 +343,14 @@ export function createFluent2MicrosoftTextFieldSchema({
           typography,
           palettes: passivePalette
         },
+        e11: badgeDotRelation('text-field', sizes(3, 3, 3)),
         ...(!floating
           ? {
               e6: {
                 name: 'indicator',
                 scales: { boxHeight: 1 },
                 palettes: palette({
-                  boxColor: intents((intent) => ({
+                  boxColor: validationPaint((intent) => ({
                     rest: borderless
                       ? transparent
                       : intent === 'neutral'

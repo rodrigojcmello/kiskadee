@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type {
+  ClassNameByElementJSON,
   ComponentVariantModeClassNameMapJSON,
   ContentSurfaceContextMap,
   Schema
@@ -200,7 +201,12 @@ describe('shared color variant handoff', () => {
         if (component === 'select' || component === 'textField') {
           const light = key.endsWith('.light');
           const intents = component === 'select' ? ['neutral'] : ['neutral', 'error', 'warning'];
-          const levels = Object.fromEntries(intents.map((intent) => [intent, ['medium']]));
+          const levels = Object.fromEntries(
+            intents.map((intent) => [
+              intent,
+              component === 'textField' ? ['medium', 'low'] : ['medium']
+            ])
+          );
           expect(fields[component]?.alternative?.[key], key).toEqual(
             light ? { onSubtle: levels, onVivid: levels } : undefined
           );
@@ -221,9 +227,39 @@ describe('shared color variant handoff', () => {
                       expect.any(String)
                     );
                   }
+                  if (component === 'textField') {
+                    for (const slot of ['e3', 'e5', 'e6']) {
+                      expect(elements).toHaveProperty(
+                        `${slot}.c.${surface}.a.${intent}.l`,
+                        expect.any(String)
+                      );
+                    }
+                  }
                 }
               }
             }
+          }
+          continue;
+        }
+        if (component === 'badge') {
+          const accents = key.endsWith('.light')
+            ? ['neutral']
+            : ['primary', 'attention', 'novelty'];
+          for (const [slot, element] of Object.entries(
+            map as Record<string, ClassNameByElementJSON>
+          )) {
+            const { s, a } = element.c!.s!;
+            expect(element.c?.v?.a, slot).toBeUndefined();
+            if (slot !== 'e5') {
+              expect(a, slot).toEqual(s);
+              continue;
+            }
+            for (const intent of accents) {
+              expect(a?.[intent]?.h, key).toEqual(expect.any(String));
+              expect(a?.[intent]?.h, key).not.toBe(s?.[intent]?.h);
+            }
+            expect(a?.warning).toEqual(s?.warning);
+            expect(a?.positive).toEqual(s?.positive);
           }
           continue;
         }

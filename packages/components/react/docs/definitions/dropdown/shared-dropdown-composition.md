@@ -35,6 +35,7 @@ open state, anchor registry, ID pair, or mechanical context.
 - `e10`: optional leading selection indicator for checkbox or radio items.
 - `e11`: optional long-menu scroll affordance, with independent icon size and surface/foreground
   palettes.
+- `e12` adds optional spacing around one group of Badge dots inside `e8`.
 
 The surface may contain arbitrary non-interactive supporting content. Rich content that introduces
 multiple focus targets, dialog behavior, or form controls belongs to a future Popover or advanced
@@ -103,6 +104,27 @@ authored `e9.marginLeft` is applied only when the complete collection contains n
 selection track. If any Group introduces either track, every Group label uses the shared leading
 alignment context. The implementation uses CSS Grid, subgrid, SUP, and CSC; it does not measure
 content or publish runtime geometry variables.
+
+## Badge dot groups
+
+Use one `Dropdown.BadgeDotGroup` inside `Dropdown.EndText` for one or more
+dots. The group uses the Dropdown's resolved size. The inner span consumes
+the two optional e12 insets once. EndText keeps its original e8 padding
+and its place in the grid in both item layouts.
+
+```tsx
+<Dropdown.EndText>
+  <Dropdown.BadgeDotGroup>
+    <Badge.Dot intent="novelty" size="sm2" role="img" aria-label="Default" />
+  </Dropdown.BadgeDotGroup>
+</Dropdown.EndText>
+```
+
+Keep shortcuts, plain text and text Badges directly inside EndText.
+Select groups its references only when it renders dots. If Badge resources
+are unavailable, the text fallback receives no additional spacing. If the
+preset omits e12, the children render without the extra wrapper. The group
+does not change focus, row semantics, the Badge scale or spacing between dots.
 
 ## Group Boundaries And States
 

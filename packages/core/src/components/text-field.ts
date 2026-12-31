@@ -3,6 +3,7 @@
 import type { ContentSurfaceContextMap } from '../content-surface-context.ts';
 import type { RadiusMode } from '../schema.ts';
 import type { SegmentName } from '../types/colors/colors.types.ts';
+import type { BadgeRelationElementStyle } from './badge-relation.zod.ts';
 import type {
   TextFieldContentRegionElementStyleFromSchema,
   TextFieldControlElementStyleFromSchema,
@@ -34,6 +35,7 @@ import type {
  * - e8: start/end content region
  * - e9: passive icon
  * - e10: passive text
+ * - e11: field Badge.Dot spacing
  */
 export type TextFieldElementName =
   | 'e1'
@@ -45,7 +47,8 @@ export type TextFieldElementName =
   | 'e7'
   | 'e8'
   | 'e9'
-  | 'e10';
+  | 'e10'
+  | 'e11';
 export type TextFieldContentEmphasis = 'lowest' | 'medium';
 export type TextFieldVariant = 'standard' | 'floating';
 export type TextFieldStandardMode = 'outline' | 'underline' | 'borderless';
@@ -157,6 +160,7 @@ export type TextFieldElements<TSegmentName extends SegmentName = never> = {
   e8?: TextFieldContentRegionElementStyle<TSegmentName>;
   e9?: TextFieldIconElementStyle<TSegmentName>;
   e10?: TextFieldTextElementStyle<TSegmentName>;
+  e11?: BadgeRelationElementStyle;
 };
 
 export type TextFieldVariantConfig = {

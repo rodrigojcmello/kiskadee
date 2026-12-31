@@ -4,6 +4,7 @@ import { elementSeparatorContractSchema } from '../separator.contract.zod.ts';
 import type { SegmentName } from '../types/colors/colors.types.ts';
 import type { DecorationSchema } from '../types/decorations/decorations.types.ts';
 import { elementTypographyContractSchema } from '../typography.contract.zod.ts';
+import { badgeDotRelationSchema } from './badge-relation.zod.ts';
 import {
   createPalettesSchema,
   createScalesSchema,
@@ -126,7 +127,8 @@ export function createSelectElementsSchema<TSegmentName extends SegmentName = ne
           scales: createScalesSchema(['marginTop', ...padding]).required()
         })
         .strict()
-        .optional()
+        .optional(),
+      e14: badgeDotRelationSchema.optional()
     })
     .strict();
 }

@@ -16,6 +16,7 @@ import {
   cloneElement,
   createContext,
   forwardRef,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
@@ -868,6 +869,12 @@ const DropdownEndText = forwardRef<HTMLSpanElement, DropdownEndTextProps>(functi
   return <span {...props} ref={ref} className={resolvedClassName} />;
 });
 
+/** Inside EndText, compensate once for the whole group without changing the dots. */
+function DropdownBadgeDotGroup({ children }: { children: ReactNode }) {
+  const { resolved } = useDropdownVisualContext('Dropdown.BadgeDotGroup');
+  return resolved.e12 ? <span className={resolved.e12}>{children}</span> : children;
+}
+
 const DropdownGroupLabel = forwardRef<HTMLSpanElement, DropdownGroupLabelProps>(
   function DropdownGroupLabel({ className, ...props }, ref) {
     const resolvedClassName = useDropdownSlotClassName('e9', 'k-ddn-e9', className);
@@ -942,6 +949,7 @@ export const Dropdown: {
   Label: typeof DropdownLabel;
   Description: typeof DropdownDescription;
   EndText: typeof DropdownEndText;
+  BadgeDotGroup: typeof DropdownBadgeDotGroup;
   Trailing: typeof DropdownTrailing;
 } = {
   Root: withComponentResources('dropdown', DropdownRoot),
@@ -961,6 +969,7 @@ export const Dropdown: {
   Label: DropdownLabel,
   Description: DropdownDescription,
   EndText: DropdownEndText,
+  BadgeDotGroup: DropdownBadgeDotGroup,
   Trailing: DropdownTrailing
 };
 

@@ -27,6 +27,26 @@ it('accepts independent modes and rejects TextField-only topology', () => {
   ).toBeGreaterThan(0);
 });
 
+it('keeps marker spacing on e14 independent of the e12 divider', () => {
+  const e12 = { name: 'divider', separator: { 's:all': 'field' }, scales: { boxHeight: 14 } };
+  const e14 = {
+    name: 'select-badge-dot-relation',
+    scales: { paddingLeft: { 's:md:1': 3 }, paddingRight: { 's:md:1': 0 } }
+  };
+  const validate = (elements: object) =>
+    validateSelectComponentContract({
+      variants: { standard: { modes: { outline: { elements } } } }
+    });
+  expect(validate({ e12, e14 })).toEqual([]);
+  expect(validate({ e14 })).toEqual([]);
+  expect(validate({ e12: e14, e14: e12 })).toEqual(
+    expect.arrayContaining([
+      expect.stringContaining('elements.e12'),
+      expect.stringContaining('elements.e14')
+    ])
+  );
+});
+
 it('accepts mode-specific focus presentation and shared decorative dividers', () => {
   const schema = {
     options: { focusIndicator: 'outer', focusRingColorSource: 'global', showDividers: true },

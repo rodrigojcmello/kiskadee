@@ -23,6 +23,28 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
+it.each(branches)('isolates marker spacing from the end region in $mode', ({ letter, css }) => {
+  const sheet = document.createElement('style');
+  sheet.textContent = css;
+  document.head.append(sheet);
+  const region = document.createElement('span');
+  region.className = `k-txf-e8-${letter} k-txf-e8b`;
+  const marker = document.createElement('span');
+  marker.className = 'k-fmi';
+  region.append(marker);
+  document.body.append(region);
+  expect(getComputedStyle(marker).display).not.toBe('inline-grid');
+  marker.classList.add(`k-txf-e11-${letter}`);
+  for (const direction of ['ltr', 'rtl']) {
+    region.dir = direction;
+    expect(getComputedStyle(marker).paddingInlineStart).toBe('var(--k-pdl)');
+    expect(getComputedStyle(marker).paddingInlineEnd).toBe('var(--k-pdr)');
+  }
+  marker.classList.remove(`k-txf-e11-${letter}`);
+  expect(getComputedStyle(marker).paddingInlineStart).toBe('0');
+  expect(getComputedStyle(marker).paddingInlineEnd).toBe('0');
+});
+
 describe('TextField direct Button alignment', () => {
   it.each(branches)('centers multiple direct Buttons only in $mode for either stylesheet order', ({
     letter,

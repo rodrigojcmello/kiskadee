@@ -42,9 +42,9 @@ bottom line; Filled has a bottom focus line. Kiskadee retains its existing focus
 **Kiskadee extension.** The Outline examples in the Kiskadee sandbox (FL11) motivated
 using the same Rest fill for TextField and [Select](select.md#shared-recipes). The pair
 follows the [filled and unfilled convention](../../../definitions/surface-and-contour-composition.md#unfilled-and-filled-variants)
-of Button Low and Card Lowest. Both fields keep their existing `standard` structural variant,
-`outline` mode and Medium emphasis. Error and Warning retain their semantic contours,
-indicators and messages under both color variants.
+of Button Low and Card Lowest. Both fields keep their existing `standard` structural variant
+and `outline` mode. At the default Medium emphasis, Error and Warning retain their semantic
+contours, indicators and messages under both color variants.
 
 The [shared field recipe](../../../../src/presets/fluent-2-microsoft/components/field-visual-recipe.ts)
 maps the two Light treatments for Microsoft and Teams. Fluent Input Outline Medium
@@ -71,6 +71,54 @@ solid treatment for Standard and the host treatment for Alt. Focus, Pressed, Dis
 and Read-only explicitly restore each variant's Rest fill to suppress simultaneous
 Hover. Only Neutral authors terminal states. Dark and Darker keep transparent Outline
 and no Alt. Underline, Borderless and Floating recipes are unchanged.
+
+### Low validation emphasis
+
+**Kiskadee extension.** The [FL27 and FL29 studies](../../../../../../docs/definitions/form-field-indicators.md#outline-fill-and-validation-emphasis)
+separate the prominence of validation from the fill. Light Outline supports Low on
+both surfaces in Microsoft and Teams. Other modes and themes retain Medium.
+The end region hosts the [optional field dot](badge.md#form-field-dots).
+Its actual surface determines the Badge paint independently of the bottom line.
+The FL27, FL28 and FL29 studies center a 6 px dot in a 12 px slot. The
+[shared authoring helper](../../../../src/presets/fluent-2-microsoft/components/badge-dot-relation.ts)
+gives `e11` explicit 3 px insets on both sides at every supported field size.
+The end inset adds to the field's own 12 px in Medium Outline, leaving 15 px
+to the dot's nearest edge. Changing the dot diameter leaves the insets intact.
+The end region reserves the same width when the signal clears.
+
+| Editable Outline | Contour and bottom line | Message |
+| --- | --- | --- |
+| Medium Error or Warning | Validation color | Validation color |
+| Low Error or Warning | Same as Neutral for the chosen fill and interaction | Validation color |
+
+Low copies Neutral's editable `e3` and `e6` recipes, including the brand focus line.
+Focus and Pressed restore the resting fill and bottom border to suppress simultaneous
+Hover. Disabled and Read-only resolve through Neutral alone. Standard still produces
+an onSubtle interior and Alt inherits the host. This leaves the independent content
+region emphasis and the input and label colors intact.
+
+The `e5` message keeps the same [validation references](#validation-family-references)
+at both levels for a given host. On subtle surfaces Error uses `textField.error`
+Vivid +0 (Red L45, `#c50f1f`) and Warning uses `textField.warning` Vivid +0
+(Orange L24, `#f7630c`). The optional field marker has its own presentation.
+The `e6` bottom line continues to carry focus.
+
+### Light Outline validation messages on vivid hosts
+
+**Kiskadee extension.** The message sits directly on the surrounding Card in
+both Standard and Alt. The solid Standard input surface ends above the message.
+For `e5` onVivid, both Medium and Low use the same Light Subtle +4 offset as
+the external label, resolved through the respective validation family. This
+keeps a visible tint while meeting the 4.5:1 text target on both segments'
+[Primary Highest Card surfaces](card.md). Only the message foreground changes.
+
+| Intent and source | Light reference and promoted tone | Microsoft contrast | Teams contrast |
+| --- | --- | --- | --- |
+| Error, Cranberry Primary `#c50f1f` | `textField.error` Subtle +4, `r.red.v1` L8 `#ffcdc8` | 1.18:1 to 5.03:1 | 1.22:1 to 5.23:1 |
+| Warning, Kiskadee Orange `#f7630c` | `textField.warning` Subtle +4, `yr.orange.v1` L8 `#ffcfbc` | 2.29:1 to 5.06:1 | 2.38:1 to 5.26:1 |
+
+The regression test reads the Container Rest colors that Card inherits.
+On Primary Complementary Highest, both messages exceed 5.7:1 in both segments.
 
 ## Internal content and action composition (2026-10-18)
 
@@ -138,8 +186,9 @@ Each mode publishes two independent optional surface maps. contentSurfaceContext
 the shell. Light Standard Outline, Borderless, Notched and Inside produce onSubtle.
 Light Alt Outline, Dark and Darker Outline and all Underline recipes inherit.
 contentRegionSurfaceContext describes each region: Lowest inherits its consumed shell context;
-Medium produces onSubtle. Both maps cover medium field emphasis or Lowest/Medium region emphasis
-as applicable, all validation intents, both segments and Light/Dark/Darker. A Provider inside each
+Medium produces onSubtle. Shell maps cover Medium and, for Light Outline, Low.
+Region maps cover Lowest and Medium. Both cover all validation intents, both segments
+and Light/Dark/Darker. A Provider inside each
 region gives nested independent components its actual surface. Buttons retain their own intent,
 emphasis, size, states and focus behavior.
 
@@ -253,8 +302,9 @@ imported, so subsequent Material visual changes cannot silently change Fluent.
 `e1` owns states; descendants use reference states. `e2`/`e7` own labels, `e3` shell and Rest
 placeholder color, `e4` value, `e5` message, and Standard `e6` the bottom indicator.
 
-Surfaces do not acquire an invented Hover tint. Outline neutral contours retain their Rest color on Hover/Pressed/Focus; the bottom indicator carries Brand emphasis. Semantic contours
-retain their validation color. Borderless authors a transparent neutral contour with nonzero
+Outline Neutral and [Low validation](#low-validation-emphasis) contours retain their Rest
+color on Hover, Pressed and Focus. The bottom indicator carries Brand emphasis. Medium
+validation contours retain their validation color. Borderless authors a transparent neutral contour with nonzero
 width so validation can reveal the contour without changing geometry. Its indicator remains
 transparent at Rest and becomes visible on Pressed/Focus. Disabled/read-only override transient
 indicator colors; Borderless explicitly resets the indicator to transparent. These terminal
@@ -405,11 +455,12 @@ the existing structural opacity; that limitation remains unchanged. Darker remai
 
 ## Validation family references
 
-Error and warning use their own family Vivid reference with offset zero in both Light and Dark.
+Error and warning generally use their own family Vivid reference with offset zero in both Light and Dark.
 This approved consistency rule replaces warning L50 and semantic D75 overrides. Red resolves
 L45/D40; Orange resolves L24/D40. Matching Dark positions come from each asset's independent
 functional reference, not a shared fixed position. Contours, indicators and messages consume
-these references; disabled/read-only overrides and input text remain unchanged. No primitive
+these references except for [Light Outline messages on vivid hosts](#light-outline-validation-messages-on-vivid-hosts).
+Disabled and read-only overrides and input text remain unchanged. No primitive
 assets are changed. This rule does not claim that Vivid anchors guarantee text contrast.
 
 ## Shared terminal intent contract
@@ -442,8 +493,9 @@ This supersedes earlier notes deferring onVivid. Darker remains outside this cha
   Their input, placeholder and internal labels use the foreground of that actual fill;
   external labels/messages follow onVivid. Filled backgrounds remain present when disabled
   or read-only so their content palette stays paired with the surface.
-- Semantic validation continues to use each family's Vivid anchor. This change does not
-  replace the approved error/warning policy or guarantee their contrast on every vivid hue.
+- Semantic validation uses each family's Vivid anchor with the
+  [Light Outline message exception](#light-outline-validation-messages-on-vivid-hosts).
+  Contrast on arbitrary consumer-provided backgrounds remains outside the preset checks.
 - Underline uses white 75% at Rest and opaque white on Hover. Neutral floating contours
   use the contextual contour, white Hover, and primary Light `subtle +4` Focus.
 - Geometry, e6 thickness/motion, and neutral-only terminal intent ownership are unchanged.

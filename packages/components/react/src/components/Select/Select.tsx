@@ -38,15 +38,32 @@ import { useComponentClassMapResolution } from '../../shared/contexts/useCompone
 import { useControlCursorStyle } from '../../shared/contexts/useControlCursorStyle.ts';
 import { useLoadedComponentArtifact } from '../../shared/contexts/useLoadedComponentArtifact.ts';
 import { getSurfaceRegions, resolveRegionSurface } from '../../shared/contexts/useRegionSurface.ts';
+import {
+  FieldIndicator,
+  type FieldIndicatorConfig,
+  type FieldValidationStatus,
+  getOptionReferences,
+  OptionReferences,
+  type SelectOptionReferences,
+  useFieldIndicator
+} from '../../shared/fields/FieldIndicator.tsx';
 import { Dropdown } from '../Dropdown/index.ts';
 import { FamilyResolvedIcon } from '../Icon/FamilyResolvedIcon.tsx';
 import { useSelectPositioning } from './useSelectPositioning.ts';
 import './Select.structural.scss';
 
+export type { SelectOptionReferences };
+
 export type SelectProps = Omit<HeadlessSelectProps, 'children' | 'classNames'> &
   SelectPresentationOptions & {
     label?: ReactNode;
     message?: ReactNode;
+    required?: boolean;
+    validationStatus?: FieldValidationStatus;
+    /** Compare the confirmed selection with an explicit session reference, including null. */
+    fieldIndicator?: FieldIndicatorConfig<string | null>;
+    /** Optional metadata for the open list. Never preselects or commits an option. */
+    optionReferences?: SelectOptionReferences;
     mode?: SelectMode;
     /** Request neutral-alt for the preset's alternative neutral paint. */
     intent?: FieldIntentValue<'neutral'>;
@@ -68,12 +85,63 @@ type SelectMap = Partial<
 >;
 const anyArtifact = (value: unknown): value is Record<string, unknown> => value !== undefined;
 
+function renderOptions(
+  options: SelectProps['options'],
+  optionReferences: SelectOptionReferences | undefined,
+  styled: boolean
+) {
+  return options.map((option) => {
+    const references = getOptionReferences(optionReferences, option.value);
+    return (
+      <HeadlessSelect.Option
+        key={option.value}
+        value={option.value}
+        disabled={option.disabled}
+        textValue={
+          option.textValue ?? (typeof option.label === 'string' ? option.label : undefined)
+        }
+        render={
+          styled
+            ? ({ ref, children, ...itemProps }, state) => (
+                <Dropdown.Item
+                  {...itemProps}
+                  ref={ref}
+                  selected={state.selected}
+                  hovered={state.highlighted}
+                  disabled={state.disabled}
+                >
+                  <Dropdown.Label>{children}</Dropdown.Label>
+                  {references.length > 0 && (
+                    <Dropdown.EndText>
+                      <OptionReferences
+                        references={references}
+                        dotGroup={Dropdown.BadgeDotGroup}
+                        presentation={optionReferences?.presentation}
+                      />
+                    </Dropdown.EndText>
+                  )}
+                  <Dropdown.Checkmark visible={state.selected} />
+                </Dropdown.Item>
+              )
+            : undefined
+        }
+      >
+        {option.label}
+        {!styled && references.length > 0 && ` (${references.map((ref) => ref.label).join(', ')})`}
+      </HeadlessSelect.Option>
+    );
+  });
+}
+
 function SelectList({
   options,
+  optionReferences,
   size,
   radius,
   positionerClassName
-}: Pick<SelectProps, 'options' | 'size' | 'radius'> & { positionerClassName?: string }) {
+}: Pick<SelectProps, 'options' | 'optionReferences' | 'size' | 'radius'> & {
+  positionerClassName?: string;
+}) {
   const positioning = useSelectPositioning(positionerClassName);
   const context = useKiskadee();
   const artifact = useLoadedComponentArtifact({
@@ -86,35 +154,7 @@ function SelectList({
     !map.pending &&
     !map.error &&
     (!context.loadComponentArtifact || artifact.status === 'ready');
-  const optionsList = options.map((option) => (
-    <HeadlessSelect.Option
-      key={option.value}
-      value={option.value}
-      disabled={option.disabled}
-      textValue={option.textValue ?? (typeof option.label === 'string' ? option.label : undefined)}
-      {...(styled
-        ? ({
-            render: (props, state) => {
-              const { ref, children, ...itemProps } = props;
-              return (
-                <Dropdown.Item
-                  {...itemProps}
-                  ref={ref}
-                  selected={state.selected}
-                  hovered={state.highlighted}
-                  disabled={state.disabled}
-                >
-                  <Dropdown.Label>{children}</Dropdown.Label>
-                  <Dropdown.Checkmark visible={state.selected} />
-                </Dropdown.Item>
-              );
-            }
-          } satisfies Partial<React.ComponentProps<typeof HeadlessSelect.Option>>)
-        : {})}
-    >
-      {option.label}
-    </HeadlessSelect.Option>
-  ));
+  const optionsList = renderOptions(options, optionReferences, styled);
   if (artifact.error || map.error)
     return (
       <span role="alert">
@@ -167,11 +207,14 @@ function SelectList({
   );
 }
 
-type SelectControlProps = {
+type SelectControlProps = Pick<
+  SelectProps,
+  'fieldIndicator' | 'required' | 'validationStatus' | 'aria-invalid' | 'aria-describedby'
+> & {
   surfaceContext: SurfaceContext;
   colorVariant: ColorVariant;
   regions?: SurfaceRegions;
-  cls: (key: SelectElementName) => string | undefined;
+  cls: (key: SelectElementName, paintSurface?: SurfaceContext) => string | undefined;
   styled: boolean;
   elements: Partial<Record<SelectElementName, ClassNameByElementJSON>> | undefined;
   presentation: Required<SelectPresentationOptions>;
@@ -200,10 +243,22 @@ function SelectControl({
   options,
   disabled,
   placeholder,
-  messageId
+  messageId,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  fieldIndicator,
+  required,
+  validationStatus
 }: SelectControlProps) {
   const cursorStyle = useControlCursorStyle();
   const state = useSelectState();
+  const marker = useFieldIndicator({
+    fieldIndicator,
+    value: state.selectedValue,
+    disabled,
+    required,
+    validationStatus
+  });
   const { segment, theme } = useKiskadee();
   const ambient = useSurfaceContext();
   const control = {
@@ -235,8 +290,13 @@ function SelectControl({
   const interactive = joinClassNames(cn.activator, cn.interactive, cn.nativeInteraction);
   const projectedFocus = focused && (presentation.focusIndicator === 'underline' || focusVisible);
   const selectionClass = styled && state.hasSelection ? cn.selected : '';
-  const dividers = styled && sequential && presentation.showDividers && Boolean(elements?.e12);
-  const divider = dividers ? <span className={cls('e12')} aria-hidden="true" /> : null;
+  const dividers = sequential && presentation.showDividers;
+  const dividerClass =
+    styled && elements?.e12 && (dividers || (marker && showChevron))
+      ? cls('e12', controlSurface)
+      : undefined;
+  const divider =
+    dividers && dividerClass ? <span className={dividerClass} aria-hidden="true" /> : null;
   return (
     <div
       className={joinClassNames(
@@ -275,7 +335,9 @@ function SelectControl({
         ) : null}
         {divider}
         <HeadlessSelect.Trigger
-          aria-describedby={messageId}
+          aria-describedby={joinClassNames(ariaDescribedBy, marker?.descriptionId, messageId)}
+          aria-required={required}
+          aria-invalid={validationStatus === 'error' ? true : ariaInvalid}
           onFocus={(event) => {
             setFocused(true);
             setFocusVisible(event.currentTarget.matches(':focus-visible'));
@@ -312,6 +374,21 @@ function SelectControl({
                     {selected?.label ?? placeholder}
                   </SurfaceContextProvider>
                 </span>
+                {marker && (
+                  <span className={styled ? 'k-sel-x3' : undefined}>
+                    <FieldIndicator
+                      marker={marker}
+                      surfaceContext={valueSurface}
+                      relationClassName={styled && elements?.e14 ? cls('e14') : undefined}
+                    />
+                    {showChevron && dividerClass && (
+                      <span
+                        className={joinClassNames(dividerClass, !marker.status && 'k-sel-e12a')}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                )}
                 {showChevron ? (
                   <span className={cls('e6')} aria-hidden="true">
                     {styled && chevron ? <FamilyResolvedIcon name={chevron} /> : '▾'}
@@ -361,6 +438,15 @@ function SelectControl({
 export function Select({
   label,
   message,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
+  required = ariaRequired === undefined
+    ? undefined
+    : ariaRequired === true || ariaRequired === 'true',
+  validationStatus,
+  fieldIndicator,
+  optionReferences,
   mode: modeProp,
   intent = 'neutral',
   size,
@@ -420,14 +506,18 @@ export function Select({
       showDividersProp ?? modeOptions?.showDividers ?? config?.options?.showDividers ?? false
   };
   const messageId = useId();
-  const cls = (key: SelectElementName) =>
+  const cls = (key: SelectElementName, paintSurface = surfaceContext) =>
     joinClassNames(
       styled ? `k-sel-${key}` : '',
       styled
         ? resolveSchemaElementClassName(elements?.[key], {
             scale,
-            surfaceContext,
-            colorVariant,
+            surfaceContext: paintSurface,
+            // The divider's surface can publish only Standard even when the shell has Alt.
+            colorVariant:
+              key === 'e12' && colorVariant === 'alternative'
+                ? resolveFieldPaint(elements?.e12, paintSurface, intent, 'medium').colorVariant
+                : colorVariant,
             intent: 'neutral',
             emphasis: 'medium'
           })
@@ -482,6 +572,11 @@ export function Select({
         disabled={disabled}
         placeholder={placeholder}
         messageId={message != null ? messageId : undefined}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
+        fieldIndicator={fieldIndicator}
+        required={required}
+        validationStatus={validationStatus}
         previousLabel={previousLabel}
         nextLabel={nextLabel}
       />
@@ -493,24 +588,14 @@ export function Select({
       {styled ? (
         <SelectList
           options={options}
+          optionReferences={optionReferences}
           size={size}
           radius={radius}
           positionerClassName={elements?.e13 ? cls('e13') : undefined}
         />
       ) : (
         <HeadlessSelect.Content portalled width="anchor">
-          {options.map((option) => (
-            <HeadlessSelect.Option
-              key={option.value}
-              value={option.value}
-              disabled={option.disabled}
-              textValue={
-                option.textValue ?? (typeof option.label === 'string' ? option.label : undefined)
-              }
-            >
-              {option.label}
-            </HeadlessSelect.Option>
-          ))}
+          {renderOptions(options, optionReferences, false)}
         </HeadlessSelect.Content>
       )}
     </HeadlessSelect.Root>

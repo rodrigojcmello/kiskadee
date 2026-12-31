@@ -28,6 +28,44 @@ in Alt, choose `neutral-alt`, `error-alt` or `warning-alt` from the current stat
 the status separately for semantics. Disabled and read-only fields select the neutral intent,
 retaining Alt where available. The suffix changes neither validation nor emphasis.
 
+## Field indicator
+
+All TextField entries support the opt-in [field indicator](../../../../../../docs/definitions/form-field-indicators.md).
+The initial reference belongs to the form. Keep it stable when saving. Supply a
+new reference when a record is opened again.
+
+```tsx
+<TextFieldStandardOutline
+  label="Apartment"
+  defaultValue="4A"
+  fieldIndicator={{ initialValue: '4A', labels: { changed: 'Apartment changed' } }}
+/>
+<TextFieldStandardOutline
+  label="Work email"
+  value={email}
+  onValueChange={setEmail}
+  required
+  fieldIndicator={{ initialValue: originalEmail }}
+  validationStatus={invalid ? 'error' : undefined}
+  emphasis="low"
+  message={invalid ? 'Enter a valid email address.' : 'Required'}
+/>
+```
+
+The marker reads the accepted value, including clear actions and controlled
+updates. It follows the logical end content and uses that region's surface.
+Optional `e11` adds the preset's logical start and end padding around the dot.
+The `e8` region still controls the distance to the input and other accessories.
+With no `e11` recipe the dot keeps its intrinsic width. The same space is
+reserved while an enabled signal is hidden.
+Its description joins `inputProps['aria-describedby']` and the field message.
+Use `fieldIndicator={true}` to skip comparisons or omit it to remove the marker.
+With validation, specify the semantic `validationStatus` even when overriding
+visual `intent`. A successful correction reveals any remaining change or
+requiredness. Fluent Light Outline Low keeps the neutral contour and focus
+while the dot and message retain their severity. The fill still follows the
+selected color variant.
+
 ## Placeholder Color
 
 TextField separates the three textual color roles across existing schema elements:

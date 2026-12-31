@@ -4,6 +4,7 @@ import {
   validateContentSurfaceContextMap
 } from '../content-surface-context.ts';
 import type { SegmentName } from '../types/colors/colors.types.ts';
+import { badgeDotRelationSchema } from './badge-relation.zod.ts';
 import { formatZodIssue } from './tabs.zod.shared.ts';
 import {
   createTextFieldContentRegionElementStyleSchema,
@@ -36,7 +37,8 @@ function createTextFieldElementsSchema<TSegmentName extends SegmentName = never>
       e7: createTextFieldInlineLabelElementStyleSchema<TSegmentName>().optional(),
       e8: createTextFieldContentRegionElementStyleSchema<TSegmentName>().optional(),
       e9: createTextFieldIconElementStyleSchema<TSegmentName>().optional(),
-      e10: createTextFieldTextElementStyleSchema<TSegmentName>().optional()
+      e10: createTextFieldTextElementStyleSchema<TSegmentName>().optional(),
+      e11: badgeDotRelationSchema.optional()
     })
     .strict();
 }

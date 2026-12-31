@@ -29,6 +29,7 @@ provides sequential Previous/Next or loop controls.
 | Shared neutral control identity | Existing Button/TextField calibration; Card Low surface | Kiskadee extension | Explicitly selected visual adaptation, with solid Outline from 2026-10-30. |
 | Outline shell fill | Figma Dropdown `9159:2507` and `9159:2515`, official React Select/Dropdown sources | Official adapted | Opaque and clear surface references. The Light Standard/Alt mapping is a Kiskadee extension. |
 | Sequential navigation and dividers | User-approved Select refinement, 2026-09-29 | Kiskadee extension | No official Fluent sequential-control claim. |
+| Field and list markers | Kiskadee Sandbox FL11, FL18, FL20 to FL22 | Kiskadee extension | [Badge recipes](badge.md#form-field-dots) supply the optional signals and reference labels. |
 
 The approved source of contour and geometry calibration is the existing Kiskadee Fluent TextField
 and low-neutral Button, including the user's Windows 11 screenshot comparisons documented in
@@ -56,7 +57,8 @@ The native `e3` lower border in these recipes stays transparent
 during ordinary interaction. When only the shell is hovered, the translucent line
 blends with the Hover fill without a second stroke underneath. The `e7` indicator
 retains its own opaque L22 Hover recipe and brand Focus and Pressed colors.
-The independent `e12` step dividers continue to use the separator profile.
+The [shared e12 divider](#one-divider-for-the-control) uses the same treatment
+between the marker and disclosure and at the two sequential boundaries.
 
 Light onVivid Alt follows the transparent TextField interaction recipe. The value,
 chevron and sequential controls share the Outline input's `textField.neutral` Light
@@ -166,19 +168,29 @@ contrasts by at least 15:1 with black and 4.33:1 with the adjacent fill across
 both segments' Primary and Primary Complementary Highest surfaces at Rest and Hover.
 Component-colored focus, Outer and Underline keep their original presentation.
 
-Optional e12 is one decorative divider recipe instantiated at both seams between Previous,
-trigger and Next. It consumes the existing `global.separators.profiles.subtle` thickness and paint;
-its 16/24/32 extent leaves an 8px difference from the 24/32/40 control height. The dividers are
-hidden by default and only participate in sequential composition. They do not change keyboard
-order, accessible naming or selection semantics. No duplicate per-side palette is authored.
+### One divider for the control
+
+**Kiskadee extension.** Kiskadee Sandbox FL11, section 05, uses the FL15 option B
+divider between the dot and the disclosure. The same e12 recipe applies at the
+Previous/trigger and trigger/Next boundaries. Each line is 1 px wide, 14 px tall
+and centered. The 14 px extent is shared across sizes. `showDividers` controls the
+two sequential boundaries independently of the field signal.
+
+The [field separator profile](separator.md#field-divider) supplies thickness and
+paint. Select consumes the surface produced by the control. Light Standard Outline
+therefore keeps the neutral line over its solid interior even on a vivid Card.
+Transparent controls on vivid surfaces retain the light contour.
+
+FL11 shows 12 px between the dot, divider, disclosure viewport and outside
+edge. The approved field alignment adds `e14` with 3 px on each side of the
+dot in Small, Medium and Large, matching [TextField](text-field.md#low-validation-emphasis).
+The dot-to-divider distance becomes 11, 15 and 19 px. The logical gaps around
+the disclosure retain the full end inset at each size (8, 12 and 16 px).
+Open list references use [Dropdown's own spacing](dropdown.md#option-dot-spacing).
+The marker group reserves space as the signal changes. Plain Selects keep
+their original disclosure spacing. The sequential buttons retain their placement.
 
 ## Validation and open gaps
-
-The optional e12 sequential divider still consumes the ambient Separator context. On a solid
-Light/onVivid Outline surface its white-alpha line can be too weak. Core's current SelectDivider
-contract does not admit a local palette override; changing that contract is outside this refinement.
-The current Showcase controls use `showDividers={false}`, so they do not render this known gap.
-Value, placeholder, chevron and step-control foregrounds already follow the solid interior surface.
 
 Focused schema tests check mode focus policy, independently authored focus hosts, divider publication,
 all themes/segments/surface contexts, and Light Outline fill, foreground and contour relationships

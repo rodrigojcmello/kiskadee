@@ -49,7 +49,8 @@ export function resolveDropdownClassNames({
   radius: RadiusMode;
   shadow: boolean | ElementSizeValue;
 }): Record<DropdownElementNameWithItems, string> {
-  const { e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11 } = classesMap ?? {};
+  const { e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12 } = classesMap ?? {};
+  const dotSpacing = resolveDropdownElementClassName(e12, scale);
   const shadowClass = shadow
     ? resolveEffectBucketClassName(e1?.e?.h, {
         scale: typeof shadow === 'string' ? shadow : undefined
@@ -81,6 +82,7 @@ export function resolveDropdownClassNames({
     e11:
       joinClassNames(resolveDropdownElementClassName(e11, scale), classNames.e11, 'k-ddn-e11') ??
       '',
+    e12: dotSpacing ? joinClassNames(dotSpacing, classNames.e12, 'k-ddn-e12')! : '',
     items: 'k-ddn-x1'
   };
 }

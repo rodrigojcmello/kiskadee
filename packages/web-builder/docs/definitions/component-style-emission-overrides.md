@@ -62,6 +62,16 @@ Mark; it must not fill text, Dot, or contained Mark surfaces. Width and color re
 the zero-blur spread is only the Web painting mechanism and is distinct from Badge's optional
 static Shadow Effect.
 
+## Badge relation spacing
+
+Button e7, TextField e11, Select e14 and Dropdown e12 share the
+`badgeRelationEmission` policy. It emits `paddingLeft` and `paddingRight`
+as `--k-pdl` and `--k-pdr` on the relation itself. Structural styles apply
+logical padding, avoiding a second physical padding declaration. The ordinary
+scale bucket handles explicit and adaptive sizes. The nested Dropdown e12
+consumes its own tokens inside e8 so their insets add without replacing e8.
+See [Badge spacing in fields and lists](../../../../docs/definitions/form-field-indicators.md#badge-spacing-in-fields-and-lists).
+
 ## Button
 
 Current scope:
@@ -267,7 +277,7 @@ Schema element, or Button geometry change.
 
 All `standard` modes consume the same Select element policies. e3 owns the common control surface;
 e4 owns the trigger; e7 owns the bottom indicator; e8/e9 own the sequential controls; e12 owns the
-decorative divider recipe rendered at both sequential boundaries.
+decorative divider recipe shared by the marker and both sequential boundaries.
 
 | Element/property family | Policy | CSS shape | Reason |
 | --- | --- | --- | --- |
@@ -276,6 +286,7 @@ decorative divider recipe rendered at both sequential boundaries.
 | e3 `boxColor` | `mirrored` | `--k-bgc: <value>; background-color: <value>` | The surface retains its paint and exposes its own authored background to local rendering mechanics. |
 | e3 `borderColor` | `mirrored` | `--k-bdc: <value>; border-color: <value>` | The shell retains its contour and exposes its authored focus contour to outer focus painting. |
 | e4 `borderWidth`, `borderColor` | `token` | `--k-bdw: <value>; --k-bdc: <value>` | Trigger structure applies its authored contour and can paint an inner focus ring without copying global or sibling colors. |
+| e4 `paddingLeft` | `mirrored` | `--k-pdl: <value>; padding-left: <value>` | The marker uses the trigger inset and the e3 border compensation to align both sides of its divider. |
 | e7 `boxColor` | `token` | `--k-bgc: <value>` | The shared indicator layer paints the authored color and transitions it with its logical thickness. |
 | e13 `marginTop`, `padding*` | `token` | `--k-mgt`, `--k-pdt/r/b/l` | Positioning middleware consumes the resolved gap and per-side clearance; DOM spacing must not duplicate it. |
 | e12 `boxWidth`, `boxHeight` | `token` | `--k-bxw: <value>; --k-bxh: <value>` | Divider structure applies the separator profile's thickness and optional local extent as logical dimensions. |

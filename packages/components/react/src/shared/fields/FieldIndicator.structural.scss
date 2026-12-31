@@ -1,0 +1,12 @@
+/* Shared passive viewport. The field owns placement and Badge.Dot owns geometry and paint. */
+.k-fmi {
+  align-items: center;
+  display: inline-flex;
+  flex: none;
+  pointer-events: none;
+}
+
+/* Retain the same footprint while there is no signal to paint. */
+.k-fmi:not([data-field-indicator]) {
+  visibility: hidden;
+}

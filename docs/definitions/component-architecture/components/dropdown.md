@@ -13,6 +13,7 @@
 
 ## Composition
 
+- Pending revision. [Badge dot groups](../../../../packages/components/react/docs/definitions/dropdown/shared-dropdown-composition.md#badge-dot-groups) consume the optional e12 logical padding tokens once inside EndText e8. Existing text and shortcut layout stays independent.
 - [Core](../../../../packages/core/src/components/dropdown.ts) defines the surface and item anatomy. [React](../../../../packages/components/react/src/components/Dropdown/Dropdown.tsx) offers a standalone root and separately reusable visual provider, surface and rows. [Headless](../../../../packages/headless/react/src/components/dropdown/Dropdown.tsx) handles open state, trigger and dismissal. Select and Autocomplete supply their own option semantics.
 - [SEP](../../../../packages/web-builder/src/style-emission/web-build-policy.ts) mirrors panel padding and gates selected row paint. [SUP](../../../../packages/web-builder/docs/definitions/structural-utility-projections.md) reuses icon e3 and checkmark e10 width and gap utilities for empty alignment tracks. [CSC](../../schema-to-web-composition-patterns.md#canonical-example) lets e9 add its own margin when neither leading track is present. [Structural CSS](../../../../packages/components/react/src/components/Dropdown/Dropdown.structural.scss) owns placement and clipping.
 
