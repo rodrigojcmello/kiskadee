@@ -10,7 +10,8 @@
   "scripts": {
     "prepare": "husky",
     "biome": "biome check --write .",
-    "precommit": "biome check --staged --vcs-enabled=true --vcs-client-kind=git",
+    "precommit": "pnpm check:gold --staged && biome check --staged --vcs-enabled=true --vcs-client-kind=git",
+    "check:gold": "node scripts/check-component-gold.mjs",
     "test": "vitest run",
     "check:preset-colors": "vitest run packages/presets/src/presets/tonal-track-policy.test.ts",
     "commitlint": "commitlint --edit"

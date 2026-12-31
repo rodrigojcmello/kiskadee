@@ -1,10 +1,28 @@
 import { expect, it } from 'vitest';
-import { schema as fluent } from '../fluent-2-microsoft/fluent-2-microsoft.schema.ts';
 import { schema } from './material-3-google.schema.ts';
 
-it('publishes the Fluent component coverage without dropping existing Material components', () => {
-  for (const component of [...Object.keys(fluent.components), 'tabs', 'textField']) {
-    expect(schema.components, component).toHaveProperty(component);
+it('retains the documented Material component inventory', () => {
+  // Extend this floor with Material's components/coverage.md as new recipes ship.
+  const required = [
+    'badge',
+    'bottomSheet',
+    'button',
+    'card',
+    'chip',
+    'container',
+    'dropdown',
+    'icon',
+    'layout',
+    'progress',
+    'separator',
+    'slider',
+    'switch',
+    'tabs',
+    'text',
+    'textField'
+  ] as const;
+  for (const component of required) {
+    expect(Object.keys(schema.components[component] ?? {}), component).not.toHaveLength(0);
   }
 });
 

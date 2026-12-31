@@ -132,6 +132,6 @@ const components: Record<ComponentName, SurfaceAuditRow> = {
   }
 };
 
-export const componentRows = Object.values(components).sort((a, b) =>
-  a.label.localeCompare(b.label, 'en')
-);
+export const componentRows = (Object.keys(components) as ComponentName[])
+  .map((id) => ({ id, ...components[id] }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'en'));

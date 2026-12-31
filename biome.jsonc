@@ -54,9 +54,15 @@
     {
       "includes": [
         "packages/presets/src/presets/*/generated/surface-contexts.json",
+        "packages/presets/docs/design-systems/carbon-ibm/colors/generated/**",
         "packages/presets/docs/design-systems/fluent-2-microsoft/colors/generated/**",
+        "packages/presets/docs/design-systems/ios-27-apple/colors/generated/**",
+        "packages/presets/docs/design-systems/material-design-3-google/colors/generated/**",
+        "packages/presets/src/presets/carbon-ibm/colors/default/*.v*.ts",
         "packages/presets/src/presets/fluent-2-microsoft/colors/*.v*.ts",
-        "!packages/presets/src/presets/fluent-2-microsoft/colors/*.test.ts"
+        "packages/presets/src/presets/ios-27-apple/colors/*.v*.ts",
+        "packages/presets/src/presets/material-3-google/colors/default/*.v*.ts",
+        "!packages/presets/src/presets/*/colors/**/*.test.ts"
       ],
       "formatter": { "enabled": false },
       "assist": { "enabled": false }

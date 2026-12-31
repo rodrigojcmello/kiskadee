@@ -1,24 +1,15 @@
 # Code Review
 
-## Open test failures
+## Change Context
 
-All five failures also reproduced on `a1216732`. The latest focused run passed 14 of 19 tests.
+### Component audit and Gold protection
 
-| Test | Observed failure |
-| --- | --- |
-| [Carbon tonal asset integrity](packages/presets/src/presets/carbon-ibm/colors/promoted-tonal-assets.test.ts#L31) | The SHA-256 of the promoted `b.blue.v1` preset file differs from the signed manifest. |
-| [iOS 27 tonal asset integrity](packages/presets/src/presets/ios-27-apple/colors/promoted-tonal-assets.test.ts#L102) | The SHA-256 of the promoted `b.blue.v1` preset file differs from the signed manifest. |
-| [Material 3 tonal asset integrity](packages/presets/src/presets/material-3-google/colors/promoted-tonal-assets.test.ts#L102) | The SHA-256 of the promoted `b.blue.v1` preset file differs from the signed manifest. |
-| [Material 3 component coverage](packages/presets/src/presets/material-3-google/material-3-google.schema.test.ts#L7) | The coverage check expects `accordion`, which is absent from the Material 3 preset. |
-| [React structural fallback register](packages/components/react/src/shared/styles/structuralSchemaFallbackDebt.test.ts#L41) | `Button.structural.scss` contains eight `--k-bdr` fallbacks missing from the register. |
+- Request: Add Technical, Visual, Coverage and Showcase reviews with every component unreviewed.
+- Motivation: Track readiness independently from preset completeness and protect approved work.
+- Delivered: Added the read-only dashboard, artifact comparison, [approval inventory and workflow](docs/definitions/component-audit/README.md), Gold guard and independent Material regression inventory. Tabs remains unreviewed.
 
-## Reproduce from the repository root
+### Tonal asset integrity
 
-```sh
-pnpm exec vitest run \
-  packages/presets/src/presets/carbon-ibm/colors/promoted-tonal-assets.test.ts \
-  packages/presets/src/presets/ios-27-apple/colors/promoted-tonal-assets.test.ts \
-  packages/presets/src/presets/material-3-google/colors/promoted-tonal-assets.test.ts \
-  packages/presets/src/presets/material-3-google/material-3-google.schema.test.ts \
-  packages/components/react/src/shared/styles/structuralSchemaFallbackDebt.test.ts
-```
+- Request: Resolve the remaining Carbon, iOS 27 and Material 3 integrity failures.
+- Motivation: Prevent formatting changes from invalidating approved exports independently of Gold reviews.
+- Delivered: Restored 43 verified TypeScript exports and 30 promoted copies, extended [Biome protection](biome.jsonc) and [documented the rule](packages/presets/docs/definitions/testing.md#executable-logic-and-source-integrity). All 3,065 tests passed with unchanged manifests and tonal data.

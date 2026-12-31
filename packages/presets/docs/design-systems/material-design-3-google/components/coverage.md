@@ -12,16 +12,24 @@ existing Kiskadee contracts. This is preset authorship, not a new platform capab
 - Default and dynamic publish Light/Dark. Dynamic currently reuses the same authored mapping;
   the name does not imply live operating-system color extraction. Fluent's Darker mode is not
   invented for Material merely to make theme counts identical.
-- Existing Material Tabs and TextField are retained in addition to Fluent's component set.
+- KIS-110 retained the existing Material Tabs and TextField alongside the components that
+  Fluent published at the time.
 - Global typography, Material Symbols, ripple, shadow and focus geometry stay Material-owned.
 - No changes to Core schema, runtime, structural CSS or Showcase controls are needed.
 
 ## Component inventory
 
+The [Material regression test](../../../../src/presets/material-3-google/material-3-google.schema.test.ts)
+protects the following minimum inventory. Add a recipe to both lists when Material ships it.
+Component Audit reports differences between presets independently. A new Fluent recipe does
+not change Material's commitments or grant visual approval.
+
 | Component | Recipe source and adaptation |
 | --- | --- |
 | Button | [Material states and Kiskadee intent/emphasis formula](button.md) |
 | Card | [Material surface variants and Fluent context fallback](card.md) |
+| Container | Rest surfaces shared with [Card](card.md) through the Kiskadee surface split |
+| Layout | [Shared Kiskadee spacing calibration](layout.md) |
 | Switch | [Material geometry and current palette migration](switch.md) |
 | Slider | [Material slider reference and existing Kiskadee anatomy](slider.md) |
 | Badge | [Material notification badge and Fluent composition coverage](badge.md) |

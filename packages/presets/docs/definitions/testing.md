@@ -24,6 +24,13 @@ location does not make its executable behavior configuration.
 Source provenance checks (signed asset hashes, JSON/TypeScript agreement, and evidence references)
 are integrity checks, not visual snapshots. Keep them until their provenance contract changes.
 
+For Carbon, Fluent 2 Microsoft, iOS 27 and Material 3, keep the verified tonal exports and their
+promoted TypeScript copies byte-identical. The [Biome overrides](../../../../biome.jsonc) disable
+formatting and import organization for these files while keeping lint checks active. Authored
+schemas and tests retain normal formatting. For formatting drift, restore the export matching the
+existing manifest and synchronize only its promoted copies. Never replace approved hashes to
+accept a formatter rewrite.
+
 ## Visual choices
 
 Record approved dimensions, typography, colors, and their rationale in preset evidence documents.

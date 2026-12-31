@@ -47,6 +47,9 @@ map and authority boundaries; load only the sections relevant to the task.
   does not require loading every skill associated with it.
 - If an instruction blocks progress, cite the exact file and rule, distinguish its requirement from
   your interpretation, and explain what remains possible within the user's scope.
+- Before changing a component, its Showcase page or shared dependencies, check the
+  [Gold inventory](docs/definitions/component-audit/approvals.json). For an affected Gold scope,
+  follow the approval skill below and obtain explicit authorization before changing it.
 - Inspect the working-tree state before editing; preserve unrelated staged and unstaged work.
   Report what changed, what was verified, and material limitations in concise Portuguese.
 
@@ -118,6 +121,7 @@ Use these entrypoints only for the indicated concern; this is a routing index, n
 | Concern | Required entrypoint |
 | --- | --- |
 | Ownership, shared contracts, or architecture decisions | `skills/kiskadee-architecture/SKILL.md` |
+| Gold protection or component audit decisions | `skills/kiskadee-visual-approval/SKILL.md` |
 | Implementation notes, code review, or review fixes | `skills/kiskadee-code-review-markdown/SKILL.md` |
 | Official preset schema or source-derived visual decisions | `skills/kiskadee-preset-evidence/SKILL.md` |
 | Official preset color mapping, authorship, or review | `skills/kiskadee-resolve-preset-colors/SKILL.md` |

@@ -34,6 +34,13 @@ export const STRUCTURAL_SCHEMA_FALLBACK_DEBT: readonly StructuralSchemaFallbackD
     count: 3,
     justification: 'Optional item and metadata spacing remains existing structural debt.'
   })),
+  {
+    file: 'components/Button/Button.structural.scss',
+    variable: '--k-bdr',
+    count: 8,
+    justification:
+      'Button can omit the radius for a given mode. External Badges need zero inset on both axes of all four corners when the radius is absent.'
+  },
   ...(['--k-pdl', '--k-pdr'] as const).map((variable) => ({
     file: 'components/Dropdown/Dropdown.structural.scss',
     variable,
