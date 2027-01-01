@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./font-family": "./src/fontFamily.ts",
+    "./platform": "./src/platformClasses.ts",
     "./pointer-modality": "./src/pointerModality.ts"
   },
   "scripts": {},

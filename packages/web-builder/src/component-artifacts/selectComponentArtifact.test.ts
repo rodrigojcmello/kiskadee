@@ -138,6 +138,44 @@ it('lowers Select dividers through shared separator profiles and diagnoses missi
   ).toThrow('select.e12 references separator without global.separators');
 });
 
+function lowerCompactStep(scales: object) {
+  const elements = { e9: { name: 'compactStep', scales } };
+  const schema = {
+    components: { select: { variants: { standard: { modes: { outline: { elements } } } } } }
+  } as Schema;
+  return convertElementSchemaToStyleKeys(schema, DEFAULT_WEB_STYLE_EMISSION_POLICY).styleKeys.select
+    ?.standard?.outline?.e9?.scales;
+}
+
+it('publishes compact geometry only as complete width and disclosure gap pairs', () => {
+  expect(lowerCompactStep({ boxWidth: 25, marginRight: 0 })).toEqual({
+    's:all': ['boxWidth__25', 'marginRight__0']
+  });
+  expect(lowerCompactStep({ boxWidth: 25, marginRight: { 's:sm:1': 9 } })).toEqual({
+    's:sm:1': ['boxWidth__25', 'marginRight__9']
+  });
+  expect(
+    lowerCompactStep({ boxWidth: { 's:md:1': 25, 's:lg:1': 31 }, marginRight: { 's:md:1': 10 } })
+  ).toEqual({
+    's:md:1': ['boxWidth__25', 'marginRight__10']
+  });
+});
+
+it.each(['boxWidth', 'marginRight'])('omits compact sizes without a %s baseline', (property) => {
+  const scales = lowerCompactStep({
+    boxWidth: 24,
+    marginRight: 16,
+    [property]: {
+      's:sm:1': {},
+      's:md:1': { 'bp:lg:1': 22 },
+      's:lg:1': { 'bp:all': 20, 'bp:lg:1': 26 }
+    }
+  });
+  expect(Object.keys(scales ?? {})).toEqual(['s:lg:1']);
+  expect(scales?.['s:lg:1']).toContain(`${property}__20`);
+  expect(scales?.['s:lg:1']).toHaveLength(3);
+});
+
 it('publishes positioner geometry as scale keys for the consumer, without local fallback values', () => {
   const schema = {
     components: {

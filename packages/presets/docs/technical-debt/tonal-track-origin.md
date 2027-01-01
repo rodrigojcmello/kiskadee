@@ -10,7 +10,7 @@ The tonal generator and artifact writers were not run.
 
 | Preset | Opposite-track output coordinates before → after | Decision |
 | --- | ---: | --- |
-| [Fluent 2 Microsoft](presets/fluent-2-microsoft.md) | 2,420 → 932 | The Blue Dark Highest pair removed four cross-track destinations, and Neutral High Standard removed eight more. Teams Highest and several vivid interaction recipes still need an owner decision. |
+| [Fluent 2 Microsoft](presets/fluent-2-microsoft.md) | 2,420 → 928 | The Blue Dark Highest pair removed four cross-track destinations, Neutral High Standard removed eight more, and shared Select step paint removed four duplicate destinations. Teams Highest and several vivid interaction recipes still need an owner decision. |
 | [Material 3 Google](presets/material-3-google.md) | 4,930 → 903 | Corrected physical paint, matching primary anchors and fixed-tone equivalences across segments, including purple. Inverse chromatic recipes remain. |
 | [iOS 27 Apple](presets/ios-27-apple.md) | 1,244 → 360 | Migrated physical fills, contours, overlays and exact neutral tones, including L85 → D7 and L90 → D5. Several chromatic inverse fills and ink states remain. |
 | [Carbon IBM](presets/carbon-ibm.md) | 756 → 146 | Migrated physical endpoints and matching semantic/intent recipes. Some Dark inverse and interaction values lack an equivalent. |
@@ -25,6 +25,11 @@ Counts are distinct serialized destinations dependent on an opposite-track primi
 the audited standard preset schemas, including derived colors and alpha. One source tone may
 supply many destinations. A separate scan found 902 explicit Light profile references in
 Fluent Dark/Darker recipes (470/432), counted separately from primitive reads. The Dark Neutral High inside indicator now uses the Dark black cap in both segments.
+
+The [shared Select step](../design-systems/fluent-2-microsoft/components/select.md#one-divider-for-the-control)
+removed four duplicate `e9` reads of Black v1 L8 from Underline, onVivid, neutral Medium Rest
+text in Microsoft and Teams, Dark and Darker. Both actions still use this paint through `e8`.
+The policy now tracks 928 primitive reads and the same 902 profile references.
 
 ## Reproduction and scope
 

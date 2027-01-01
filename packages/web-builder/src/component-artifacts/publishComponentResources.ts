@@ -407,7 +407,8 @@ export async function publishComponentResources(
     }
     const inspection: ComponentInspectionArtifact | undefined =
       Object.keys(inspectionElements).length === 0 ? undefined : { elements: inspectionElements };
-    const sizeSupport = buildSizeSupport(component, name === 'button' ? ['e11', 'e12'] : []);
+    const excluded = name === 'button' ? ['e11', 'e12'] : name === 'select' ? ['e9'] : [];
+    const sizeSupport = buildSizeSupport(component, excluded);
     const layouts =
       name === 'button' ? buildButtonLayoutSupport(component, sizeSupport.sizes ?? []) : undefined;
     const indicator =

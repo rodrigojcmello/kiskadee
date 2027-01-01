@@ -300,6 +300,13 @@ export const DEFAULT_WEB_STYLE_EMISSION_POLICY: WebStyleEmissionPolicy = {
           paddingLeftEmission: 'mirrored'
         },
         e7: { boxColorEmission: 'token' },
+        // Both actions use e8. Only the conventional layout consumes the lateral insets.
+        e8: {
+          marginRightEmission: 'token',
+          paddingLeftEmission: 'token',
+          paddingRightEmission: 'token'
+        },
+        e9: { boxWidthEmission: 'token', marginRightEmission: 'token' },
         e12: { ...separatorThicknessEmission, boxHeightEmission: 'token' },
         e13: { marginTopEmission: 'token', paddingEmission: 'token' },
         e14: badgeRelationEmission

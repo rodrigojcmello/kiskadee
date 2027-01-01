@@ -23,6 +23,7 @@ Load additional guidance only for the matching decision:
 | Product purpose or delivery context is missing | [README.md](../../README.md) |
 | Choosing or materially changing a component, slot, variant, mode, option, profile, catalog, Effect, Provider, Headless primitive, platform mechanic, or named composition pattern | [composition-strategies.md](../../docs/definitions/composition-strategies.md) |
 | Action cursor ownership or new interactive components | [cursor-policy.md](../../docs/definitions/cursor-policy.md) |
+| Touch or cursor ergonomics, compact layouts or adaptive Web controls | [responsive-composition.md](../../packages/components/react/docs/definitions/responsive-composition.md) |
 | Bounded transition speed or animation coordination | [transition-speeds.md](../../docs/definitions/transition-speeds.md) |
 | Token classification changes | [taxonomy-rules.md](references/taxonomy-rules.md) |
 | Schema/build/runtime placement or artifact semantics change | [SCHEMA-BUILD-RUNTIME-RULES.md](../../SCHEMA-BUILD-RUNTIME-RULES.md) and [schema-artifact-decisions.md](references/schema-artifact-decisions.md) |
@@ -53,6 +54,12 @@ is the worked example. Keep the Schema approval gate for structural changes.
   repository-governance surfaces rather than implementation projects. They must preserve the
   precedence defined in `../../docs/definitions/project-governance.md`.
 - A downstream adapter may translate platform mechanics but must not re-author upstream semantics.
+- React Web components must use `useInteractionProfile()` for touch or cursor ergonomics. Extend
+  the shared `@kiskadee/runtime` resolver for new detection needs. Reject component-local profile
+  checks based on user agents, viewport width, media queries or recent pointer events.
+  Use `useIsCompactViewport()` for compact layout decisions. Keep transient
+  [pointer modality](../../packages/web-builder/docs/definitions/interaction-state-model.md#native-hover-and-pointer-modality)
+  independent of the profile. Native adapters own their platform-specific input policies.
 - Treat schema declaration as necessary but not sufficient for "component done".
 - When evaluating architecture tradeoffs, distinguish build-time tooling/runtime-in-Node from
   browser runtime. Prefer simplicity, correctness, and maintainability in build-only code even if

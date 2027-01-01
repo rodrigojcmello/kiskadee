@@ -51,6 +51,7 @@ export type {
   FontFamilyPrepare
 } from '@kiskadee/runtime/font-family';
 export { defineFontFamily } from '@kiskadee/runtime/font-family';
+export type { InteractionProfile } from '@kiskadee/runtime/platform';
 export * from './components/Accordion/index.ts';
 export type {
   AdaptiveButtonMenuActionProps,
@@ -235,7 +236,11 @@ export type {
 } from './components/RollingNumber/RollingNumber.tsx';
 export { RollingNumber } from './components/RollingNumber/RollingNumber.tsx';
 export { Rotate, type RotateProps } from './components/Rotate/index.ts';
-export type { SelectOptionReferences, SelectProps } from './components/Select/index.ts';
+export type {
+  SelectOptionReferences,
+  SelectProps,
+  SelectSequentialPresentation
+} from './components/Select/index.ts';
 export { Select } from './components/Select/index.ts';
 export type {
   SeparatorClassesMap,
@@ -403,6 +408,7 @@ export type {
   FieldIndicatorConfig,
   FieldValidationStatus
 } from './shared/fields/FieldIndicator.tsx';
+export { useInteractionProfile } from './shared/interaction/useInteractionProfile.ts';
 export type {
   MenuTreeIconNode,
   MenuTreeIconRenderer

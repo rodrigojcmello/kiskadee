@@ -32,17 +32,33 @@ it('shares a single field divider across modes without recoloring other separato
   }
 });
 
-it('paints the Light Outline bottom once over the solid control in either context', () => {
+it('keeps the rounded Light Outline edge on the shell until the indicator activates', () => {
   const { e3, e7 } = select.variants.standard.modes.outline!.elements;
   for (const segment of ['default', 'teams'] as const) {
+    const button =
+      schema.components.button!.elements!.e1!.palettes![segment]!.light!.onSubtle!.standard
+        .borderBottomColor!.neutral!.low!;
     for (const context of ['onSubtle', 'onVivid'] as const) {
-      const edge =
-        e3!.palettes![segment]!.light![context]!.standard.borderBottomColor!.neutral!.medium!;
-      const line = e7!.palettes![segment]!.light![context]!.standard.boxColor!.neutral!.medium!;
-      expect(edge.rest).toBe('#ffffff00');
-      expect(edge.hover).toBeUndefined();
-      expect(line.rest).toBe('#25252539');
-      expect(line.hover).toEqual({ ref: '#a3a3a3' });
+      for (const variant of ['standard', 'alternative'] as const) {
+        const shell = resolveColorVariantPalette(e3!.palettes![segment]!.light![context]!, variant);
+        const edge = shell.borderBottomColor!.neutral!.medium!;
+        const line = resolveColorVariantPalette(e7!.palettes![segment]!.light![context]!, variant)
+          .boxColor!.neutral!.medium!;
+        if (variant === 'alternative' && context === 'onVivid') {
+          expect(line.rest).toBe(edge.rest);
+          expect(line.hover).toEqual({ ref: edge.hover });
+        } else {
+          expect(edge.rest).toBe(button.rest);
+          expect(edge.hover).toBe(button.hover);
+          expect(edge.focus).toBe(edge.rest);
+          expect(edge.pressed).toBe(edge.rest);
+          expect(line.rest).toBe('#ffffff00');
+          expect(line.hover).toBeUndefined();
+        }
+        expect(line.focus).toEqual({ ref: shell.borderColor!.neutral!.medium!.focus });
+        expect(line.pressed).toEqual(line.focus);
+        expect(line.disabled).toEqual({ ref: edge.disabled });
+      }
     }
   }
 });
@@ -113,7 +129,7 @@ it('pairs solid Standard Outline surfaces with their own interior colors in both
             underline[external]!.palettes![segment]![theme]![context]!.standard
           );
       }
-      for (const interior of ['e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e11'] as const)
+      for (const interior of ['e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e11'] as const)
         expect(elements[interior]!.palettes![segment]![theme]!.onVivid!.standard).toEqual(
           elements[interior]!.palettes![segment]![theme]!.onSubtle!.standard
         );
@@ -161,7 +177,7 @@ it('keeps Light Outline fill, foreground and interaction ink aligned across fiel
           fieldSlots.e4!.palettes![segment]!.light![context]!,
           variant
         ).textColor!.neutral!.medium!;
-        for (const slot of ['e5', 'e6', 'e8', 'e9'] as const) {
+        for (const slot of ['e5', 'e6', 'e8'] as const) {
           const ink = resolveColorVariantPalette(
             selectSlots[slot]!.palettes![segment]!.light![context]!,
             variant
@@ -237,11 +253,9 @@ it('owns hover and individually disabled paint on sequential buttons', () => {
             elements.e5!.palettes![segment]![theme]![context]!.standard.textColor!.neutral!.medium!
               .disabled
           );
-          for (const step of ['e8', 'e9'] as const) {
-            const colors = elements[step]!.palettes![segment]![theme]![context]!.standard;
-            expect(typeof colors.boxColor!.neutral!.medium!.hover).toBe('string');
-            expect(colors.textColor!.neutral!.medium!.disabled).toEqual(contentDisabled);
-          }
+          const colors = elements.e8!.palettes![segment]![theme]![context]!.standard;
+          expect(typeof colors.boxColor!.neutral!.medium!.hover).toBe('string');
+          expect(colors.textColor!.neutral!.medium!.disabled).toEqual(contentDisabled);
         }
   }
 });
@@ -250,6 +264,10 @@ it('validates every published mode against the slot-specific Core grammar', () =
   const recipe = select;
   expect(() => validateSchemaComponentContracts({ components: { select: recipe } })).not.toThrow();
   for (const mode of Object.values(recipe.variants.standard.modes)) {
+    const { e3, e9 } = mode!.elements;
+    const sizes = Object.keys(e3!.scales!.boxHeight!).sort();
+    expect(Object.keys(e9!.scales.boxWidth).sort()).toEqual(sizes);
+    expect(Object.keys(e9!.scales.marginRight).sort()).toEqual(sizes);
     for (const key of ['e4', 'e8', 'e9'] as const) {
       expect(mode!.elements[key]!.scales).not.toHaveProperty('boxHeight');
     }

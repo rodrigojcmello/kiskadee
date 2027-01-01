@@ -345,15 +345,11 @@ describe('Fluent TextField Light onSubtle', () => {
     const outline = field.variants!.standard!.modes.outline!.elements;
     const underline = field.variants!.standard!.modes.underline!.elements;
     expect(outline.e6!.scales).toEqual(underline.e6!.scales);
-    const rest =
-      outline.e6!.palettes!.default!.light!.onSubtle!.standard.boxColor!.neutral!.medium!.rest;
+    const shell = outline.e3!.palettes!.default!.light!.onSubtle!.standard;
+    const rest = shell.borderBottomColor!.neutral!.medium!.rest;
     expect(compositeForeground(rest as string, '#fbfbfb')).toBe('#cbcbcb');
     expect(outline.e6!.scales!.boxHeight).toBe(1);
-    expect(
-      outline.e3!.palettes!.default!.light!.onSubtle!.standard.borderColor!.neutral!.medium!.rest
-    ).not.toBe(
-      outline.e6!.palettes!.default!.light!.onSubtle!.standard.boxColor!.neutral!.medium!.rest
-    );
+    expect(shell.borderColor!.neutral!.medium!.rest).not.toBe(rest);
     expect(field.options!.mode).toBe('outline');
     expect(field.variants!.standard!.options!.mode).toBe('outline');
   });
@@ -429,8 +425,9 @@ describe('Fluent Outline bottom contour', () => {
       const outline = field.variants!.standard!.modes.outline!.elements;
       const bottom = outline.e3!.palettes![segment]!.light!.onSubtle!.standard.borderBottomColor!;
       const indicator = outline.e6!.palettes![segment]!.light!.onSubtle!.standard.boxColor!;
-      expect(bottom.neutral!.medium!.rest).toBe('#ffffff00');
-      expect(indicator.neutral!.medium!.rest).toBe('#25252539');
+      expect(bottom.neutral!.medium!.rest).toBe('#25252539');
+      expect(indicator.neutral!.medium!.rest).toBe('#ffffff00');
+      expect(indicator.neutral!.medium!.hover).toBeUndefined();
       for (const intent of ['error', 'warning'] as const) {
         expect(bottom[intent]!.medium!.rest).toEqual(indicator[intent]!.medium!.rest);
       }
@@ -439,10 +436,11 @@ describe('Fluent Outline bottom contour', () => {
           expect(bottom[intent]!.medium![state]).toEqual(indicator[intent]!.medium![state]);
         }
       }
-      expect(bottom.neutral!.medium!.hover).toEqual(indicator.neutral!.medium!.hover);
-      expect(bottom.neutral!.medium!.hover).not.toEqual({ ref: bottom.neutral!.medium!.rest });
+      expect(bottom.neutral!.medium!.hover).toEqual({ ref: '#a3a3a3' });
       expect(bottom.neutral!.medium!.focus).toEqual({ ref: bottom.neutral!.medium!.rest });
-      expect(indicator.neutral!.medium!.focus).not.toEqual(indicator.neutral!.medium!.hover);
+      expect(bottom.neutral!.medium!.pressed).toEqual(bottom.neutral!.medium!.focus);
+      expect(indicator.neutral!.medium!.focus).toBeDefined();
+      expect(indicator.neutral!.medium!.pressed).toEqual(indicator.neutral!.medium!.focus);
       expect(bottom.error!.medium!.hover).toBeUndefined();
       expect(bottom.warning!.medium!.hover).toBeUndefined();
       for (const mode of ['underline', 'borderless'] as const) {
@@ -675,8 +673,16 @@ it('preserves the transparent-field hover and bottom contours across themes and 
               ? '#d7d7d7'
               : button.borderBottomColor!.neutral!.low!.hover;
         expect(fieldPaint.boxColor!.neutral!.medium!.hover).toEqual({ ref: hover });
-        expect(line.rest).toEqual(bottom);
-        expect(line.hover).toEqual({ ref: bottomHover });
+        const edge = fieldPaint.borderBottomColor!.neutral!.medium!;
+        expect(edge.rest).toEqual(bottom);
+        expect(edge.hover).toEqual({ ref: bottomHover });
+        if (theme === 'light' && context === 'onSubtle') {
+          expect(line.rest).toBe('#ffffff00');
+          expect(line.hover).toBeUndefined();
+        } else {
+          expect(line.rest).toEqual(bottom);
+          expect(line.hover).toEqual({ ref: bottomHover });
+        }
         expect(fieldPaint.boxColor!.neutral!.medium!.focus).toEqual({
           ref: fieldPaint.boxColor!.neutral!.medium!.rest
         });

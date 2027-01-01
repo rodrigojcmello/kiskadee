@@ -17,8 +17,8 @@ input, filtering, multiple selection or read-only contract in this version.
 | e5 | Confirmed value |
 | e6 | Chevron |
 | e7 | Bottom indicator |
-| e8 | Previous control |
-| e9 | Next control |
+| e8 | Shared Previous and Next button recipe |
+| e9 | Optional compact geometry for both sequential buttons |
 | e10 | Supporting message |
 | e11 | Placeholder |
 | e12 | Shared decorative divider recipe for the field marker and sequential boundaries |
@@ -46,7 +46,7 @@ styling; a declared artifact failing to load remains a diagnosable resource erro
 ## Unified control surface and focus presentation
 
 The control row (e3) owns the shared outer surface, contour, radius and total height, whether or
-not sequential navigation is present. The trigger (e4) and Previous/Next (e8/e9) remain separate
+not sequential navigation is present. The trigger (e4) and both steps (e8) remain separate
 interactive regions inside that surface. Their focus must never be inferred from focus-within on e3.
 The optional bottom indicator (e7) spans the shared control surface. Its paint scope does not change
 its activation owner: only trigger focus can expand it or activate its focus color.
@@ -73,16 +73,47 @@ the component and each mode. Resolution order is explicit public props, active m
 component options, then contract defaults. `variant`, the default `mode` and density remain component
 options. Mode options choose behavior; concrete colors and geometry stay on their owning elements.
 
+## Sequential button recipes
+
+Previous and Next share e8 typography, palette, radius, border and ordinary geometry.
+Each button resolves its own hover, focus and disabled state. A single `e8.scales.marginRight`
+defines the inward margin per action. Mirror it on the opposite action and respect the
+inline direction. The disclosure glyph retains its independent e6 dimensions.
+
+The [adaptive Web presentation](../../../components/react/docs/definitions/select.md#adaptive-sequential-actions)
+can substitute e9 compact geometry on the same two buttons. Its `boxWidth` sizes each
+action and `marginRight` reserves one gap at the logical end of the pair when the disclosure
+is shown. The preset authors both values as numbers or size maps. Keep the shared e8 visual
+treatment when substituting geometry. Without e9, use the conventional end actions.
+The presentation choice stays outside the preset options.
+
+When migrating a preset, consolidate the old e8 (Previous) and e9 (Next) recipes into e8.
+Keep one copy of mirrored inward margins. Remove the old e9, then supply the compact
+geometry if supported. The new e9 rejects typography, palette and former button scales.
+For example, an excerpt of the mode's `elements` can use a constant action width and a
+size-dependent disclosure gap.
+
+```json
+{
+  "e8": { "name": "step", "scales": { "boxWidth": 32, "marginRight": 3 } },
+  "e9": {
+    "name": "compactStep",
+    "scales": { "boxWidth": 24, "marginRight": { "s:sm:1": 12, "s:md:1": 16, "s:lg:1": 20 } }
+  }
+}
+```
+
 ## Sequential dividers
 
-`showDividers` defaults to false. When enabled, sequential composition renders e12 at both
+`showDividers` defaults to false. When enabled, conventional composition renders e12 at both
 Previous/trigger and trigger/Next boundaries. e12 is a passive, decorative slot without focus,
 interaction states or standalone Separator semantics. It references `global.separators` with the
 existing `ElementSeparator` grammar; the profile owns thickness and Rest color for every theme and
 surface context. Optional `boxHeight` defines the local extent. The slot must not author another thickness or color outside that profile.
 The optional [field marker](../../../../docs/definitions/form-field-indicators.md)
-uses this same recipe between its dot and the disclosure. That line follows
-the visibility of the marker and disclosure independently of `showDividers`.
+uses this same recipe between its dot and the disclosure. The compact pair shares that
+divider. This line requires a visible disclosure and either a visible marker or the
+revealed compact pair, independently of `showDividers`.
 All occurrences resolve against the surface produced by the control.
 Without a local extent, the Web line consumes the common control's authored nominal height.
 Presets calibrate the local extent to keep the complete line inside the control; structural CSS
@@ -108,8 +139,8 @@ padding sides, and `borderRadius` retains Rounded, Square and Pill scales.
 | e5 value | None | textColor | typography |
 | e6 chevron | boxWidth, boxHeight, marginLeft | textColor | None |
 | e7 indicator | boxHeight | boxColor | None |
-| e8 previous | boxWidth, borderWidth, borderRadius, padding*, marginRight | boxColor, textColor | typography |
-| e9 next | boxWidth, borderWidth, borderRadius, padding*, marginLeft | boxColor, textColor | typography |
+| e8 shared step | boxWidth, borderWidth, borderRadius, padding*, marginRight | boxColor, textColor | typography |
+| e9 compact step | boxWidth, marginRight (both required when present) | None | None |
 | e10 message | marginTop | textColor | typography |
 | e11 placeholder | None | textColor | typography |
 | e12 divider | boxHeight | Profile-owned | separator (required) |
@@ -120,9 +151,8 @@ This surface is the union of actual Fluent and Sandbox styling needs, not a gene
 bag. Effects and unused spacing/paint fields are not reserved for hypothetical presets. Add a field
 when a concrete composition needs it, with its consumption and validation documented.
 
-The 2026-10-02 audit removed authored `boxHeight` from e4/e8/e9 in both presets: Web emitted only a
-`--k-bxh` token there, while those controls stretch inside e3 and have no consumer for their local
-height token. e3 remains the nominal height owner. e7's height paints the resting indicator; e6's
+The trigger and both actions stretch inside e3, which owns nominal height.
+The compact geometry also leaves that height unchanged. e7's height paints the resting indicator; e6's
 height sizes the glyph; e12's height sizes the separator. Those are independent, consumed dimensions.
 The audit also removed unused e12 block margins from the accepted grammar. Generated direct padding,
 radius and typography remain supported on their actual owners; absence of a Sass variable read does

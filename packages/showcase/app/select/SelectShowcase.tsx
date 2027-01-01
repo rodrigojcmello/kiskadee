@@ -1,6 +1,6 @@
 'use client';
 import type { ComponentSize, SelectMode } from '@kiskadee/core';
-import { Select } from '@kiskadee/react-components/select';
+import { Select, type SelectProps } from '@kiskadee/react-components/select';
 import { Separator } from '@kiskadee/react-components/separator';
 import { Switch } from '@kiskadee/react-components/switch';
 import { Text } from '@kiskadee/react-components/text';
@@ -18,6 +18,45 @@ const options = [
   { value: 'engineering', label: 'Frontend engineering' },
   { value: 'research', label: 'Research and accessibility' }
 ];
+
+const emphasisOptions = [
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' }
+];
+const defaultEmphasis = 'medium';
+
+function SequentialComparison(props: Pick<SelectProps, 'showChevron' | 'showDividers'>) {
+  const profiles = useShowcaseTextProfiles();
+  const [value, setValue] = useState<string | null>(defaultEmphasis);
+  return (
+    <ShowcaseExampleCard className={styles.feedbackCard} border shadow={false}>
+      <Text as="p" profile={profiles.body}>
+        Both fields set the same emphasis. With a cursor, hover over Adaptive or tab into it to
+        reveal the arrows. The touch profile keeps both pairs at the ends.
+      </Text>
+      <div className={styles.grid}>
+        {(['always', 'adaptive'] as const).map((presentation) => (
+          <Select
+            {...props}
+            key={presentation}
+            mode="outline"
+            label={presentation === 'always' ? 'Always visible' : 'Adaptive'}
+            sequential
+            sequentialPresentation={presentation}
+            loop
+            options={emphasisOptions}
+            value={value}
+            onValueChange={setValue}
+            fieldIndicator={{ initialValue: defaultEmphasis }}
+            optionReferences={{ systemDefault: defaultEmphasis, presentation: 'dot' }}
+          />
+        ))}
+      </div>
+    </ShowcaseExampleCard>
+  );
+}
+
 export default function SelectShowcase() {
   const profiles = useShowcaseTextProfiles();
   const [showChevron, setShowChevron] = useState(true);
@@ -175,9 +214,10 @@ export default function SelectShowcase() {
         </div>
         <Text as="p" profile={profiles.body}>
           Previous and Next confirm a value without opening the list. Disabled options are skipped.
-          Loop affects these buttons only. The switches apply to every sequential example on this
-          page.
+          Loop wraps between the first and last options. Show dividers applies to arrows at the
+          ends. Grouped arrows share one divider with the change indicator.
         </Text>
+        <SequentialComparison {...sequentialPresentation} />
         <div className={styles.grid}>
           <ShowcaseExampleCard className={styles.card} border shadow={false}>
             <Select

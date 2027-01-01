@@ -130,34 +130,45 @@ The Select route scopes its example card grid to the page. The nested Layout
 inherits the grid and the 20 px row gap even when another route loads the base
 Card stylesheet later. Verify Standard after navigating Select to Button and back.
 
+Under Sequential navigation, [Select](../../app/select/SelectShowcase.tsx) compares
+Always visible and Adaptive against one controlled value. The two dropdowns mark
+Medium as the default. On the cursor profile, hover or tab into Adaptive to reveal
+the FL15 actions. On touch both keep their end actions. See the
+[presentation contract](../../../components/react/docs/definitions/select.md#adaptive-sequential-actions).
+
 ## Tabs inspection
 
 The [Tabs index](../../app/tabs/ShowcaseTabs.tsx) follows the preset recommendation.
 Each variant link opens a dedicated route with its own component entrypoint. Navigation
 uses links, while the example bars switch local panels through the public Tabs components.
-The preview and the four smaller examples share the same settings and keep independent
-selections across variant routes. The Sizes section and the sidebar both read the active
-variant's published size support in scale order. Each comparison bar fixes its own size
-and keeps an independent selection. All other applicable controls remain active for
-these bars. The file library is sample content backed by local
-illustrations. It has no persistence or external storage.
+The file library and the smaller examples keep independent selections across variant routes.
+The file library uses local illustrations and has no persistence or external storage.
 
-The sidebar offers Emphasis when the active variant's neutral trigger map publishes
-multiple Standard levels for the current surface. All five Fluent 2 Microsoft variants
-start at Medium and also support Low. Alt is available only when the current level
-has alternative paint.
+**Emphasis** and **Size** live in the file library toolbar and affect only that preview.
+Both Selects use their own density and offer the active variant's published options.
+Keep the toolbar in place across variants. Disable a control with a single option and show
+**Unavailable** when it has none. The sidebar retains the other shared settings.
 
-The file library always reserves the same toolbar for **Preview emphasis** so the
-example stays in place when switching variants. The selector is disabled when only
-one level is published or none is available. It shows the single level or
-**Unavailable**, respectively. With multiple levels, **Follow sidebar** is
-the default and displays the current sidebar value. Choosing a level overrides only
-the library. Sizes, Interaction states and the other examples continue to follow
-the sidebar. Select **Follow sidebar** again to remove the local choice, or reset all
-tab settings. The active file tab stays selected throughout.
+The dropdown marks the effective default with the Select's `systemDefault` dot reference.
+The checkmark identifies the current selection. Presets without styled references use
+Select's accessible text fallback. Choosing the marked option clears the local override.
+Both controls use that same effective default as `fieldIndicator.initialValue`. Each field
+shows its own change dot while its value differs from the default. In Fluent the field dot
+is blue and the dropdown's default dot stays purple.
+There is no extra option for inheritance. See [field indicators](../../../../docs/definitions/form-field-indicators.md).
 
-The [Interaction states preview](../../app/tabs/TabsExamples.tsx) uses the same variant,
-size, emphasis, intent and indicator settings. Its six triggers show Rest, Hover, Pressed, Focus,
+- Emphasis follows the React Tabs default of Medium when published, falling back to the
+  first supported Standard level of the neutral trigger for the current surface.
+  All five Fluent 2 Microsoft variants offer Low and Medium.
+- Size uses the component density map when present, otherwise the global map. Resolve the
+  automatic viewport band from that same map, even when the toolbar shows a different band.
+  Pass a fixed toolbar override to Core for fallback and apply the variant's size support.
+  Fluent 2 Microsoft Tabs supplies only a regular
+  Medium mapping, so Desktop and Mobile both resolve to Medium. Choosing Small changes only
+  the file library. The Sizes section keeps a separate bar for each supported size in scale order.
+
+The [Interaction states preview](../../app/tabs/TabsExamples.tsx) and the smaller examples
+use the default emphasis and density-based size. The six state triggers show Rest, Hover, Pressed, Focus,
 Selected and Disabled together. `Tabs.Tab` projects Hover, Pressed and the visible keyboard
 ring through `status`. The Focus target selector moves the ring from Focus (default)
 to the selected tab, labeled Focus + Selected. The target persists across variants.

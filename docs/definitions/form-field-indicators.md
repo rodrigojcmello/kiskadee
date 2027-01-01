@@ -146,9 +146,11 @@ highlight. Neither establishes a system default.
   [logical end](bidirectional-layout.md).
   Keep labels, values, carets, action hit areas, size and focus geometry stable.
   In the Select study the divider separates the dot from the disclosure arrow.
-  Keep the dot visible on ordinary hover. The current sequential controls remain
-  at the ends of the Select. Temporarily hiding a dot to accommodate a future
-  pair of adjacent arrows remains a separate design study.
+  Keep the dot visible on ordinary hover. In the opt-in [adaptive sequential
+  presentation](../../packages/components/react/docs/definitions/select.md#adaptive-sequential-actions),
+  the cursor profile temporarily replaces the dot with grouped navigation arrows on
+  hover or visible keyboard focus. Keep the description, value, reference and
+  disclosure position stable. The touch profile keeps actions at the ends.
 - Follow the [geometry and accessibility rules](state-indicators.md#geometry-and-accessibility).
   The decorative dot has no focus stop or independent action. Communicate required,
   invalid, changed and reference information through the host's semantics and

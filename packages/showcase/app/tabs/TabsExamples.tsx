@@ -167,12 +167,13 @@ type Settings = Pick<
   ReturnType<typeof useTabsSettings>,
   | 'controls'
   | 'activationMode'
-  | 'size'
+  | 'previewSize'
+  | 'sizeControl'
   | 'sizes'
   | 'intent'
   | 'emphasis'
   | 'previewEmphasis'
-  | 'previewControl'
+  | 'emphasisControl'
 >;
 type SelectionProps = Pick<
   TabsLineRootProps,
@@ -210,12 +211,13 @@ export function TabsExamples({
   settings: {
     controls,
     activationMode,
-    size,
+    previewSize,
+    sizeControl,
     sizes,
     intent,
     emphasis,
     previewEmphasis,
-    previewControl
+    emphasisControl
   },
   renderRoot
 }: {
@@ -247,7 +249,7 @@ export function TabsExamples({
 
     return renderRoot({
       ...selection(typeof id === 'string' ? id : `size-${id.value}`, items[0].value),
-      size: typeof id === 'string' ? size : id.value,
+      size: typeof id !== 'string' ? id.value : id === 'library' ? previewSize : undefined,
       activationMode,
       intent,
       emphasis: level,
@@ -287,16 +289,20 @@ export function TabsExamples({
     <TabsShowcasePageShell title="Tabs" activeVariant={variant} controls={controls}>
       <ShowcaseExampleCard className={s.preview} padding={false} clipContent shadow={false}>
         <Container intent="neutralComplementary" emphasis="low">
-          <Layout padding="md">
+          <Layout padding="md" display="grid" gap="md" classNames={{ e2: s.previewControls }}>
             <ShowcaseContentSelectControl
-              label="Preview emphasis"
+              label="Emphasis"
               placeholder="Unavailable"
-              size="sm"
               variant="sequential"
               loop
-              width="100%"
-              maxWidth={previewControl.disabled ? '100%' : 260}
-              {...previewControl}
+              {...emphasisControl}
+            />
+            <ShowcaseContentSelectControl
+              label="Size"
+              placeholder="Unavailable"
+              variant="sequential"
+              loop
+              {...sizeControl}
             />
           </Layout>
         </Container>
@@ -351,7 +357,6 @@ export function TabsExamples({
             {renderRoot({
               inert: true,
               value: 'selected',
-              size,
               intent,
               emphasis,
               children: (

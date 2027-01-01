@@ -53,10 +53,16 @@ nor the trigger owns the control fill.
 
 The [shared neutral lower edge](text-field.md#canonical-neutral-outlined-controls-2026-09-28)
 uses neutral Vivid at 22.4% opacity in Light Standard and onSubtle Alt.
-The native `e3` lower border in these recipes stays transparent
-during ordinary interaction. When only the shell is hovered, the translucent line
-blends with the Hover fill without a second stroke underneath. The `e7` indicator
-retains its own opaque L22 Hover recipe and brand Focus and Pressed colors.
+For both segments the native `e3` lower border paints this edge in Light Standard
+on either host and Light Alt onSubtle. The browser joins it to the side borders
+along the entire corner radius. A separate 1 px strip left a gap where the side
+border met a transparent bottom border. Hover uses the existing Black v1 L22
+(`#a3a3a3`, exact `textField.neutral`, `component.text-field`) on the same border.
+The `e7` indicator uses the transparent light cap at Rest and inherits it on Hover
+to avoid double painting. Focus and Pressed retain the brand indicator. The
+corresponding `e3` states explicitly restore its Rest edge to suppress concurrent
+Hover on that shell. The [TextField corner treatment](text-field.md#native-outline-border-with-bottom-indicator)
+uses the same recipe. This is a Kiskadee rendering adaptation.
 The [shared e12 divider](#one-divider-for-the-control) uses the same treatment
 between the marker and disclosure and at the two sequential boundaries.
 
@@ -72,7 +78,7 @@ restore the respective Outline Rest fill when Hover is also active. Only outer
 focus projects Focus on `e3`. With the default underline, the shell can stay
 hovered while the trigger's focus line is visible. Focus and Pressed on `e3`
 reset the white Hover edge to its 38% Rest opacity on vivid Alt. The transparent
-Disabled resets on `e4` and `e8` / `e9` suppress inner Focus and step Hover respectively.
+Disabled resets on `e4` and the shared `e8` suppress inner Focus and step Hover respectively.
 
 Light, Dark and Darker publish onSubtle and onVivid. Darker uses the existing Button black-surface
 contour calibration and Card low D2 surface. It retains Dark text, disabled and indicator contrast
@@ -132,11 +138,12 @@ Outline therefore keeps its native neutral border while using the lower indicato
 There is one trigger-focus presentation, without an additional outer ring. Previous and Next
 retain their own individual focus indications and never simulate trigger focus.
 
-Previous/Next hover fills and Disabled text colors are direct self-state palette values. Each endpoint
+Previous and Next share the `e8` step recipe, including typography, radius and conventional
+padding. Hover fills and Disabled text colors are direct self-state palette values. Each endpoint
 can therefore dim independently, and hovering the shared block does not activate both button fills.
 Value, placeholder and other dependent slots retain ancestor-state Disabled references for the
-global component condition. Shared shell hover and lower-indicator hover remain intentional control
-scope reactions; they do not transfer the individual buttons' state ownership.
+global component condition. The lower edge follows the shared shell's Hover state.
+The individual buttons keep their own interaction states.
 
 The e3 control owns the single shared surface, native border and whole-block indicator paint area.
 The e7 indicator is anchored to the full control bottom, overlaying the native lower border without
@@ -188,7 +195,26 @@ The dot-to-divider distance becomes 11, 15 and 19 px. The logical gaps around
 the disclosure retain the full end inset at each size (8, 12 and 16 px).
 Open list references use [Dropdown's own spacing](dropdown.md#option-dot-spacing).
 The marker group reserves space as the signal changes. Plain Selects keep
-their original disclosure spacing. The sequential buttons retain their placement.
+their original disclosure spacing. The default sequential buttons retain their placement.
+
+**Kiskadee extension.** [Adaptive sequential actions](../../../../../components/react/docs/definitions/select.md#adaptive-sequential-actions)
+implement Kiskadee Sandbox FL15, proposal B. In the cursor profile, the adjacent Previous
+and Next actions temporarily replace the field marker. They share the same e12 before
+the disclosure. In the Medium 32 px control the action centers are 24 px apart, with
+36 px from Next to the disclosure center. The touch profile retains the end actions.
+In all three modes `e9` (`compactStep`) authors only the compact action width and
+the gap from the group to the disclosure. Both actions still use `e8` for their
+typography, radius and paint. The size mappings preserve the approved FL15
+appearance independently of the height of `e3`.
+
+| Size | `e9.boxWidth` per action | `e9.marginRight` at the logical end of the pair |
+| --- | --- | --- |
+| Small | 18 px | 12 px |
+| Medium | 24 px | 16 px |
+| Large | 30 px | 20 px |
+
+Hide the group gap when the disclosure is hidden. The independent `e6` disclosure
+and `e12` divider keep their existing recipes.
 
 ## Validation and open gaps
 

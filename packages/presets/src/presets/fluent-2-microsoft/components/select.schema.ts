@@ -46,9 +46,9 @@ export function createFluent2MicrosoftSelectSchema({
     const innerDisabled =
       borderless && vivid ? r.neutral(theme === 'light' ? 16 : 35) : control.disabledText;
     const stroke = borderless || !outline ? r.transparent : control.outlineStroke;
-    const bottom = outline ? control.outlineIndicator : borderless ? r.transparent : r.underline;
-    const bottomBorder = outline ? control.outlineBottomBorder : bottom;
-    const bottomHover = outline ? control.outlineIndicatorHover : r.underlineHover;
+    const bottom = outline
+      ? control.neutralControl.bottom
+      : { rest: r.underline, hover: r.underlineHover };
     const controlScales = {
       boxHeight: sizes(24, 32, 40),
       borderRadius: { rounded: mode === 'underline' ? 0 : 4, square: 0, pill: sizes(12, 16, 20) },
@@ -79,11 +79,9 @@ export function createFluent2MicrosoftSelectSchema({
         disabled: borderless ? r.transparent : control.disabledStroke
       }),
       borderBottomColor: neutral({
-        rest: bottomBorder,
-        // Hover on the shell alone must not darken the translucent e7 line underneath the pointer.
-        ...(bottomBorder !== r.transparent
-          ? { hover: bottomHover, focus: bottomBorder, pressed: bottomBorder }
-          : {}),
+        rest: borderless ? r.transparent : bottom.rest,
+        // Suppress concurrent Hover behind the active indicator.
+        ...(!borderless ? { hover: bottom.hover, focus: bottom.rest, pressed: bottom.rest } : {}),
         disabled: borderless ? r.transparent : control.disabledStroke
       })
     });
@@ -95,19 +93,6 @@ export function createFluent2MicrosoftSelectSchema({
       paddingRight: controlScales.paddingRight,
       borderWidth: 0
     };
-    const step = (name: string) => ({
-      name,
-      typography: fieldTypography,
-      scales: innerScales,
-      palettes: r.palette({
-        boxColor: neutral({
-          rest: r.transparent,
-          hover: control.neutralControl.hoverBackground,
-          disabled: r.transparent
-        }),
-        textColor: neutral({ rest: foreground, disabled: innerDisabled })
-      })
-    });
     return {
       e1: { name: 'root' },
       e2: {
@@ -150,16 +135,30 @@ export function createFluent2MicrosoftSelectSchema({
         scales: { boxHeight: 1 },
         palettes: r.palette({
           boxColor: neutral({
-            rest: bottom,
-            ...(!borderless ? { hover: ref(bottomHover) } : {}),
+            ...control.neutralIndicators[mode],
             focus: ref(control.brand),
             pressed: ref(control.brand),
             disabled: ref(borderless ? r.transparent : control.disabledStroke)
           })
         })
       },
-      e8: step('previous'),
-      e9: step('next'),
+      e8: {
+        name: 'step',
+        typography: fieldTypography,
+        scales: innerScales,
+        palettes: r.palette({
+          boxColor: neutral({
+            rest: r.transparent,
+            hover: control.neutralControl.hoverBackground,
+            disabled: r.transparent
+          }),
+          textColor: neutral({ rest: foreground, disabled: innerDisabled })
+        })
+      },
+      e9: {
+        name: 'compactStep',
+        scales: { boxWidth: sizes(18, 24, 30), marginRight: sizes(12, 16, 20) }
+      },
       e10: {
         name: 'message',
         typography: { 's:all': 'caption-medium' },
@@ -194,7 +193,8 @@ export function createFluent2MicrosoftSelectSchema({
       for (const vivid of [false, true]) {
         const source = themed(mode, theme, vivid);
         for (const key of Object.keys(source) as (keyof SelectElements)[]) {
-          if (key === 'e1' || key === 'e12' || key === 'e13' || key === 'e14') continue;
+          if (key === 'e1' || key === 'e9' || key === 'e12' || key === 'e13' || key === 'e14')
+            continue;
           const target = result[key];
           const palette = source[key]?.palettes?.default?.[theme];
           if (!target || !palette) continue;
@@ -212,7 +212,7 @@ export function createFluent2MicrosoftSelectSchema({
         result,
         themed(mode, 'light', false, 'alternative'),
         themed(mode, 'light', true, 'alternative'),
-        ['e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e11']
+        ['e4', 'e5', 'e6', 'e7', 'e8', 'e11']
       );
     }
     result.e14 = badgeDotRelation('select', sizes(3, 3, 3));

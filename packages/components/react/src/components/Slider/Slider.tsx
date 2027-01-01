@@ -20,9 +20,10 @@ import {
   type SliderValueIndicatorRenderDetails,
   type SliderValueSummaryRenderDetails
 } from '@kiskadee/react-headless';
+import type { InteractionProfile } from '@kiskadee/runtime/platform';
 import { type CSSProperties, memo, type ReactNode, useId, useMemo, useRef, useState } from 'react';
+import { useInteractionProfile } from '../../shared/interaction/useInteractionProfile.ts';
 import { useIsCompactViewport } from '../../shared/interaction/useIsCompactViewport.ts';
-import { useIsLikelyTouch } from '../../shared/interaction/useIsLikelyTouch.ts';
 import { useIsomorphicLayoutEffect } from '../../shared/utils/useIsomorphicLayoutEffect.ts';
 import { RollingNumber } from '../RollingNumber/RollingNumber.tsx';
 import {
@@ -136,10 +137,10 @@ function applyEdgeMarks(
 
 function resolveMarkLabelPlacement(
   placement: SliderMarkLabelPlacementOption,
-  isLikelyTouch: boolean
+  profile: InteractionProfile
 ): SliderResolvedMarkLabelPlacement {
   if (placement !== 'adaptive') return placement;
-  return isLikelyTouch ? 'above' : 'below';
+  return profile === 'touch' ? 'above' : 'below';
 }
 
 function resolveEdgeLabelPlacement(
@@ -360,7 +361,7 @@ function SliderRoot(props: SliderProps) {
   } = props;
   const surfaceContext = useSurfaceContext();
   const scale = useComponentScale('slider', size, { variant, mode });
-  const isLikelyTouch = useIsLikelyTouch();
+  const profile = useInteractionProfile();
   const isCompactViewport = useIsCompactViewport();
   const generatedId = useId();
   const startThumbRef = useRef<HTMLSpanElement | null>(null);
@@ -390,7 +391,7 @@ function SliderRoot(props: SliderProps) {
   const resolvedMarkPlacement: SliderMarkPlacementOption = markPlacement ?? options.markPlacement;
   const resolvedMarkLabelPlacement = resolveMarkLabelPlacement(
     markLabelPlacement ?? options.markLabelPlacement,
-    isLikelyTouch
+    profile
   );
   const resolvedEdgeLabelPlacement = resolveEdgeLabelPlacement(
     edgeLabelPlacement ?? options.edgeLabelPlacement,

@@ -92,6 +92,27 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it('uses the interaction profile for adaptive labels and respects explicit placement', () => {
+  const view = (profile: 'touch' | 'cursor', placement: 'adaptive' | 'below' = 'adaptive') => (
+    <KiskadeeContext.Provider
+      value={{ ...createContextValue(), interactionEnvironment: { profile } }}
+    >
+      <Slider
+        aria-label="Volume"
+        marks={[{ value: 50, label: 'Half' }]}
+        edgeLabelPlacement="markLabels"
+        markLabelPlacement={placement}
+      />
+    </KiskadeeContext.Provider>
+  );
+  const { container, rerender } = render(view('touch'));
+  expect(container.querySelector('.k-sld-e16a-a')?.textContent).toBe('Half');
+  rerender(view('cursor'));
+  expect(container.querySelector('.k-sld-e16b-a')?.textContent).toBe('Half');
+  rerender(view('touch', 'below'));
+  expect(container.querySelector('.k-sld-e16b-a')?.textContent).toBe('Half');
+});
+
 describe('Slider value indicator lane', () => {
   it('uses the rendered indicator height and updates when typography grows', () => {
     const { container } = renderSlider(

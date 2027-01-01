@@ -1,5 +1,6 @@
 export type RuntimeOs = 'macos' | 'ios' | 'android' | 'windows' | 'linux' | 'unknown';
 export type RuntimeEngine = 'blink' | 'webkit' | 'gecko' | 'unknown';
+export type InteractionProfile = 'cursor' | 'touch';
 
 export type RuntimePlatformInfo = {
   os: RuntimeOs;
@@ -46,13 +47,27 @@ function includesOneOf(source: string, values: string[]): boolean {
   return values.some((value) => source.includes(value));
 }
 
-function detectRuntimeOs(navigatorLike: NavigatorLike): RuntimeOs {
+function detectRuntimeOs(navigatorLike: NavigatorLike, browser: RuntimeBrowser): RuntimeOs {
   const userAgent = navigatorLike.userAgent.toLowerCase();
-  const platform = normalizeBrand(navigatorLike.userAgentData?.platform ?? navigatorLike.platform);
-  const isTouchMac = platform.includes('mac') && navigatorLike.maxTouchPoints > 1;
+  const platformHint = normalizeBrand(navigatorLike.userAgentData?.platform);
+  const platform = platformHint || normalizeBrand(navigatorLike.platform);
 
-  if (includesOneOf(userAgent, ['android'])) return 'android';
-  if (includesOneOf(userAgent, ['iphone', 'ipad', 'ipod']) || isTouchMac) return 'ios';
+  if (platform === 'android' || userAgent.includes('android')) return 'android';
+  if (
+    platform === 'ios' ||
+    includesOneOf(platform, ['iphone', 'ipad', 'ipod']) ||
+    includesOneOf(userAgent, ['iphone', 'ipad', 'ipod', 'crios/', 'fxios/', 'edgios/'])
+  )
+    return 'ios';
+  // Desktop-mode iPad Safari can report MacIntel. Prefer explicit OS hints and
+  // desktop browser identifiers over touch capability alone.
+  if (
+    !platformHint &&
+    platform === 'macintel' &&
+    browser === 'safari' &&
+    navigatorLike.maxTouchPoints > 1
+  )
+    return 'ios';
   if (includesOneOf(platform, ['win']) || includesOneOf(userAgent, ['windows'])) return 'windows';
   if (includesOneOf(platform, ['mac']) || includesOneOf(userAgent, ['mac os x', 'macintosh'])) {
     return 'macos';
@@ -122,11 +137,21 @@ export function detectRuntimePlatform(
     };
   }
 
-  const os = detectRuntimeOs(navigatorLike);
   const browser = detectRuntimeBrowser(navigatorLike);
+  const os = detectRuntimeOs(navigatorLike, browser);
   const engine = detectRuntimeEngine(navigatorLike, os, browser);
 
   return { os, engine };
+}
+
+/** Platform preference for adaptive controls. Only an unknown OS needs a capability check. */
+export function resolveInteractionProfile(os: RuntimeOs): InteractionProfile {
+  if (os === 'ios' || os === 'android') return 'touch';
+  if (os !== 'unknown') return 'cursor';
+  return typeof window !== 'undefined' &&
+    window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+    ? 'cursor'
+    : 'touch';
 }
 
 export function resolveRuntimePlatformClasses(

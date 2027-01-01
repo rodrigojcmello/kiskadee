@@ -50,15 +50,12 @@ export function createFluent2MicrosoftTextFieldSchema({
       disabledText,
       disabledStroke,
       outlineStroke,
-      outlineBottomBorder,
       neutralControl,
-      outlineIndicator,
-      outlineIndicatorHover,
+      neutralIndicators,
       borderlessSurface,
       stroke,
       strokeHover,
       underline,
-      underlineHover,
       placeholder,
       filled
     } = createFieldVisualRecipe(c, theme, vivid);
@@ -211,13 +208,13 @@ export function createFluent2MicrosoftTextFieldSchema({
         ...(mode === 'outline'
           ? {
               borderBottomColor: validationPaint((intent) => ({
-                rest: intent === 'neutral' ? outlineBottomBorder : semantic(intent),
+                rest: intent === 'neutral' ? neutralControl.bottom.rest : semantic(intent),
                 ...(intent === 'neutral'
                   ? {
-                      hover: ref(outlineIndicatorHover),
+                      hover: ref(neutralControl.bottom.hover),
                       // Restore the base contour when focus/press overlaps hover; e6 owns emphasis.
-                      focus: ref(outlineBottomBorder),
-                      pressed: ref(outlineBottomBorder)
+                      focus: ref(neutralControl.bottom.rest),
+                      pressed: ref(neutralControl.bottom.rest)
                     }
                   : {}),
                 disabled: ref(disabledStroke),
@@ -351,16 +348,9 @@ export function createFluent2MicrosoftTextFieldSchema({
                 scales: { boxHeight: 1 },
                 palettes: palette({
                   boxColor: validationPaint((intent) => ({
-                    rest: borderless
-                      ? transparent
-                      : intent === 'neutral'
-                        ? mode === 'outline'
-                          ? outlineIndicator
-                          : underline
-                        : semantic(intent),
-                    ...(intent === 'neutral' && !borderless
-                      ? { hover: ref(mode === 'outline' ? outlineIndicatorHover : underlineHover) }
-                      : {}),
+                    ...(intent === 'neutral'
+                      ? neutralIndicators[mode]
+                      : { rest: borderless ? transparent : semantic(intent) }),
                     ...(intent === 'neutral' || borderless
                       ? { pressed: ref(semantic(intent)), focus: ref(semantic(intent)) }
                       : {}),

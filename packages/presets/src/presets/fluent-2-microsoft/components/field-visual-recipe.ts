@@ -103,10 +103,6 @@ export function createFieldVisualRecipe(
         targetDeltaE: dark ? 0.18 : 0.06
       });
   const neutralControl = createNeutralControlRecipe(c, theme, vivid);
-  const outlineIndicator = neutralControl.bottom.rest;
-  // The indicator covers the native bottom edge. Avoid compositing its translucent ink twice.
-  const outlineBottomBorder = !dark && !vivid ? transparent : outlineIndicator;
-  const outlineIndicatorHover = neutralControl.bottom.hover;
   const outlineSurface = c.resolve(
     'default',
     track,
@@ -121,6 +117,16 @@ export function createFieldVisualRecipe(
   const strokeHover = vivid ? white : neutral(dark ? 50 : 12);
   const underline = vivid ? lightCap(75) : neutral(dark ? 80 : 50);
   const underlineHover = vivid ? white : neutral(dark ? 85 : 55);
+  const neutralIndicators = {
+    // The native lower border completes the rounded corners. On Light subtle surfaces
+    // leave the indicator clear until activation so the translucent edge is painted once.
+    outline:
+      !dark && !vivid
+        ? { rest: transparent }
+        : { rest: neutralControl.bottom.rest, hover: { ref: neutralControl.bottom.hover } },
+    underline: { rest: underline, hover: { ref: underlineHover } },
+    borderless: { rest: transparent }
+  };
   const placeholder = vivid ? foreground : neutral(dark ? 75 : 40);
   const filled = dark ? borderlessSurface : neutral(2);
   return {
@@ -139,10 +145,8 @@ export function createFieldVisualRecipe(
     disabledStroke,
     outlineStroke,
     outlineSurface,
-    outlineBottomBorder,
     neutralControl,
-    outlineIndicator,
-    outlineIndicatorHover,
+    neutralIndicators,
     borderlessSurface,
     stroke,
     strokeHover,

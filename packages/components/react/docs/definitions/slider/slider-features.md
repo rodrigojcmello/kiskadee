@@ -647,9 +647,9 @@ neutral origin marker described below.
   `e16.marginTop`;
 - `markLabelPlacement="above"` places labels above the track using
   `e16.marginBottom`;
-- `markLabelPlacement="adaptive"` resolves at runtime from the shared
-  `isLikelyTouch` interaction environment. Likely-touch environments use
-  `above`; otherwise labels use `below`.
+- `markLabelPlacement="adaptive"` uses the [shared interaction profile](../responsive-composition.md#shared-interaction-profile).
+  The `touch` profile places labels above the track so a finger leaves them visible.
+  The `cursor` profile places them below at any viewport width.
 
 This option does not affect lateral edge labels (`e7`), value summaries (`e3`),
 or value indicators/tooltips (`e14`).

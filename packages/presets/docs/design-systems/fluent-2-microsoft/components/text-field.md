@@ -398,18 +398,22 @@ mappings above. No primitive asset, Button recipe, structural CSS or runtime beh
 
 ## Native Outline border with bottom indicator
 
-Outline shells with e6 use a single native border box, with e3 borderBottomColor overriding
-its bottom color. In neutral Light/onSubtle, e3 keeps the lower border transparent at Rest.
-The overlaid e6 supplies the translucent line once. Painting the same alpha twice would
-raise effective opacity to about 40%. Shells without e6 retain their
-existing outline treatment. Fluent compensates its Outline padding by the authored 1px
-border on each side, preserving control height and input alignment. The absolute e6 insets
-compensate that border to retain its outer-shell position. e6 remains visible at Rest and
-retains its existing Focus/Pressed thickness and color. Visual acceptance remains user-owned.
+**Kiskadee adaptation.** For Light Standard on both surfaces and Light Alt onSubtle,
+the native `e3.borderBottomColor` paints the entire lower edge at Rest and on Hover.
+This joins the side and bottom strokes along the radius. A 1 px overlay alone could
+not reach the diagonal end of each side stroke. The overlaid `e6` therefore uses the
+transparent light cap at Rest with no Hover delta. This keeps the neutral ink at
+22.4% opacity in a single pass. Low validation follows the neutral recipe. Medium
+validation keeps its own semantic edges. The [Select](select.md#shared-recipes) uses
+the same geometry with `e7`.
+
+Padding still compensates for the 1 px border on each side. The absolute `e6` insets
+keep the Focus and Pressed indicator against the outer edge as it grows inward to 2 px.
+Shells without `e6`, vivid Alt and Dark/Darker retain their existing treatment.
 
 ## Outline hover contrast
 
-Approved Kiskadee adaptation: Outline neutral e6 and native bottom border use Black v1 L22
+The neutral Light Outline's native bottom border uses Black v1 L22
 (`#a3a3a3`) on Hover via the exact `textField.neutral` locator with
 `component.text-field` evidence. The approved existing tonal asset is unchanged. Thickness
 remains 1px on Hover. Error/warning do not acquire neutral hover paint. Disabled/read-only
@@ -529,8 +533,8 @@ Alt, the actual host contributes to the edge.
   (`component.text-field`). Dark field recipes retain D80/D90 for Rest/Hover.
   TextField onVivid retains physical white at 38%/100% in Light and 85%/100% in Dark.
   Button's separate onVivid overrides remain unchanged.
-- In Light/onSubtle, TextField Outline Focus/Pressed reset the hover fill to each
-  variant's Rest and the native lower edge to transparent. This suppresses concurrent Hover and leaves e6
+- In Light/onSubtle, TextField Outline Focus/Pressed reset the Hover fill and native
+  lower edge to each variant's Rest. This suppresses concurrent Hover and leaves e6
   to paint the brand indicator.
 - Button retains its activation/focus policy and terminal states. Pending visibility is
   calculated from the new bottom Rest color. Other Button intents/emphases are unchanged.

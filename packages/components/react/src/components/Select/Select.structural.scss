@@ -79,11 +79,40 @@
 .k-sel-e3c.k-sel-e3d.-a.-f.-k:not(.-d) { outline-color: var(--k-bdc); }
 
 /*
- * element previous / e8 and next / e9
- * The shell owns height; each button keeps its own native interaction and keyboard ring.
+ * element step / e8
+ * Isolate the optional inward margin from the compact group's disclosure gap.
  */
-.k-sel-e8, .k-sel-e9 { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; box-sizing: border-box; min-block-size: 0; font-family: inherit; }
-.k-sel-e8:focus-visible, .k-sel-e9:focus-visible { outline: calc(var(--k-focus-width) * 1px) solid var(--k-focus-color); outline-offset: calc(var(--k-focus-offset) * 1px); }
+:where(.k-sel-e8) { --k-mgr: initial; --k-pdl: initial; --k-pdr: initial; }
+
+/*
+ * element step / e8
+ * Both actions stretch within the shell and center their own glyph.
+ */
+.k-sel-e8 { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; box-sizing: border-box; min-block-size: 0; font-family: inherit; }
+
+/*
+ * element step / e8
+ * Only steps at the ends use the conventional horizontal insets.
+ */
+.k-sel-x1 > .k-sel-e8 { padding-inline-start: var(--k-pdl); padding-inline-end: var(--k-pdr); }
+
+/*
+ * element step / e8
+ * Previous places its inward margin at the logical end.
+ */
+.k-sel-e8[data-direction='previous'] { margin-inline-end: var(--k-mgr); }
+
+/*
+ * element step / e8
+ * Next mirrors the same spacing toward the previous action or trigger.
+ */
+.k-sel-e8[data-direction='next'] { margin-inline-start: var(--k-mgr); }
+
+/*
+ * element step / e8
+ * The action with keyboard focus owns its ring independently of the trigger.
+ */
+.k-sel-e8:focus-visible { outline: calc(var(--k-focus-width) * 1px) solid var(--k-focus-color); outline-offset: calc(var(--k-focus-offset) * 1px); }
 
 /*
  * element divider / e12
@@ -134,16 +163,109 @@
 .k-sel-e12a { visibility: hidden; }
 
 /*
- * element previous / e8 and next / e9
+ * element step / e8
  * Their glyph viewport follows authored typography without intrinsic SVG dimensions.
  */
-.k-sel-e8 > .k-gly, .k-sel-e9 > .k-gly { inline-size: 1em; block-size: 1em; }
+.k-sel-e8 > .k-gly { inline-size: 1em; block-size: 1em; }
 
 /*
  * element chevron / e6
  * Fills the schema-owned disclosure slot.
  */
 .k-sel-e6 > .k-gly { inline-size: 100%; block-size: 100%; }
+
+/*
+ * extra element for e3 / x1a
+ * Share the middle track between the trigger's marker and the two independent actions.
+ */
+.k-sel-x1a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+
+  /*
+   * element trigger / e4
+   * Keep the full control as the popup anchor, including the action track at rest.
+   */
+  > .k-sel-e4 {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  /*
+   * extra element for e4 / x3
+   * Align the marker and shared divider to the disclosure across both presentations.
+   */
+  .k-sel-x3 { grid-column: 2; justify-self: end; }
+
+  /*
+   * element chevron / e6
+   * Reserve the disclosure at the logical end even when there is no marker.
+   */
+  .k-sel-e6 { grid-column: 3; margin-inline: 0; }
+
+  /*
+   * element compact step / e9
+   * Reserve the group gap only when the disclosure is present.
+   */
+  &:has(.k-sel-e6) > .k-sel-e9 { margin-inline-end: var(--k-mgr); }
+
+  /*
+   * element compact step / e9
+   * Keep steps keyboard reachable and reveal them before focus can land invisibly.
+   */
+  &:is(:hover:where(:not(:root[data-k-input='touch'] *)), :has(:focus-visible)):has(.k-sel-e9 > :enabled) {
+    /*
+     * element compact step / e9
+     * Share one reveal boundary so moving between actions keeps both available.
+     */
+    > .k-sel-e9 { opacity: 1; pointer-events: auto; }
+
+    /*
+     * extra element for e4 / x3
+     * Keep the accessible description mounted while the actions replace the dot.
+     */
+    .k-sel-x3 { display: inline-flex; }
+
+    /*
+     * element Badge dot relation / e14
+     * Hide only the visual marker while preserving its track.
+     */
+    .k-sel-x3 > .k-fmi { visibility: hidden; }
+
+    /*
+     * element divider / e12
+     * Separate the visible pair from the disclosure even on an unchanged field.
+     */
+    .k-sel-x3 > .k-sel-e12 { visibility: visible; }
+  }
+}
+
+/*
+ * element compact step / e9
+ * Overlay the marker track without nesting interactive elements inside the trigger.
+ */
+.k-sel-e9 {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  justify-self: end;
+  display: flex;
+  align-items: stretch;
+  opacity: 0;
+  pointer-events: none;
+
+  /*
+   * element step / e8
+   * The group's authored flex basis replaces the conventional width. Clear native button insets.
+   */
+  > .k-sel-e8 {
+    flex-basis: var(--k-bxw);
+    min-inline-size: 0;
+    padding-inline: 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   /*
@@ -154,13 +276,13 @@
 }
 
 /*
- * element trigger / e4 + sequential controls / e8 and e9
+ * element trigger / e4 + shared step / e8
  * Each native action consumes its own contextual cursor, independently of the shell.
  */
-.k-sel-e4, .k-sel-e8, .k-sel-e9 { cursor: var(--k-cc); }
+.k-sel-e4, .k-sel-e8 { cursor: var(--k-cc); }
 
 /*
- * element trigger / e4 + sequential controls / e8 and e9
+ * element trigger / e4 + shared step / e8
  * Unavailable native actions override the interactive cursor preference.
  */
-.k-sel-e4:disabled, .k-sel-e8:disabled, .k-sel-e9:disabled { cursor: not-allowed; }
+.k-sel-e4:disabled, .k-sel-e8:disabled { cursor: not-allowed; }

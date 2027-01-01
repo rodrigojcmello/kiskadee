@@ -16,6 +16,7 @@ export {
 } from './fontFamily';
 export type {
   ApplyRuntimePlatformClassesOptions,
+  InteractionProfile,
   RuntimeEngine,
   RuntimeOs,
   RuntimePlatformInfo
@@ -24,6 +25,7 @@ export {
   applyRuntimePlatformClasses,
   clearRuntimePlatformClasses,
   detectRuntimePlatform,
+  resolveInteractionProfile,
   resolveRuntimePlatformClasses
 } from './platformClasses';
 

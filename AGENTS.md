@@ -149,6 +149,9 @@ from the project-governance definition.
   Kiskadee extension.
 - In `packages/web-builder`, inspect package scripts before changing pipeline behavior.
 - In `packages/components/react`, preserve public exports and Sass build expectations.
+- In React Web, use `useInteractionProfile()` for touch or cursor ergonomics. Keep detection in
+  `@kiskadee/runtime` and never infer the profile inside a component or Showcase example.
+  See [responsive composition](packages/components/react/docs/definitions/responsive-composition.md).
 - In `packages/headless/react`, keep behavior accessible and headless; avoid styling concerns.
 - In `packages/showcase`, preserve Next.js app conventions and treat it as a consumer/demo app.
 

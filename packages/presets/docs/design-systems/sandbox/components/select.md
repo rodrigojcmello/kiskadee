@@ -16,6 +16,19 @@ within the shared row padding. Content can grow naturally without a fixed inner 
 lane margins. Rounded is now the Sandbox global default; explicit radius options remain available.
 Selection and list-opening behavior remain owned by Headless, independently of this visual recipe.
 
+## Sequential action geometry
+
+**Kiskadee extension.** All modes share one `e8` step recipe for Previous and Next.
+Each action keeps its own hover, disabled and focus state. The `marginRight` scale of
+`e8` supplies 3 px on the side facing the other action in either layout. The mirrored
+insets leave 6 px between adjacent buttons in the grouped layout.
+
+For [adaptive sequential actions](../../../../../components/react/docs/definitions/select.md#adaptive-sequential-actions),
+`e9` (`compactStep`) supplies only the per-action width (24/32/40 px) and the
+logical group-end gap before the disclosure (16/20/24 px). These scales preserve
+Sandbox geometry in Small, Medium and Large independently of the Fluent preset.
+Hiding the disclosure also removes the group-end gap.
+
 ## Surface and focus decisions (2026-09-29)
 
 | Mode | Rest surface and contour | Real trigger-focus presentation | Color source |
@@ -38,7 +51,7 @@ approved Kiskadee calibration, not a source-derived Fluent value. The Light trac
 themes because the actual painted control retains its pale fill in both contexts. Underline uses
 the same darker blue for its ordinary Focus palette delta and the existing gray for Disabled.
 
-Underline and Borderless move the existing pale trigger fill onto e3; e4/e8/e9 are transparent in
+Underline and Borderless move the existing pale trigger fill onto e3; e4 and e8 are transparent in
 Rest. This removes stacked near-white backgrounds and produces one block without changing size,
 radius or text identity. Borderless has no outer or trigger Rest border or visible Rest indicator.
 Outline preserves

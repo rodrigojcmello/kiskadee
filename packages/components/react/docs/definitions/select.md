@@ -2,7 +2,7 @@
 
 Import `Select` and `SelectProps` from `@kiskadee/react-components/select`.
 The component accepts Headless selection/open props plus `label`, `message`, `mode`, `intent`, `size`,
-`radius`, `surfaceContext` and `sequential`. `previousLabel`/`nextLabel` localize the sequential
+`radius`, `surfaceContext`, `sequential` and `sequentialPresentation`. `previousLabel`/`nextLabel` localize the sequential
 controls. Options accept React labels and optional `textValue` for textual navigation.
 
 ## Visual anatomy
@@ -18,7 +18,8 @@ annotations; they do not introduce additional borders, interaction states or Sch
 [Scalable SVG source](select/select-control-anatomy.svg).
 
 The root e1 contains the label, common control surface and supporting message. e3 owns the surface
-shared by the three interactive regions; e4 opens the list, while e8/e9 confirm adjacent values.
+shared by the three interactive regions. The e4 trigger opens the list. Previous and Next are
+independent buttons that share e8. The compact group uses e9 geometry.
 The bottom indicator e7 spans e3 even though only trigger focus can activate its focus presentation.
 e12 supplies the two sequential dividers and the optional field-marker divider. e11 replaces e5
 when no value is selected; they are alternative contents of the same trigger lane.
@@ -57,9 +58,10 @@ Keep three questions separate: what the Schema accepts, what the Web composition
 what a particular preset actually authors. The [Core slot-specific style grammar](../../../../core/docs/definitions/select.md#slot-specific-style-grammar)
 lists the supported fields for each element; e1-e11 no longer share a generic attribute bag.
 
-The common surface e3 owns nominal height. Trigger and lateral controls stretch inside it rather
-than consuming individual height tokens. Direct generated CSS applies their authored padding,
-radius and typography; these do not require a custom-property read in structural Sass.
+The common surface e3 owns nominal height. Trigger and lateral controls stretch inside it.
+Direct generated CSS applies the step's vertical padding, radius and typography. The
+[Select emission policy](../../../../web-builder/docs/definitions/component-style-emission-overrides.md#select)
+exposes its horizontal insets and inward margin to structural CSS.
 e12 references a separator profile for thickness/color and accepts only a local `boxHeight` scale.
 For concrete authorship, inspect the
 [Fluent recipe](../../../../presets/src/presets/fluent-2-microsoft/components/select.schema.ts)
@@ -96,7 +98,7 @@ When Select is styled but Dropdown is absent, the list remains headless. Load er
 with retry instead of being interpreted as absence.
 
 The outer control e3 owns the common surface, contour, radius and minimum height. The x1 lane
-contains trigger e4 and optional Previous/Next e8/e9. The x2 paint layer clips e7 at the outer
+contains trigger e4 and optional Previous/Next actions sharing e8. The x2 paint layer clips e7 at the outer
 border edge, across all three lanes, without clipping the control's external keyboard indicators.
 Only actual trigger focus projects Focus on this paint host. Laterals keep separate native rings.
 Missing e7 is supported without synthesizing a recipe. No preset name is consulted.
@@ -117,14 +119,56 @@ Actual trigger focus is tracked only for presentation; selection and candidate s
 
 `showChevron` defaults to true and controls only the disclosure glyph (e6). It is independent of
 `sequential` and `loop`, applies with or without a preset, and does not disable trigger opening,
-keyboard interaction or accessible naming. `showDividers` defaults to false and renders the
-authored e12 twice, as aria-hidden decorations between sequential controls. Without e12 or a
-visual recipe no replacement is rendered. The Showcase switches affect all sequential examples.
+keyboard interaction or accessible naming. `showDividers` defaults to false. When enabled,
+the layout with actions at the ends renders the authored e12 twice, as aria-hidden decorations
+between controls. Without e12 or a visual recipe no replacement is rendered.
 
 The nullable selection and explicit none-option migration are documented in the
 [Headless contract](../../../../headless/react/docs/definitions/select-selection-and-candidates.md).
 The legacy Showcase control used by header/sidebar retains its string-only adapter and ignores
 nullable clearing requests; s-content uses this public component without a legacy fallback.
+
+## Adaptive sequential actions
+
+```tsx
+<Select label="Emphasis" options={levels} sequential loop sequentialPresentation="adaptive" />
+```
+
+`sequentialPresentation` is a React presentation option. It only applies with `sequential`.
+`loop` independently controls wrapping. Both presentations use the same Headless buttons,
+labels, disabled rules, selection and listbox interactions.
+
+| Presentation | Cursor profile | Touch profile |
+| --- | --- | --- |
+| `always` (default) | Previous, trigger, Next | Previous, trigger, Next |
+| `adaptive` | Trigger followed by the grouped actions | Previous, trigger, Next |
+
+The [shared interaction profile](responsive-composition.md#shared-interaction-profile)
+selects the layout. Unstyled controls, missing navigation glyphs or missing compact geometry
+for the requested size retain the end actions.
+Changing viewport width or the last input device does not change the profile.
+
+In the cursor layout the trigger spans the control. The group containing both buttons is a sibling
+of the trigger. Hover anywhere in the lane or visible keyboard focus on any of the three
+controls reveals the available navigation pair. The buttons remain in keyboard order at rest,
+with no hidden pointer targets. If neither action is enabled, the pair stays hidden.
+The indicator's accessible description stays associated with the trigger while the arrows
+temporarily occupy the marker's space. The original marker returns on exit.
+
+The x1 grid shares its middle track with the trigger via subgrid. The e9 group reserves the
+authored `boxWidth` for each action and applies `marginRight` once at the logical end of the
+pair when the disclosure is present. The value and disclosure keep their positions.
+Both layouts use the same e8 state palette, typography, radius and mirrored inward margin.
+The conventional layout uses e8 width and horizontal padding. Compact flex sizing uses the
+e9 width instead. The control height never sets either compact measurement.
+When the pair or marker is visible, the same e12 separates it from the disclosure, independently
+of `showDividers`. Hiding the disclosure removes this divider and leaves both actions available.
+See [FL15 and the Fluent measurements](../../../../presets/docs/design-systems/fluent-2-microsoft/components/select.md#one-divider-for-the-control).
+
+When migrating [existing Select recipes](../../../../core/docs/definitions/select.md#sequential-button-recipes),
+regenerate the Web artifacts together with the preset. The React props keep their names.
+`classNames.e8` now applies to both buttons and `classNames.e9` targets the optional compact
+group. Target a single action through its `data-direction` attribute (`previous` or `next`).
 
 ## Field indicator and option references
 
@@ -152,13 +196,13 @@ Set `required`, `validationStatus` and `message` independently of the marker.
 The combobox exposes requiredness, invalidity for errors and associated
 descriptions. The application decides whether a submission is allowed.
 The field reserves its logical end before the chevron. The optional e12
-divider appears there only with a visible signal and disclosure. The trigger
+divider appears there with a visible signal or grouped actions and the disclosure. The trigger
 mirrors its inset as a spacing token. The marker divider uses the full inset,
 including the outer control border, on each side. This replaces the ordinary
 chevron margin only when the divider lane is available. The same e12 class
 paints all three dividers against the surface produced by the control.
 An Alt shell keeps its own paint when that surface provides only Standard
-for the divider. Previous and Next keep their existing placement and behavior.
+for the divider. The marker never changes the sequential presentation.
 
 List references match option keys. Omit either reference when unknown.
 Both presentations use Badge. The default `text` presentation displays the reference

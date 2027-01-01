@@ -276,8 +276,8 @@ Schema element, or Button geometry change.
 ## Select
 
 All `standard` modes consume the same Select element policies. e3 owns the common control surface;
-e4 owns the trigger; e7 owns the bottom indicator; e8/e9 own the sequential controls; e12 owns the
-decorative divider recipe shared by the marker and both sequential boundaries.
+e4 owns the trigger, e7 the bottom indicator, e8 both sequential buttons and e9 the optional
+compact geometry. The marker and sequential controls share the e12 decorative divider.
 
 | Element/property family | Policy | CSS shape | Reason |
 | --- | --- | --- | --- |
@@ -288,10 +288,19 @@ decorative divider recipe shared by the marker and both sequential boundaries.
 | e4 `borderWidth`, `borderColor` | `token` | `--k-bdw: <value>; --k-bdc: <value>` | Trigger structure applies its authored contour and can paint an inner focus ring without copying global or sibling colors. |
 | e4 `paddingLeft` | `mirrored` | `--k-pdl: <value>; padding-left: <value>` | The marker uses the trigger inset and the e3 border compensation to align both sides of its divider. |
 | e7 `boxColor` | `token` | `--k-bgc: <value>` | The shared indicator layer paints the authored color and transitions it with its logical thickness. |
+| e8 `paddingLeft`, `paddingRight` | `token` | `--k-pdl`, `--k-pdr` | Only the end actions consume the conventional horizontal insets. |
+| e8 `marginRight` | `token` | `--k-mgr` | Apply the inward margin on opposite logical sides of the two actions. |
+| e9 `boxWidth`, `marginRight` | `token` | `--k-bxw`, `--k-mgr` | The group provides the flex basis for each button and reserves a single gap before the disclosure. |
 | e13 `marginTop`, `padding*` | `token` | `--k-mgt`, `--k-pdt/r/b/l` | Positioning middleware consumes the resolved gap and per-side clearance; DOM spacing must not duplicate it. |
 | e12 `boxWidth`, `boxHeight` | `token` | `--k-bxw: <value>; --k-bxh: <value>` | Divider structure applies the separator profile's thickness and optional local extent as logical dimensions. |
 
-e4/e8/e9 have no local height scale or height emission override: they stretch within e3.
+The actions stretch inside e3. Each e8 isolates its optional margin from the e9 group's
+margin. Neither compact measurement is derived from control height. Compact geometry uses
+only sizes where both values have a finite numeric baseline. A constant can pair with
+a size map. For recipes without density, a breakpoint map must supply `bp:all` before
+additional breakpoints can override it. An incomplete pair leaves the end actions in place.
+The optional e9 never adds supported sizes to the base mode. The adaptive class requires coverage of
+every effective density to keep the interaction layout stable across breakpoints.
 
 e12 separator references use the existing separator expansion pipeline and ordinary scale/palette
 buckets. The line's color retains the default direct emission. There is no copied Separator

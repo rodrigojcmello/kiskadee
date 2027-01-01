@@ -15,6 +15,9 @@ import TabsLayout from './layout';
 import Line from './line/page';
 import Segmented from './segmented/page';
 
+vi.mock('@/app/ShowcaseDensityContext', () => ({
+  useShowcaseDensity: () => ({ resolveDensityFor: () => 'compact' })
+}));
 vi.mock('next/navigation', () => ({ usePathname: () => '/tabs/line' }));
 vi.mock('next/image', () => ({ default: () => null }));
 vi.mock('@kiskadee/react-components/icon', () => ({
@@ -215,7 +218,7 @@ it('keeps the inert state comparison independent of the live tab selection', asy
   }
 });
 
-it('uses published emphasis across Segmented examples without resetting live selection', async () => {
+it('scopes emphasis to the file library and keeps its selection when choosing or resetting defaults', async () => {
   const host = document.createElement('div');
   const root = createRoot(host);
   const palette = { s: { neutral: { m: 'medium', l: 'low' } } };
@@ -242,39 +245,32 @@ it('uses published emphasis across Segmented examples without resetting live sel
       '[aria-label="Asset library"] [role=tab]'
     )[1]!;
     await act(() => shared.click());
-    const target = host.querySelector<HTMLSelectElement>('select[aria-label="Emphasis"]')!;
-    const preview = host.querySelector<HTMLSelectElement>('select[aria-label="Preview emphasis"]')!;
+    const preview = host.querySelector<HTMLSelectElement>('select[aria-label="Emphasis"]')!;
+    expect(host.querySelectorAll('select[aria-label="Emphasis"]')).toHaveLength(1);
+    expect(host.querySelectorAll('select[aria-label="Size"]')).toHaveLength(1);
     expect(preview.disabled).toBe(false);
-    const choose = (select: HTMLSelectElement, value: string) =>
+    expect(preview.value).toBe('medium');
+    const choose = (value: string) =>
       act(() => {
-        select.value = value;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
+        preview.value = value;
+        preview.dispatchEvent(new Event('change', { bubbles: true }));
       });
-    expect(Array.from(preview.options, (option) => option.value)).toEqual([
-      'follow',
-      'low',
-      'medium'
-    ]);
-    await choose(target, 'low');
-    expect(host.querySelectorAll('[role=tab].low')).toHaveLength(items.length);
-    await choose(preview, 'medium');
-    expect(shared.classList.contains('medium')).toBe(true);
-    expect(host.querySelectorAll('[role=tab].medium')).toHaveLength(
+    expect(Array.from(preview.options, (option) => option.value)).toEqual(['low', 'medium']);
+    await choose('low');
+    expect(shared.classList.contains('low')).toBe(true);
+    expect(host.querySelectorAll('[role=tab].low')).toHaveLength(
       host.querySelectorAll('[aria-label="Asset library"] [role=tab]').length
     );
-    expect(target.value).toBe('low');
-    await choose(target, 'medium');
-    await choose(target, 'low');
-    expect(shared.classList.contains('medium')).toBe(true);
-    await choose(preview, 'follow');
-    expect(host.querySelectorAll('[role=tab].low')).toHaveLength(items.length);
+    await choose('medium');
+    expect(host.querySelectorAll('[role=tab].medium')).toHaveLength(items.length);
     expect(shared.getAttribute('aria-selected')).toBe('true');
-    await choose(preview, 'low');
+    await choose('low');
     const reset = Array.from(host.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Reset tab settings')
     );
     await act(() => reset!.click());
-    expect(preview.value).toBe('follow');
+    expect(preview.value).toBe('medium');
+    expect(shared.getAttribute('aria-selected')).toBe('true');
     expect(host.querySelectorAll('[role=tab].medium')).toHaveLength(items.length);
   } finally {
     act(() => root.unmount());
@@ -316,7 +312,7 @@ it('keeps the Fluent Bridge panel joined to the preview selection on both surfac
     await render('onSubtle');
     const total = host.querySelectorAll('[role=tabpanel]').length;
     expect(panels('strong')).toHaveLength(total);
-    const select = host.querySelector<HTMLSelectElement>('[aria-label="Preview emphasis"]')!;
+    const select = host.querySelector<HTMLSelectElement>('[aria-label="Emphasis"]')!;
     await act(() => {
       select.value = 'low';
       select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -349,7 +345,7 @@ it.each(
     );
     const items = host.querySelectorAll('[role=tab]');
     expect(items.length).toBeGreaterThan(0);
-    const preview = host.querySelector<HTMLSelectElement>('select[aria-label="Preview emphasis"]')!;
+    const preview = host.querySelector<HTMLSelectElement>('select[aria-label="Emphasis"]')!;
     expect(preview.disabled).toBe(true);
     expect(preview.value).toBe('medium');
     expect(host.querySelector('#tabs-sizes-title')).toBeTruthy();

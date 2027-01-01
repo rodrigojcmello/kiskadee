@@ -55,6 +55,25 @@ function fixture(): ComponentClassNameMapJSON {
 }
 
 describe('density artifact lowering', () => {
+  it('keeps partial compact Select geometry from claiming sizes or breaking adaptive layouts', () => {
+    const e3 = { s: { 'md:1': 'shell' } };
+    const e9 = { s: { 'sm:1': 'compact-small', 'md:1': 'compact-medium' } };
+    const select = {
+      standard: {
+        outline: { e3, e9 },
+        underline: {
+          e3: { s: { 'md:1': 'shell', 'sm:1': 'small-shell' } },
+          e9: { s: { 'sm:1': 'compact-small' } }
+        }
+      }
+    };
+    compileDensityClassMaps({ select }, { select: { c: 'sm:1', s: 'md:1' } });
+    expect(e3.s).toHaveProperty('a', 'shell');
+    expect(e9.s).toHaveProperty('a', 'compact-medium');
+    expect(select.standard.underline.e9.s).not.toHaveProperty('a');
+    expect(select.standard.underline.e9.s['sm:1']).toBe('compact-small');
+  });
+
   it('keeps one size map, shares identical classes and covers optional size buckets', () => {
     const maps = fixture();
     compileDensityClassMaps(maps, { button: { c: 'sm:1', s: 'md:1' } });

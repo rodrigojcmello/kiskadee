@@ -1,3 +1,4 @@
+export type { InteractionProfile } from '@kiskadee/runtime/platform';
 export type {
   BrandPackComponentName,
   BrandPackContextValue,
@@ -66,6 +67,7 @@ export type {
   UseLoadedComponentArtifactOptions
 } from './shared/contexts/useLoadedComponentArtifact.ts';
 export { useLoadedComponentArtifact } from './shared/contexts/useLoadedComponentArtifact.ts';
+export { useInteractionProfile } from './shared/interaction/useInteractionProfile.ts';
 export type {
   MenuTreeIconNode,
   MenuTreeIconRenderer

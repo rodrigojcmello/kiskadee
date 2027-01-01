@@ -29,16 +29,6 @@ export function createSelectElementsSchema<TSegmentName extends SegmentName = ne
     'boxColor' | 'borderColor' | 'borderBottomColor'
   >(['boxColor', 'borderColor', 'borderBottomColor']).optional();
   const padding = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'] as const;
-  const step = z
-    .object({
-      name,
-      typography,
-      palettes: createPalettesSchema<TSegmentName, 'boxColor' | 'textColor'>([
-        'boxColor',
-        'textColor'
-      ]).optional()
-    })
-    .strict();
   return z
     .object({
       e1: z.object({ name }).strict().optional(),
@@ -90,25 +80,29 @@ export function createSelectElementsSchema<TSegmentName extends SegmentName = ne
         })
         .strict()
         .optional(),
-      e8: step
-        .extend({
+      e8: z
+        .object({
+          name,
+          typography,
           scales: createScalesSchemaWithBorderRadius([
             'boxWidth',
             'borderWidth',
             ...padding,
             'marginRight'
+          ]).optional(),
+          palettes: createPalettesSchema<TSegmentName, 'boxColor' | 'textColor'>([
+            'boxColor',
+            'textColor'
           ]).optional()
         })
+        .strict()
         .optional(),
-      e9: step
-        .extend({
-          scales: createScalesSchemaWithBorderRadius([
-            'boxWidth',
-            'borderWidth',
-            ...padding,
-            'marginLeft'
-          ]).optional()
+      e9: z
+        .object({
+          name,
+          scales: createScalesSchema(['boxWidth', 'marginRight']).required()
         })
+        .strict()
         .optional(),
       e10: z
         .object({

@@ -16,11 +16,13 @@ import {
   type SelectProps as HeadlessSelectProps,
   useSelectState
 } from '@kiskadee/react-headless/select';
+import { acquirePointerModality } from '@kiskadee/runtime/pointer-modality';
 import type { SelectComponentArtifactJSON, SurfaceRegions } from '@kiskadee/web-builder/types';
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 import {
   joinClassNames,
   resolveRadiusClassName,
+  resolveScaleClassName,
   resolveSchemaElementClassName
 } from '../../shared/class-resolution/classNames.ts';
 import {
@@ -47,12 +49,14 @@ import {
   type SelectOptionReferences,
   useFieldIndicator
 } from '../../shared/fields/FieldIndicator.tsx';
+import { useInteractionProfile } from '../../shared/interaction/useInteractionProfile.ts';
 import { Dropdown } from '../Dropdown/index.ts';
 import { FamilyResolvedIcon } from '../Icon/FamilyResolvedIcon.tsx';
 import { useSelectPositioning } from './useSelectPositioning.ts';
 import './Select.structural.scss';
 
 export type { SelectOptionReferences };
+export type SelectSequentialPresentation = 'always' | 'adaptive';
 
 export type SelectProps = Omit<HeadlessSelectProps, 'children' | 'classNames'> &
   SelectPresentationOptions & {
@@ -71,6 +75,8 @@ export type SelectProps = Omit<HeadlessSelectProps, 'children' | 'classNames'> &
     radius?: RadiusMode;
     surfaceContext?: SurfaceContext;
     sequential?: boolean;
+    /** In cursor profiles, reveal grouped actions on hover or keyboard focus. */
+    sequentialPresentation?: SelectSequentialPresentation;
     showChevron?: boolean;
     className?: string;
     classNames?: Partial<Record<SelectElementName, string>>;
@@ -219,6 +225,7 @@ type SelectControlProps = Pick<
   elements: Partial<Record<SelectElementName, ClassNameByElementJSON>> | undefined;
   presentation: Required<SelectPresentationOptions>;
   sequential: boolean;
+  compactStepClassName?: string;
   showChevron: boolean;
   previousLabel: string;
   nextLabel: string;
@@ -237,6 +244,7 @@ function SelectControl({
   elements,
   presentation,
   sequential,
+  compactStepClassName,
   showChevron,
   previousLabel,
   nextLabel,
@@ -290,13 +298,44 @@ function SelectControl({
   const interactive = joinClassNames(cn.activator, cn.interactive, cn.nativeInteraction);
   const projectedFocus = focused && (presentation.focusIndicator === 'underline' || focusVisible);
   const selectionClass = styled && state.hasSelection ? cn.selected : '';
-  const dividers = sequential && presentation.showDividers;
+  const profile = useInteractionProfile();
+  const grouped = Boolean(compactStepClassName && profile === 'cursor' && previousIcon && nextIcon);
+  useEffect(() => {
+    if (grouped) return acquirePointerModality();
+  }, [grouped]);
+  const dividers = sequential && !grouped && presentation.showDividers;
   const dividerClass =
-    styled && elements?.e12 && (dividers || (marker && showChevron))
+    styled && elements?.e12 && (dividers || ((marker || grouped) && showChevron))
       ? cls('e12', controlSurface)
       : undefined;
   const divider =
     dividers && dividerClass ? <span className={dividerClass} aria-hidden="true" /> : null;
+  const stepClassName = sequential ? joinClassNames(cls('e8'), styled && interactive) : undefined;
+  function step(direction: 'previous' | 'next') {
+    const previous = direction === 'previous';
+    const Step = previous ? HeadlessSelect.Previous : HeadlessSelect.Next;
+    const label = previous ? previousLabel : nextLabel;
+    const icon = previous ? previousIcon : nextIcon;
+    return (
+      <Step
+        key={direction}
+        className={stepClassName}
+        aria-label={label}
+        render={(buttonProps, stepState) => (
+          <button
+            {...buttonProps}
+            style={{ ...cursorStyle, ...buttonProps.style }}
+            className={joinClassNames(
+              buttonProps.className,
+              styled && stepState.disabled ? cn.disabled : ''
+            )}
+          />
+        )}
+      >
+        {styled && icon ? <FamilyResolvedIcon name={icon} /> : label}
+      </Step>
+    );
+  }
   return (
     <div
       className={joinClassNames(
@@ -314,25 +353,8 @@ function SelectControl({
         styled && disabled ? cn.disabled : ''
       )}
     >
-      <div className={styled ? 'k-sel-x1' : undefined}>
-        {sequential ? (
-          <HeadlessSelect.Previous
-            className={joinClassNames(cls('e8'), styled ? interactive : '')}
-            aria-label={previousLabel}
-            render={(buttonProps, stepState) => (
-              <button
-                {...buttonProps}
-                style={{ ...cursorStyle, ...buttonProps.style }}
-                className={joinClassNames(
-                  buttonProps.className,
-                  styled && stepState.disabled ? cn.disabled : ''
-                )}
-              />
-            )}
-          >
-            {styled && previousIcon ? <FamilyResolvedIcon name={previousIcon} /> : previousLabel}
-          </HeadlessSelect.Previous>
-        ) : null}
+      <div className={styled ? joinClassNames('k-sel-x1', grouped && 'k-sel-x1a') : undefined}>
+        {sequential && !grouped && step('previous')}
         {divider}
         <HeadlessSelect.Trigger
           aria-describedby={joinClassNames(ariaDescribedBy, marker?.descriptionId, messageId)}
@@ -374,16 +396,18 @@ function SelectControl({
                     {selected?.label ?? placeholder}
                   </SurfaceContextProvider>
                 </span>
-                {marker && (
+                {(marker || (grouped && showChevron && dividerClass)) && (
                   <span className={styled ? 'k-sel-x3' : undefined}>
-                    <FieldIndicator
-                      marker={marker}
-                      surfaceContext={valueSurface}
-                      relationClassName={styled && elements?.e14 ? cls('e14') : undefined}
-                    />
+                    {marker && (
+                      <FieldIndicator
+                        marker={marker}
+                        surfaceContext={valueSurface}
+                        relationClassName={styled && elements?.e14 ? cls('e14') : undefined}
+                      />
+                    )}
                     {showChevron && dividerClass && (
                       <span
-                        className={joinClassNames(dividerClass, !marker.status && 'k-sel-e12a')}
+                        className={joinClassNames(dividerClass, !marker?.status && 'k-sel-e12a')}
                         aria-hidden="true"
                       />
                     )}
@@ -399,24 +423,14 @@ function SelectControl({
           }}
         />
         {divider}
-        {sequential ? (
-          <HeadlessSelect.Next
-            className={joinClassNames(cls('e9'), styled ? interactive : '')}
-            aria-label={nextLabel}
-            render={(buttonProps, stepState) => (
-              <button
-                {...buttonProps}
-                style={{ ...cursorStyle, ...buttonProps.style }}
-                className={joinClassNames(
-                  buttonProps.className,
-                  styled && stepState.disabled ? cn.disabled : ''
-                )}
-              />
-            )}
-          >
-            {styled && nextIcon ? <FamilyResolvedIcon name={nextIcon} /> : nextLabel}
-          </HeadlessSelect.Next>
-        ) : null}
+        {grouped ? (
+          <span className={compactStepClassName}>
+            {step('previous')}
+            {step('next')}
+          </span>
+        ) : (
+          sequential && step('next')
+        )}
       </div>
       {styled && elements?.e7 ? (
         <span
@@ -453,6 +467,7 @@ export function Select({
   radius: radiusProp,
   surfaceContext: surfaceProp,
   sequential = false,
+  sequentialPresentation = 'always',
   showChevron = true,
   showDividers: showDividersProp,
   focusIndicator: focusIndicatorProp,
@@ -527,6 +542,12 @@ export function Select({
     );
   const malformed = artifact.status === 'ready' && config?.component !== 'select';
   const failure = artifact.error || map.error || malformed;
+  // Only published geometry can opt into the compact layout. A consumer class or
+  // an old Next recipe carrying its own palette cannot substitute for that handoff.
+  const compactScale =
+    styled && sequential && sequentialPresentation === 'adaptive' && elements?.e8 && !elements.e9?.c
+      ? resolveScaleClassName(elements.e9, scale)
+      : '';
   return (
     <HeadlessSelect.Root
       {...props}
@@ -567,6 +588,9 @@ export function Select({
         elements={elements}
         presentation={presentation}
         sequential={sequential}
+        compactStepClassName={
+          compactScale ? joinClassNames('k-sel-e9', compactScale, classNames.e9) : undefined
+        }
         showChevron={showChevron}
         options={options}
         disabled={disabled}

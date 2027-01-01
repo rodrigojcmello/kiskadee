@@ -5,7 +5,7 @@
   <title id="title">Select control anatomy</title>
   
 
-  <desc id="description">Annotated sequential Select with e1 root, e2 label, e3 common control surface, e4 trigger, e5 value, e6 chevron, e7 bottom indicator, e8 Previous, e9 Next, e10 message, e11 alternate placeholder and two occurrences of e12 divider.</desc>
+  <desc id="description">Annotated sequential Select with e1 root, e2 label, e3 common control surface, e4 trigger, e5 value, e6 chevron, e7 bottom indicator, e8 shared by Previous and Next, e10 message, e11 alternate placeholder and two occurrences of e12 divider.</desc>
   
 
   <style>
@@ -84,7 +84,7 @@ text { font-family: Inter, &quot;Segoe UI&quot;, Arial, sans-serif; }
   <text x="1110" y="353" class="detail">Opens the option list</text>
   <text x="1110" y="462" class="call" fill="#315a83">e6 / Chevron</text>
   <text x="1110" y="489" class="detail">Disclosure glyph / optional</text>
-  <text x="1110" y="595" class="call" fill="#315a83">e9 / Next</text>
+  <text x="1110" y="595" class="call" fill="#315a83">e8 / Next</text>
   <text x="1110" y="622" class="detail">Independent button / focus</text>
   <text x="595" y="194" class="call" fill="#315a83">e5 / Value</text>
   <text x="595" y="221" class="detail">Confirmed selection only</text>

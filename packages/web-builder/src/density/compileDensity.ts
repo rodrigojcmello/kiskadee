@@ -144,7 +144,9 @@ export function compileDensityClassMaps(
           else collect(child);
         }
       };
-      for (const element of Object.values(elements)) {
+      for (const [key, element] of Object.entries(elements)) {
+        // Compact actions can specialize an existing Select size, never introduce one.
+        if (name === 'select' && key === 'e9') continue;
         if (isRecord(element)) {
           collect(element.s);
           collect(element.w);
@@ -160,6 +162,15 @@ export function compileDensityClassMaps(
       // Reuse the source Button density aliases without adding supported component sizes.
       for (const element of [...Object.values(elements), group?.frame]) {
         if (!isRecord(element)) continue;
+        // An adaptive recipe must cover every density without switching DOM at a breakpoint.
+        if (name === 'select' && element === elements.e9) {
+          const scales = element.s;
+          if (
+            !isRecord(scales) ||
+            (!scales.all && Object.values(effectiveMap).some((size) => !scales[size]))
+          )
+            continue;
+        }
         for (const bucket of ['s', 'w', 'rr', 'rp', 'rs', 'e', 'p', 'l']) {
           addAdaptiveBucket(element[bucket], effectiveMap);
         }

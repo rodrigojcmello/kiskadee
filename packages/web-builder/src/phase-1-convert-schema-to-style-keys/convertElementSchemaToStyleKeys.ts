@@ -21,7 +21,11 @@ import type {
   StyleKeysByInteractionState,
   ThumbShrinkEffectSchema
 } from '@kiskadee/core';
-import { isButtonIndicatorPaintElement, resolveActivationFeedbackSetting } from '@kiskadee/core';
+import {
+  elementSizeValues,
+  isButtonIndicatorPaintElement,
+  resolveActivationFeedbackSetting
+} from '@kiskadee/core';
 import {
   collectAlternativePaletteScopes,
   type ElementPaletteSource,
@@ -64,6 +68,30 @@ type ElementSchemaInput = Pick<
   | 'typography'
 > &
   Pick<ElementPaletteSource, 'palettes'>;
+
+// A breakpoint override alone leaves the compact group without geometry at smaller widths.
+function hasStepBaseline(
+  value: number | Record<string, number> | undefined
+): value is number | Record<string, number> {
+  return Number.isFinite(typeof value === 'number' ? value : value?.['bp:all']);
+}
+
+function compactStepScales({ boxWidth, marginRight }: Partial<Record<ScaleProperty, ScaleValue>>) {
+  if (typeof boxWidth === 'number' && typeof marginRight === 'number')
+    return Number.isFinite(boxWidth) && Number.isFinite(marginRight)
+      ? { boxWidth, marginRight }
+      : {};
+  const widths: Exclude<ScaleValue, number> = {};
+  const margins: Exclude<ScaleValue, number> = {};
+  for (const size of elementSizeValues) {
+    const width = typeof boxWidth === 'number' ? boxWidth : boxWidth?.[size];
+    const margin = typeof marginRight === 'number' ? marginRight : marginRight?.[size];
+    if (!hasStepBaseline(width) || !hasStepBaseline(margin)) continue;
+    widths[size] = width;
+    margins[size] = margin;
+  }
+  return { boxWidth: widths, marginRight: margins };
+}
 
 type ComponentSchemaInput = {
   effects?: {
@@ -252,8 +280,11 @@ export function convertElementSchemaToStyleKeys(
           ...iconSizeScales
         };
         if (Object.keys(mergedScales).length > 0) {
+          const scales = mergedScales as Partial<Record<ScaleProperty, ScaleValue>>;
           el.scales = convertElementScalesToStyleKeys(
-            mergedScales as Partial<Record<ScaleProperty, ScaleValue>>
+            metadataScope.componentName === 'select' && metadataScope.elementName === 'e9'
+              ? compactStepScales(scales)
+              : scales
           );
         }
         const radiusScales: NonNullable<StyleKeyByElement['radiusScales']> = {};

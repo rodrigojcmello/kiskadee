@@ -66,6 +66,7 @@ import type {
   TextOptions,
   ThemeMode
 } from '@kiskadee/core';
+import type { InteractionProfile } from '@kiskadee/runtime/platform';
 import { createContext, useContext } from 'react';
 import type { BrandPackLoader, LoadedBrandPackResources } from './BrandPackContext.tsx';
 
@@ -74,6 +75,8 @@ export type ComponentClassMapScope =
   | { kind: 'palette'; segment: string; theme: ThemeMode };
 
 export type KiskadeeInteractionEnvironment = {
+  profile?: InteractionProfile;
+  /** @deprecated Use profile instead. An explicit profile takes precedence. */
   isLikelyTouch?: boolean;
 };
 

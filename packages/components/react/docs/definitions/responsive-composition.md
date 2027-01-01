@@ -68,26 +68,46 @@ This is not only a visual transformation. It can change:
 For this layer, CSS-only hiding is usually not enough. Prefer an explicit runtime composition, a
 higher-level adaptive component, or separate composed components that share state intentionally.
 
-## Shared `isLikelyTouch` Environment
+## Shared interaction profile
 
-Some component choices are ergonomic rather than purely visual. A component may need to know whether
-it should assume touch interaction even when the DOM stays the same.
+Use `useInteractionProfile()` from `@kiskadee/react-components/resources` for platform
+interaction ergonomics. It returns the application's effective `InteractionProfile`,
+either `'touch'` or `'cursor'`. The [React hook](../../src/shared/interaction/useInteractionProfile.ts)
+shares the browser default across consumers. A change in viewport width, density, input
+device or last pointer event leaves this preference stable.
 
-The shared React web signal for this is `isLikelyTouch`. It means "prefer touch ergonomics", not
-"the device definitely has a touchscreen".
+The [Runtime platform resolver](../../../../runtime/src/platformClasses.ts) centralizes the
+classification. Extend it for new platform signals. Components must avoid their own
+user-agent checks, touch-point tests or media queries to infer this profile.
 
-Initial web resolution:
+| Platform | Default profile |
+| --- | --- |
+| iOS, iPadOS, Android | `touch` |
+| Windows, macOS, Linux | `cursor` |
+| Unknown | `cursor` if the primary pointer supports hover and fine positioning, otherwise `touch` |
 
-- iOS, iPadOS, and Android resolve to touch.
-- Windows, Linux, macOS, and unknown desktop-like platforms resolve from viewport width.
-- Viewports below `bp:lg:1` resolve to touch.
-- Viewports at or above `bp:lg:1` resolve to non-touch.
-- `KiskadeeContext.interactionEnvironment.isLikelyTouch` may override detection when an app has
-  stronger environment knowledge.
+Explicit mobile identifiers take precedence. Desktop-mode Safari on an iPad can report
+`MacIntel`. Without a platform hint, Safari reporting this identifier and multiple touch
+points is treated as iPadOS. A Mac with identical signals will be ambiguous. Explicit macOS
+platform hints and desktop Blink identities retain macOS, including its Bridge rendering
+classes. The profile override affects interaction ergonomics only.
 
-Native platform runtimes should not copy the web viewport heuristic directly. iOS and Android
-native components should resolve this signal as touch by platform default unless a future platform
-adapter has stronger input-mode data.
+Set `KiskadeeContext.interactionEnvironment.profile` to choose the profile for a subtree.
+Omit it for the Runtime default. Server rendering and initial hydration use `touch` when
+there is no explicit override so controls remain visible. The browser resolves its default
+once after hydration. Supply the same explicit profile on both sides when the host knows
+its environment. The deprecated `interactionEnvironment.isLikelyTouch` remains a fallback
+for existing hosts when `profile` is omitted. An explicit `profile` always wins, including
+during server rendering. Migrate `true` to `profile: 'touch'` and `false` to
+`profile: 'cursor'`. Leave both unset to use platform detection.
+
+Keep keyboard access available for both profiles. The separate
+[pointer modality tracker](../../../../runtime/src/pointerModality.ts) suppresses sticky
+hover after a touch without changing the profile or moving controls. The
+[Slider](./slider/slider-features.md) uses the interaction profile for adaptive mark labels
+and the layout environment for edge label placement and alignment. The
+[Select](./select.md#adaptive-sequential-actions) uses the profile for its opt-in
+grouped navigation controls.
 
 ## Shared `isCompactViewport` Environment
 
@@ -104,7 +124,7 @@ Initial web resolution:
 - `KiskadeeContext.layoutEnvironment.isCompactViewport` may override detection when an app has
   stronger layout knowledge.
 
-Keep this separate from `isLikelyTouch`. A large touch surface may not be compact, and a narrow
+Keep this separate from the [interaction profile](#shared-interaction-profile). A large touch surface may not be compact, and a narrow
 desktop window may be compact without being touch-oriented.
 
 ## Switch `controlTextVisibility`

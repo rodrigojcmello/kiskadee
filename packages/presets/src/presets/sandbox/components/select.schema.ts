@@ -107,7 +107,7 @@ export function createSandboxSelectSchema(): NonNullable<Schema['components']['s
           palettes: palette({ textColor: color('#00000099', undefined, '#a6adb8') })
         },
         e8: {
-          name: 'previous',
+          name: 'step',
           typography: typography.body,
           scales: {
             boxWidth: sizes(24, 32, 40),
@@ -121,18 +121,8 @@ export function createSandboxSelectSchema(): NonNullable<Schema['components']['s
           })
         },
         e9: {
-          name: 'next',
-          typography: typography.body,
-          scales: {
-            boxWidth: sizes(24, 32, 40),
-            borderWidth: 0,
-            borderRadius: radius,
-            marginLeft: 3
-          },
-          palettes: palette({
-            boxColor: color('#ffffff00', '#ffffffb8'),
-            textColor: { neutral: { medium: { rest: '#00000099', disabled: '#a6adb8' } } }
-          })
+          name: 'compactStep',
+          scales: { boxWidth: sizes(24, 32, 40), marginRight: sizes(16, 20, 24) }
         },
         e10: {
           name: 'message',

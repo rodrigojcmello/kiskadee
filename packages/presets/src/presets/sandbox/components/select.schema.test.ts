@@ -34,13 +34,12 @@ it('uses one resting fill for Underline and Borderless across themes and surface
     );
     for (const theme of ['light', 'dark'] as const) {
       for (const context of ['onSubtle', 'onVivid'] as const) {
-        const rest = (element: 'e3' | 'e4' | 'e8' | 'e9') =>
+        const rest = (element: 'e3' | 'e4' | 'e8') =>
           mode.elements[element]!.palettes!.default![theme]![context]!.standard.boxColor!.neutral!
             .medium!.rest;
         expect(rest('e3')).toBe('#fffffff5');
         expect(rest('e4')).toBe('#ffffff00');
         expect(rest('e8')).toEqual(rest('e4'));
-        expect(rest('e9')).toEqual(rest('e4'));
       }
     }
   }
@@ -101,11 +100,9 @@ it('keeps trigger and step hover local and styles individually disabled steps', 
         const elements = mode!.elements;
         const trigger = elements.e4!.palettes!.default![theme]![context]!.standard;
         expect(trigger.boxColor!.neutral!.medium!.hover).toBe('#ffffff');
-        for (const step of ['e8', 'e9'] as const) {
-          const paint = elements[step]!.palettes!.default![theme]![context]!.standard;
-          expect(paint.boxColor!.neutral!.medium!.hover).toBe('#ffffffb8');
-          expect(paint.textColor!.neutral!.medium!.disabled).toBe('#a6adb8');
-        }
+        const paint = elements.e8!.palettes!.default![theme]![context]!.standard;
+        expect(paint.boxColor!.neutral!.medium!.hover).toBe('#ffffffb8');
+        expect(paint.textColor!.neutral!.medium!.disabled).toBe('#a6adb8');
         expect(
           elements.e5!.palettes!.default![theme]![context]!.standard.textColor!.neutral!.medium!
             .disabled
@@ -118,6 +115,10 @@ it('validates every published mode against the slot-specific Core grammar', () =
   const recipe = createSandboxSelectSchema();
   expect(() => validateSchemaComponentContracts({ components: { select: recipe } })).not.toThrow();
   for (const mode of Object.values(recipe.variants.standard.modes)) {
+    const { e3, e9 } = mode!.elements;
+    const sizes = Object.keys(e3!.scales!.boxHeight!).sort();
+    expect(Object.keys(e9!.scales.boxWidth).sort()).toEqual(sizes);
+    expect(Object.keys(e9!.scales.marginRight).sort()).toEqual(sizes);
     for (const key of ['e4', 'e8', 'e9'] as const) {
       expect(mode!.elements[key]!.scales).not.toHaveProperty('boxHeight');
     }

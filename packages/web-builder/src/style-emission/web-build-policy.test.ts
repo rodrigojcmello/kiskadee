@@ -299,6 +299,23 @@ describe('Tabs Web style-emission policy', () => {
   });
 });
 
+it('keeps Select step insets, mirrored margins and compact sizing under separate owners', () => {
+  const emit = (element: 'e8' | 'e9', key: string) =>
+    transformScaleKeyToCss(key, breakpoints, 'step', {
+      styleEmissionPolicy: resolveElementStyleEmissionPolicy(
+        DEFAULT_WEB_STYLE_EMISSION_POLICY,
+        'select',
+        element
+      )
+    });
+  expect(emit('e8', 'paddingLeft__7')).toBe('.step { --k-pdl: 7px }');
+  expect(emit('e8', 'paddingRight__9')).toBe('.step { --k-pdr: 9px }');
+  expect(emit('e8', 'marginRight__3')).toBe('.step { --k-mgr: 3px }');
+  expect(emit('e8', 'boxWidth__32')).toBe('.step { width: 32px }');
+  expect(emit('e9', 'boxWidth__24')).toBe('.step { --k-bxw: 24px }');
+  expect(emit('e9', 'marginRight__16')).toBe('.step { --k-mgr: 16px }');
+});
+
 describe('separator Web style-emission policy', () => {
   it('publishes Select divider thickness and extent without making the line interactive', () => {
     const policy = resolveElementStyleEmissionPolicy(

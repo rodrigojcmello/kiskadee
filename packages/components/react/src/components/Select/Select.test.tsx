@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
+import { DEFAULT_ESSENTIAL_ICONS, defineIconFamily } from '@kiskadee/icons/interface';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { compile } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { EssentialIconProvider } from '../../shared/contexts/EssentialIconContext.tsx';
+import { IconFamilyProvider } from '../../shared/contexts/IconFamilyContext.tsx';
 import {
   KiskadeeContext,
   type KiskadeeContextValue
@@ -250,7 +253,7 @@ describe('Select presentation and unstyled fallback', () => {
         {
           ...base,
           classesMap: {
-            select: { standard: { outline: { e3: {}, e4: {}, e7: {}, e8: {}, e9: {} } } }
+            select: { standard: { outline: { e3: {}, e4: {}, e7: {}, e8: {} } } }
           }
         },
         { focusIndicator }
@@ -315,7 +318,7 @@ describe('Select presentation and unstyled fallback', () => {
     render(
       view({
         ...base,
-        classesMap: { select: { standard: { outline: { e3: {}, e4: {}, e8: {}, e9: {} } } } }
+        classesMap: { select: { standard: { outline: { e3: {}, e4: {}, e8: {} } } } }
       })
     );
     const previous = screen.getByRole('button', { name: 'Previous option' });
@@ -343,6 +346,125 @@ describe('Select presentation and unstyled fallback', () => {
       })
     );
     expect(await screen.findByRole('alert')).toBeTruthy();
+  });
+});
+
+describe('adaptive sequential presentation', () => {
+  const family = defineIconFamily({
+    id: 'select-test-icons',
+    label: 'Select test icons',
+    glyphs: {
+      'chevron-left': () => <svg />,
+      'chevron-end': () => <svg />,
+      'chevron-down': () => <svg />
+    }
+  });
+  const common = {
+    e3: {},
+    e4: {},
+    e6: {},
+    e7: {},
+    e12: {},
+    e8: { s: { all: 'shared-type' }, c: { s: { s: { neutral: { m: 'step-paint' } } } } }
+  };
+  const select = {
+    standard: {
+      outline: { ...common, e9: { s: { all: 'compact-width compact-gap' } } },
+      underline: common,
+      borderless: { ...common, e9: { s: { 'sm:1': 'small-width small-gap' } } }
+    }
+  };
+  const example = (
+    profile: 'cursor' | 'touch',
+    props: Partial<React.ComponentProps<typeof Select>> = {},
+    styled = true
+  ) => (
+    <IconFamilyProvider families={[family]} family={family.id}>
+      <EssentialIconProvider icons={DEFAULT_ESSENTIAL_ICONS}>
+        {view(
+          {
+            ...base,
+            classesMap: styled ? { select } : {},
+            interactionEnvironment: { profile }
+          },
+          { sequentialPresentation: 'adaptive', ...props }
+        )}
+      </EssentialIconProvider>
+    </IconFamilyProvider>
+  );
+  const order = () =>
+    Array.from(
+      document.querySelectorAll('button'),
+      (node) => node.getAttribute('data-direction') ?? node.getAttribute('role')
+    );
+
+  it('shares step styling and only activates compact geometry at a published size', () => {
+    const classNames = { e8: 'shared-step', e9: 'group-override' };
+    const ends = ['previous', 'combobox', 'next'];
+    const result = render(example('cursor', { classNames, mode: 'underline' }));
+    expect(order()).toEqual(ends);
+    expect(document.querySelector('.group-override')).toBeNull();
+    const steps = () => document.querySelectorAll('button.shared-step.shared-type.step-paint');
+    expect(steps()).toHaveLength(2);
+    result.rerender(example('cursor', { classNames, mode: 'borderless', size: 'md' }));
+    expect(order()).toEqual(ends);
+    result.rerender(example('cursor', { classNames, mode: 'borderless', size: 'sm' }));
+    expect(order()).toEqual(['combobox', 'previous', 'next']);
+    expect(
+      document.querySelectorAll('.group-override.small-width.small-gap > button.shared-step')
+    ).toHaveLength(2);
+    expect(steps()).toHaveLength(2);
+    result.rerender(example('cursor', { classNames }));
+    expect(
+      document.querySelectorAll('.compact-width.compact-gap > button.shared-step')
+    ).toHaveLength(2);
+    expect(steps()).toHaveLength(2);
+  });
+
+  it('keeps ordinary steps by default and only groups for a styled cursor profile', () => {
+    const result = render(example('cursor', { sequentialPresentation: undefined }));
+    const ends = ['previous', 'combobox', 'next'];
+    expect(order()).toEqual(ends);
+    result.rerender(example('touch'));
+    expect(order()).toEqual(ends);
+    fireEvent.click(screen.getByRole('button', { name: 'Next option' }));
+    const trigger = screen.getByRole('combobox');
+    result.rerender(example('cursor'));
+    expect(order()).toEqual(['combobox', 'previous', 'next']);
+    expect(screen.getByRole('combobox')).toBe(trigger);
+    expect(trigger.textContent).toContain('Charlie');
+    expect(trigger.querySelector('button')).toBeNull();
+    result.rerender(example('cursor', {}, false));
+    expect(order()).toEqual(ends);
+    expect(screen.getByRole('combobox').textContent).toContain('Charlie');
+    result.rerender(example('cursor', { sequential: false, loop: true }));
+    expect(order()).toEqual(['combobox']);
+    expect(document.querySelector('.k-sel-e12')).toBeNull();
+  });
+
+  it('preserves bounded and looping behavior, trigger focus ownership and one divider', () => {
+    const props = { showDividers: true, fieldIndicator: { initialValue: 'a' } };
+    const result = render(example('cursor', props));
+    const trigger = screen.getByRole('combobox');
+    const previous = screen.getByRole<HTMLButtonElement>('button', { name: 'Previous option' });
+    const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Next option' });
+    expect(previous.disabled).toBe(true);
+    expect(document.querySelectorAll('.k-sel-e12')).toHaveLength(1);
+    fireEvent.focus(next);
+    expect(trigger.closest('.k-sel-e3')?.querySelector('.k-sel-x2.-f')).toBeNull();
+    fireEvent.click(next);
+    expect(trigger.textContent).toContain('Charlie');
+    expect(next.disabled).toBe(true);
+    expect(screen.getByRole('combobox', { description: 'Changed' })).toBe(trigger);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    result.rerender(example('cursor', { ...props, loop: true, showChevron: false }));
+    expect(document.querySelector('.k-sel-e12')).toBeNull();
+    expect(next.disabled).toBe(false);
+    fireEvent.click(next);
+    expect(trigger.textContent).toContain('Alpha');
+    expect(trigger.hasAttribute('aria-describedby')).toBe(false);
+    result.rerender(example('cursor', { ...props, disabled: true }));
+    expect(previous.disabled && next.disabled).toBe(true);
   });
 });
 

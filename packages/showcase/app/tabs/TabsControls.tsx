@@ -3,10 +3,11 @@
 import {
   type ComponentEmphasis,
   type ComponentSize,
-  type ComponentSizeSupport,
   componentEmphasisBuckets,
   componentScaleToSize,
   elementSizeValues,
+  resolveDensityScale,
+  resolveSupportedSize,
   selectSizeSupport,
   surfaceContextBuckets,
   type TabsBoxIndicatorShape,
@@ -23,6 +24,7 @@ import { useComponentMetadata, useSurfaceContext } from '@kiskadee/react-compone
 import { useTabsArtifactConfig } from '@kiskadee/react-components/tabs/config';
 import { RotateCcw } from 'lucide-react';
 import { createContext, type ReactNode, useContext, useState } from 'react';
+import { useShowcaseDensity } from '@/app/ShowcaseDensityContext';
 import {
   ShowcaseBooleanControl,
   ShowcaseControlGroup,
@@ -40,9 +42,7 @@ const emphasisOptions: Array<{ value: ComponentEmphasis; label: string }> = [
   { value: 'highest', label: 'Highest' }
 ];
 
-function publishedSizes(support: ComponentSizeSupport | undefined, variant: TabsVariant) {
-  if (!support) return [];
-  const available = selectSizeSupport(support, { variant });
+function publishedSizes(available: readonly string[]) {
   // Artifact order is independent of the visual scale order.
   return elementSizeValues
     .filter((scale) => available.includes(scale.slice(2)))
@@ -56,9 +56,35 @@ function publishedSizes(support: ComponentSizeSupport | undefined, variant: Tabs
     });
 }
 
+// Choosing the marked option releases the override so future preset or density changes apply.
+function previewChoice<T extends string>(
+  options: Array<{ value: T; label: string }>,
+  preferred: T | undefined,
+  requested: T | undefined,
+  change: (value: T | undefined) => void
+) {
+  const systemDefault = options.find(({ value }) => value === preferred)?.value;
+  const override = options.find(({ value }) => value === requested)?.value;
+  return {
+    override,
+    control: {
+      options,
+      disabled: options.length < 2,
+      value: override ?? systemDefault ?? '',
+      fieldIndicator: systemDefault ? { initialValue: systemDefault } : undefined,
+      optionReferences: systemDefault ? { systemDefault, presentation: 'dot' as const } : undefined,
+      onValueChange: (value: string) =>
+        change(
+          value === systemDefault
+            ? undefined
+            : options.find((option) => option.value === value)?.value
+        )
+    }
+  };
+}
+
 type Settings = {
-  size?: ComponentSize;
-  emphasis?: ComponentEmphasis;
+  previewSize?: ComponentSize;
   previewEmphasis?: ComponentEmphasis;
   tabWidth?: TabsTabWidth;
   alt?: boolean;
@@ -120,39 +146,41 @@ function Choice<T extends string>({
 export function useTabsSettings(variant: TabsVariant) {
   const settings = useContext(SettingsContext);
   const surface = useSurfaceContext();
+  const { resolveDensityFor, densityMap } = useShowcaseDensity();
   const { tabsClassesMap, options } = useTabsArtifactConfig(variant);
   const metadata = useComponentMetadata('tabs', { preservePrevious: false });
   if (!settings) throw new Error('Missing Tabs settings provider');
   const { values, change, reset } = settings;
-  const sizes = publishedSizes(metadata?.sizeSupport, variant);
-  const size = sizes.find((entry) => entry.value === values.size)?.value;
+  const available = metadata?.sizeSupport
+    ? selectSizeSupport(metadata.sizeSupport, { variant })
+    : [];
+  const sizes = publishedSizes(available);
+  const map = metadata?.density ?? densityMap;
+  const scale = resolveSupportedSize(
+    map ? resolveDensityScale(resolveDensityFor(map), map) : 'md:1',
+    available
+  );
+  const defaultSize = componentScaleToSize(
+    elementSizeValues.find((value) => value === `s:${scale}`)
+  );
+  const size = previewChoice(sizes, defaultSize, values.previewSize, (previewSize) =>
+    change({ previewSize })
+  );
   const elements = tabsClassesMap?.[variant];
   const paint = elements?.e2?.c?.[surfaceContextBuckets[surface]];
   const emphases = emphasisOptions.filter(
     ({ value }) => paint?.s?.neutral?.[componentEmphasisBuckets[value]]
   );
-  const emphasis =
-    emphases.find(({ value }) => value === values.emphasis)?.value ??
-    (paint?.s?.neutral?.m ? undefined : emphases[0]?.value);
-  const activeEmphasis = emphasis ?? 'medium';
-  const hasEmphasisChoice = emphases.length > 1;
-  const previewEmphasis = emphases.find(({ value }) => value === values.previewEmphasis)?.value;
-  const previewControl = {
-    disabled: !hasEmphasisChoice,
-    value: hasEmphasisChoice ? (previewEmphasis ?? 'follow') : (emphases[0]?.value ?? ''),
-    options: hasEmphasisChoice
-      ? [
-          {
-            value: 'follow',
-            label: `Follow sidebar (${emphases.find(({ value }) => value === activeEmphasis)?.label})`
-          },
-          ...emphases
-        ]
-      : emphases,
-    onValueChange: (value: string) =>
-      change({ previewEmphasis: emphases.find((entry) => entry.value === value)?.value })
-  };
-  const supportsAlt = !!paint?.a?.neutral?.[componentEmphasisBuckets[activeEmphasis]];
+  // Omit Medium when available so Tabs keeps ownership of its React default.
+  const emphasis = paint?.s?.neutral?.m ? undefined : emphases[0]?.value;
+  const defaultEmphasis = emphasis ?? 'medium';
+  const level = previewChoice(
+    emphases,
+    defaultEmphasis,
+    values.previewEmphasis,
+    (previewEmphasis) => change({ previewEmphasis })
+  );
+  const supportsAlt = !!paint?.a?.neutral?.[componentEmphasisBuckets[defaultEmphasis]];
   const supportsSeparator = (variant === 'box' || variant === 'segmented') && !!elements?.e6;
   const supportsPosition = variant === 'line' || variant === 'dot';
   const supportsSpring = variant === 'line' || variant === 'box';
@@ -164,16 +192,6 @@ export function useTabsSettings(variant: TabsVariant) {
   const controls = (
     <ShowcaseControlPanel>
       <ShowcaseControlGroup title="Tabs">
-        {sizes.length > 0 && (
-          <ShowcaseSelectControl
-            label="Size"
-            options={[{ value: 'default', label: 'Follow density (default)' }, ...sizes]}
-            value={size ?? 'default'}
-            onValueChange={(value) =>
-              change({ size: sizes.find((entry) => entry.value === value)?.value })
-            }
-          />
-        )}
         <Choice
           label="Tab width"
           labels={{
@@ -186,16 +204,6 @@ export function useTabsSettings(variant: TabsVariant) {
           value={values.tabWidth}
           onChange={(tabWidth) => change({ tabWidth })}
         />
-        {hasEmphasisChoice && (
-          <ShowcaseSelectControl
-            label="Emphasis"
-            options={emphases}
-            value={activeEmphasis}
-            onValueChange={(value) =>
-              change({ emphasis: emphases.find((entry) => entry.value === value)?.value })
-            }
-          />
-        )}
         {supportsAlt && (
           <ShowcaseBooleanControl
             label="Alt"
@@ -316,11 +324,12 @@ export function useTabsSettings(variant: TabsVariant) {
   );
   return {
     controls,
-    size,
     sizes,
     emphasis,
-    previewControl,
-    previewEmphasis: hasEmphasisChoice ? (previewEmphasis ?? emphasis) : emphasis,
+    sizeControl: size.control,
+    previewSize: size.override,
+    emphasisControl: level.control,
+    previewEmphasis: level.override ?? emphasis,
     tabWidth: values.tabWidth,
     intent: supportsAlt && values.alt ? 'neutral-alt' : undefined,
     separator: supportsSeparator && values.separator ? values.separator === 'show' : undefined,

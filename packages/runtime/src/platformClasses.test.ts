@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   applyRuntimePlatformClasses,
   clearRuntimePlatformClasses,
   detectRuntimePlatform,
+  resolveInteractionProfile,
   resolveRuntimePlatformClasses
 } from './platformClasses';
 
@@ -51,6 +52,64 @@ function createFakeDocument(options?: {
 }
 
 describe('platformClasses', () => {
+  describe('interaction profile', () => {
+    it('keeps OS preferences independent of touch hardware, mouse use and viewport width', () => {
+      const matchMedia = vi.fn();
+      vi.stubGlobal('window', { matchMedia });
+      try {
+        for (const [platform, userAgent, expected] of [
+          ['Win32', 'Windows NT 10.0', 'cursor'],
+          ['Linux x86_64', 'X11', 'cursor'],
+          ['Linux armv8l', 'Android', 'touch'],
+          ['iPhone', 'iPhone OS', 'touch'],
+          ['iPad', 'iPad', 'touch']
+        ] as const) {
+          const { os } = detectRuntimePlatform({ platform, userAgent, maxTouchPoints: 5 });
+          expect(resolveInteractionProfile(os)).toBe(expected);
+        }
+        expect(matchMedia).not.toHaveBeenCalled();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('preserves Bridge classes for a touch-capable desktop Mac and recognizes desktop-mode iPad Safari', () => {
+      const mac = {
+        platform: 'MacIntel',
+        maxTouchPoints: 5,
+        userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/605 Version/18 Safari/605'
+      };
+      const ipad = detectRuntimePlatform(mac);
+      expect(ipad).toEqual({ os: 'ios', engine: 'webkit' });
+      expect(resolveInteractionProfile(ipad.os)).toBe('touch');
+      const desktop = detectRuntimePlatform({ ...mac, userAgentData: { platform: 'macOS' } });
+      expect(desktop.os).toBe('macos');
+      const blink = detectRuntimePlatform({
+        ...mac,
+        userAgent: mac.userAgent.replace('Version/18', 'Chrome/140')
+      });
+      expect(resolveRuntimePlatformClasses(blink)).toEqual(['k-os-macos', 'k-engine-blink']);
+      expect(resolveInteractionProfile(blink.os)).toBe('cursor');
+    });
+
+    it('requires fine primary hover before hiding actions on an unknown OS', () => {
+      vi.stubGlobal('window', {});
+      try {
+        expect(resolveInteractionProfile('unknown')).toBe('touch');
+        const matchMedia = vi
+          .fn()
+          .mockReturnValueOnce({ matches: false })
+          .mockReturnValueOnce({ matches: true });
+        vi.stubGlobal('window', { matchMedia });
+        expect(resolveInteractionProfile('unknown')).toBe('touch');
+        expect(resolveInteractionProfile('unknown')).toBe('cursor');
+        expect(matchMedia).toHaveBeenCalledWith('(hover: hover) and (pointer: fine)');
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+  });
+
   describe('detectRuntimePlatform', () => {
     it('detects macOS Blink from Chromium-based browsers', () => {
       const platform = detectRuntimePlatform({
