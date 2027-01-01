@@ -525,6 +525,15 @@ export async function publishComponentResources(
       const surfaceContexts = paletteCapabilities?.[palette];
       const panelFill =
         name === 'dropdown' && hasDropdownPanelFill(schema.components.dropdown, segment, theme);
+      const transientPressed =
+        name === 'select'
+          ? Object.entries(surfaceComponents.select?.variants?.standard?.modes ?? {}).flatMap(
+              ([mode, branch]) =>
+                (branch.transientPressed ?? [])
+                  .filter((entry) => entry.segment === segment && entry.theme === theme)
+                  .map(({ input, variant, selected }) => ({ mode, input, variant, selected }))
+            )
+          : undefined;
       const styles = resource.palettes[palette]?.styles ?? [];
       const context = contentSurfaceContext?.[segment]?.[theme];
       const canonical = canonicalSurfaces?.[segment]?.[theme];
@@ -553,11 +562,12 @@ export async function publishComponentResources(
         component: name,
         styles,
         ...(classMap ? { classMap } : {}),
-        ...(surfaceContexts || panelFill
+        ...(surfaceContexts || panelFill || transientPressed?.length
           ? {
               capabilities: {
                 ...(surfaceContexts ? { surfaceContexts: { [palette]: surfaceContexts } } : {}),
-                ...(panelFill && { panelFill: true as const })
+                ...(panelFill && { panelFill: true as const }),
+                ...(transientPressed?.length && { transientPressed })
               }
             }
           : {}),

@@ -89,6 +89,13 @@ activator for its value and chevron. Sequential buttons each own native interact
 The root projects only global disabled presentation. Real selection is consumed through
 `useSelectState()` and projected as Selected on the control and trigger; suggestions do not
 activate it. Dropdown maps Headless `highlighted` to Hover independently of Selected.
+While the list is open, the enabled shell e3 projects Pressed from Headless `isOpen`
+unless the palette reports a [surface exception](../../../../web-builder/docs/definitions/component-resources.md#palette-surface-configuration)
+for the current mode, host context, color variant and selection. In that case, Pressed
+lasts only for the native press so the open field keeps its stable content context.
+Use the actual open state even when the host controls it. Closing releases this projection
+independently of focus and the confirmed value. The trigger keeps `aria-expanded` and its
+own focus treatment. The steps and dropdown options retain their own interaction states.
 The step render state projects each endpoint's own Disabled class without recomputing destinations
 or disabling the shared shell. Native disabled semantics and step event behavior remain Headless.
 

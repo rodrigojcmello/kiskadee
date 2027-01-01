@@ -307,6 +307,7 @@ function validateBranch(
 ): void {
   if (!isRecord(source)) fail(path, 'missing authored branch');
   const keys = ['regions'];
+  if (component === 'select' && depth === 2) keys.push('transientPressed');
   if (depth === 0 && isRecord(source.variants)) keys.push('variants');
   if (depth === 1 && isRecord(source.modes)) keys.push('modes');
   if (depth === 0 && ['container', 'card'].includes(component)) keys.push('options');
@@ -314,6 +315,27 @@ function validateBranch(
   if (!Object.keys(value).length) fail(path, 'expected at least one surface field');
   if (value.regions !== undefined)
     validateRegions(value.regions, `${path}.regions`, component, source);
+  if (value.transientPressed !== undefined) {
+    const location = `${path}.transientPressed`;
+    if (!Array.isArray(value.transientPressed) || !value.transientPressed.length)
+      fail(location, 'expected Select surface exceptions');
+    for (const item of value.transientPressed) {
+      assertKeys(item, location, ['segment', 'theme', 'input', 'variant', 'selected']);
+      const { segment, theme, input, variant, selected } = item;
+      if (
+        typeof segment !== 'string' ||
+        typeof theme !== 'string' ||
+        (input !== 'onSubtle' && input !== 'onVivid') ||
+        (variant !== 'standard' && variant !== 'alternative') ||
+        typeof selected !== 'boolean' ||
+        !read(
+          ['regions', 'e3', 'output', segment, theme, input, variant, 'neutral', 'medium'],
+          value
+        )
+      )
+        fail(location, 'invalid Select surface coordinate');
+    }
+  }
   if (value.options !== undefined && (component === 'container' || component === 'card')) {
     assertKeys(value.options, `${path}.options`, ['canonicalSurfaces']);
     validateCatalog(

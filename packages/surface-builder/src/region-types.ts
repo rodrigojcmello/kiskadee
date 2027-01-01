@@ -1,4 +1,9 @@
-import type { ContentSurfaceContextMap } from '@kiskadee/core';
+import type {
+  ColorVariant,
+  ContentSurfaceContextMap,
+  SurfaceContext,
+  ThemeMode
+} from '@kiskadee/core';
 
 export type RegionSurface = {
   output: ContentSurfaceContextMap;
@@ -8,6 +13,14 @@ export type RegionSurface = {
 
 export type SurfaceRegionBranch = {
   regions?: Record<string, RegionSurface>;
+  /** Select coordinates where holding Pressed could invalidate a stable surface. */
+  transientPressed?: {
+    segment: string;
+    theme: ThemeMode;
+    input: SurfaceContext;
+    variant: ColorVariant;
+    selected: boolean;
+  }[];
   variants?: Record<string, SurfaceRegionBranch>;
   modes?: Record<string, SurfaceRegionBranch>;
 };

@@ -265,7 +265,11 @@ export function ShowcaseContentSelectControl({
   style,
   onValueChange,
   ...props
-}: SelectProps & Pick<PresentationSelectProps, 'size' | 'fieldIndicator' | 'optionReferences'>) {
+}: SelectProps &
+  Pick<
+    PresentationSelectProps,
+    'size' | 'fieldIndicator' | 'optionReferences' | 'sequentialPresentation'
+  >) {
   return (
     <PresentationSelect
       {...props}

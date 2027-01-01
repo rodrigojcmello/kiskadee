@@ -243,7 +243,7 @@ describe('shared color variant handoff', () => {
         }
         if (component === 'badge') {
           const accents = key.endsWith('.light')
-            ? ['neutral']
+            ? ['neutral', 'warning']
             : ['primary', 'attention', 'novelty'];
           for (const [slot, element] of Object.entries(
             map as Record<string, ClassNameByElementJSON>
@@ -258,7 +258,9 @@ describe('shared color variant handoff', () => {
               expect(a?.[intent]?.h, key).toEqual(expect.any(String));
               expect(a?.[intent]?.h, key).not.toBe(s?.[intent]?.h);
             }
-            expect(a?.warning).toEqual(s?.warning);
+            if (!key.endsWith('.light')) expect(a?.warning).toEqual(s?.warning);
+            expect(a?.warning?.m).toEqual(s?.warning?.m);
+            expect(a?.warning?.l).toEqual(s?.warning?.l);
             expect(a?.positive).toEqual(s?.positive);
           }
           continue;

@@ -30,6 +30,14 @@ emphases and stable states. Rest is required; changed Selected, Pending and Disa
 are sparse. The runtime selects the effective painted coordinate (including component-specific
 selection projections). Hover, Focus and Pressed do not select another descendant map.
 
+Select can hold its shell's Pressed paint while the list is open. For each mode,
+the builder compares the Rest and Selected compositions with the corresponding
+Pressed shell, including the trigger's stable paint over it. If either region changes
+context or the comparison is indeterminate, the mode lists that coordinate under
+`transientPressed` (segment, theme, input surface, color variant and selection).
+Consumers keep native press feedback there and release it when the press ends.
+This check preserves the surface classification. It does not measure individual inks.
+
 - Missing paint and fully transparent paint produce `inherit`.
 - An opaque fill is classified immediately. Partial alpha uses the known local parent paint,
   then the opaque Container catalog reference for its input context. For the marked

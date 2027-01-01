@@ -73,8 +73,8 @@ left the value below 4.5:1 when Hover lightened the Card behind the control.
 The shell and individual step Hover fills use the light cap at 8%. All three focus
 hosts use `primary.subtle +4`. External label and message follow the ambient surface
 in both variants. The bottom indicator retains its focus geometry and the lateral
-controls keep their individual focus rings. On `e3`, Focus, Pressed and Disabled
-restore the respective Outline Rest fill when Hover is also active. Only outer
+controls keep their individual focus rings. On vivid Alt `e3`, Focus, Pressed and Disabled
+restore the transparent Rest fill when Hover is also active. Only outer
 focus projects Focus on `e3`. With the default underline, the shell can stay
 hovered while the trigger's focus line is visible. Focus and Pressed on `e3`
 reset the white Hover edge to its 38% Rest opacity on vivid Alt. The transparent
@@ -114,10 +114,29 @@ color is introduced.
 
 Standard Outline's value, placeholder, chevron and sequential controls use foregrounds and interaction
 paint appropriate to their own solid surface, including when the surrounding context is onVivid.
-External label/message colors retain the ambient context. Standard Outline Hover remains an
-opaque neutral fill. The shell resets above restore its solid Rest fill. Disabled content and
-contour keep their terminal treatment.
-Dark and Darker retain this Standard recipe only. Underline and Borderless are unchanged.
+External label/message colors retain the ambient context. Focus alone and Disabled reset
+the shell to its solid Rest fill when those states overlap Hover. Dark and Darker also
+restore Rest on Pressed. Disabled content and contour keep their terminal treatment.
+Underline and Borderless are unchanged.
+
+### Light Standard interaction feedback
+
+**Kiskadee extension.** The approved Select comparison calls for visible feedback on touch
+without relying on Hover. The shared `e3` shell uses these existing Black v1 tones in both
+Microsoft and Teams, on either ambient surface.
+
+| State | Locator | Light fill |
+| --- | --- | --- |
+| Rest | Exact `card.neutral` L1, `component.card` | `#fbfbfb` |
+| Hover | Shared Button Low, exact `button.neutral` L2, `component.button` | `#f6f6f6` |
+| Pressed or open | Exact `card.neutral` L3, `component.card` | `#f2f2f2` |
+
+The [React Select](../../../../../components/react/docs/definitions/select.md#presentation-and-resource-ownership)
+projects Pressed while the list is open, including keyboard opening. This keeps L3 when the
+pointer moves from the field into the popup. Closing releases Pressed even if the focus
+line remains visible. Each `e8` retains its independent hover and disabled treatment.
+The TextField shares Rest and Hover and retains its own editing behavior. Transparent Alt
+keeps its existing surface recipe.
 
 ## Unified sequential composition (2026-09-28)
 

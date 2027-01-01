@@ -77,6 +77,39 @@ it('publishes only selected-palette regions and preserves conditional parent rec
   }
 });
 
+it('publishes Select press exceptions only for the affected mode and palette', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'select-pressed-'));
+  const read = async (path: string) => JSON.parse(await readFile(join(dir, path), 'utf8'));
+  try {
+    const palettes = { 'default.light': 'light.json', 'default.dark': 'dark.json' };
+    await writeFile(
+      join(dir, 'manifest.json'),
+      JSON.stringify({
+        themes: { default: ['light', 'dark'] },
+        components: { select: { artifacts: { classMaps: { palettes } } } }
+      })
+    );
+    await writeFile(join(dir, 'global.kiskadee.json'), '{}');
+    await writeFile(join(dir, 'core.kiskadee.json'), '{}');
+    const entry = { input: 'onVivid', variant: 'alternative', selected: true } as const;
+    const outline = {
+      transientPressed: [{ segment: 'default', theme: 'light' as const, ...entry }]
+    };
+    await publishComponentResources(dir, { components: { select: {} } } as Schema, {
+      select: { variants: { standard: { modes: { outline } } } }
+    });
+    const { resources } = await read('components/select.kiskadee.json');
+    expect((await read(resources.palettes['default.light'])).capabilities.transientPressed).toEqual(
+      [{ mode: 'outline', ...entry }]
+    );
+    expect(
+      (await read(resources.palettes['default.dark'])).capabilities?.transientPressed
+    ).toBeUndefined();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 it('publishes Dropdown panel fill evidence only for the painted Rest palette', async () => {
   const fill = (rest: Color): ColorSchema => ({ boxColor: { neutral: { medium: { rest } } } });
   const gradient = (from: string, to: string): Color => ({

@@ -15,9 +15,6 @@ import TabsLayout from './layout';
 import Line from './line/page';
 import Segmented from './segmented/page';
 
-vi.mock('@/app/ShowcaseDensityContext', () => ({
-  useShowcaseDensity: () => ({ resolveDensityFor: () => 'compact' })
-}));
 vi.mock('next/navigation', () => ({ usePathname: () => '/tabs/line' }));
 vi.mock('next/image', () => ({ default: () => null }));
 vi.mock('@kiskadee/react-components/icon', () => ({
@@ -247,7 +244,7 @@ it('scopes emphasis to the file library and keeps its selection when choosing or
     await act(() => shared.click());
     const preview = host.querySelector<HTMLSelectElement>('select[aria-label="Emphasis"]')!;
     expect(host.querySelectorAll('select[aria-label="Emphasis"]')).toHaveLength(1);
-    expect(host.querySelectorAll('select[aria-label="Size"]')).toHaveLength(1);
+    expect(host.querySelector('select[aria-label="Size"]')).toBeNull();
     expect(preview.disabled).toBe(false);
     expect(preview.value).toBe('medium');
     const choose = (value: string) =>
@@ -348,7 +345,13 @@ it.each(
     const preview = host.querySelector<HTMLSelectElement>('select[aria-label="Emphasis"]')!;
     expect(preview.disabled).toBe(true);
     expect(preview.value).toBe('medium');
-    expect(host.querySelector('#tabs-sizes-title')).toBeTruthy();
+    expect(host.querySelector('select[aria-label="Size"]')).toBeNull();
+    const comparison = host.querySelector('section[aria-labelledby="tabs-sizes-title"]')!;
+    expect(
+      Array.from(comparison.querySelectorAll('[role=tablist]'), (bar) =>
+        bar.getAttribute('aria-label')
+      )
+    ).toEqual(['Small tabs', 'Medium tabs']);
     expect(host.querySelectorAll('[role=tab].standard')).toHaveLength(items.length);
     const toggle = Array.from(host.querySelectorAll('button')).find(
       (el) => el.textContent === 'Alt'

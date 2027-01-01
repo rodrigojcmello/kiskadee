@@ -14,6 +14,28 @@ it('fits the extra-small contained mark inside the field dot without resizing or
   for (const size of ['s:sm:1', 's:md:1', 's:lg:1']) expect(widths[size]).toBe(10);
 });
 
+it('keeps the Light warning field dot legible through Hover and open without changing standard badges', () => {
+  const { badge, select } = schema.components;
+  const control = select!.variants.standard.modes.outline!.elements.e3!;
+  for (const segment of ['default', 'teams'] as const) {
+    const dots = badge!.elements.e5.palettes[segment]!.light!.onSubtle;
+    expect(dots.standard.boxColor).toEqual(
+      badge!.elements.e1.palettes[segment]!.light!.onSubtle.standard.boxColor
+    );
+    const warning = resolveColorVariantPalette(dots, 'alternative').boxColor!.warning!.high!.rest;
+    for (const context of ['onSubtle', 'onVivid'] as const) {
+      const field =
+        control.palettes![segment]!.light![context]!.standard.boxColor!.neutral!.medium!;
+      for (const fill of [field.rest, field.hover, field.pressed]) {
+        expect(
+          contrastRatio(warning as string, fill as string),
+          `${segment} ${context} warning on ${fill}`
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+  }
+});
+
 it('preserves public Badge paint and keeps field and list dots legible on dark surfaces', () => {
   const { badge, dropdown, select } = schema.components;
   const control = select!.variants.standard.modes.outline!.elements.e3!;

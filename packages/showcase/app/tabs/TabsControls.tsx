@@ -2,12 +2,9 @@
 
 import {
   type ComponentEmphasis,
-  type ComponentSize,
   componentEmphasisBuckets,
   componentScaleToSize,
   elementSizeValues,
-  resolveDensityScale,
-  resolveSupportedSize,
   selectSizeSupport,
   surfaceContextBuckets,
   type TabsBoxIndicatorShape,
@@ -24,7 +21,6 @@ import { useComponentMetadata, useSurfaceContext } from '@kiskadee/react-compone
 import { useTabsArtifactConfig } from '@kiskadee/react-components/tabs/config';
 import { RotateCcw } from 'lucide-react';
 import { createContext, type ReactNode, useContext, useState } from 'react';
-import { useShowcaseDensity } from '@/app/ShowcaseDensityContext';
 import {
   ShowcaseBooleanControl,
   ShowcaseControlGroup,
@@ -56,7 +52,7 @@ function publishedSizes(available: readonly string[]) {
     });
 }
 
-// Choosing the marked option releases the override so future preset or density changes apply.
+// Choosing the marked option releases the override so future preset changes apply.
 function previewChoice<T extends string>(
   options: Array<{ value: T; label: string }>,
   preferred: T | undefined,
@@ -84,7 +80,6 @@ function previewChoice<T extends string>(
 }
 
 type Settings = {
-  previewSize?: ComponentSize;
   previewEmphasis?: ComponentEmphasis;
   tabWidth?: TabsTabWidth;
   alt?: boolean;
@@ -146,7 +141,6 @@ function Choice<T extends string>({
 export function useTabsSettings(variant: TabsVariant) {
   const settings = useContext(SettingsContext);
   const surface = useSurfaceContext();
-  const { resolveDensityFor, densityMap } = useShowcaseDensity();
   const { tabsClassesMap, options } = useTabsArtifactConfig(variant);
   const metadata = useComponentMetadata('tabs', { preservePrevious: false });
   if (!settings) throw new Error('Missing Tabs settings provider');
@@ -155,17 +149,6 @@ export function useTabsSettings(variant: TabsVariant) {
     ? selectSizeSupport(metadata.sizeSupport, { variant })
     : [];
   const sizes = publishedSizes(available);
-  const map = metadata?.density ?? densityMap;
-  const scale = resolveSupportedSize(
-    map ? resolveDensityScale(resolveDensityFor(map), map) : 'md:1',
-    available
-  );
-  const defaultSize = componentScaleToSize(
-    elementSizeValues.find((value) => value === `s:${scale}`)
-  );
-  const size = previewChoice(sizes, defaultSize, values.previewSize, (previewSize) =>
-    change({ previewSize })
-  );
   const elements = tabsClassesMap?.[variant];
   const paint = elements?.e2?.c?.[surfaceContextBuckets[surface]];
   const emphases = emphasisOptions.filter(
@@ -326,8 +309,6 @@ export function useTabsSettings(variant: TabsVariant) {
     controls,
     sizes,
     emphasis,
-    sizeControl: size.control,
-    previewSize: size.override,
     emphasisControl: level.control,
     previewEmphasis: level.override ?? emphasis,
     tabWidth: values.tabWidth,

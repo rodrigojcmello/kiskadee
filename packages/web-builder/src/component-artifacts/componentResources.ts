@@ -1,8 +1,10 @@
 import type {
+  ColorVariant,
   ComponentSizeSupport,
   DensityScaleMapJSON,
   ElementHeightReference,
-  RadiusMode
+  RadiusMode,
+  SurfaceContext
 } from '@kiskadee/core';
 import type { ManifestComponent } from '../phase-7-publish-metadata/manifestTypes.ts';
 import type {
@@ -15,6 +17,13 @@ export type StylesheetResource = { path: string; sha256: string; order: number }
 type ComponentResourceCapabilities = Omit<ManifestComponent, 'artifacts'> & {
   /** Selected Dropdown palette has a visible Rest fill behind panel content. */
   panelFill?: true;
+  /** Only the selected palette's Select recipes that cannot hold Pressed while open. */
+  transientPressed?: {
+    mode: string;
+    input: SurfaceContext;
+    variant: ColorVariant;
+    selected: boolean;
+  }[];
 };
 export type ComponentInspectionArtifact = {
   elements: Partial<Record<'e1' | 'e8', { scales: { _boxHeight: ElementHeightReference } }>>;

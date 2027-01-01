@@ -13,6 +13,50 @@ import { compileSurfaceRegions } from './regions.ts';
 const preset = { schema: fluent, key: 'fluent-2-microsoft', schemaPath: 'test' };
 
 describe('region-resolved portable surfaces', () => {
+  it('limits persistent Select feedback only where the shell or trigger would change context', () => {
+    const schema = structuredClone(fluent);
+    const { e3, e4 } = schema.components.select!.variants.standard.modes.outline!.elements;
+    // The two host contexts can share a single authored recipe.
+    for (const element of [e3, e4]) {
+      const light = element!.palettes!.default!.light!;
+      light.onSubtle = structuredClone(light.onSubtle);
+    }
+    const shell = e3!.palettes!.default!.light!.onSubtle.standard.boxColor!.neutral!.medium!;
+    const trigger = e4!.palettes!.default!.light!.onSubtle.standard.boxColor!.neutral!.medium!;
+    const exceptions = () => {
+      const source = { ...preset, schema };
+      const artifact = buildSurfaceContextsArtifact(source);
+      validateSurfaceContextsArtifact(artifact, source);
+      return artifact.components.select!.variants!.standard!.modes!.outline!.transientPressed;
+    };
+    const rest = {
+      segment: 'default',
+      theme: 'light',
+      input: 'onSubtle',
+      variant: 'standard',
+      selected: false
+    };
+    const selected = { ...rest, selected: true };
+    expect(exceptions()).toBeUndefined();
+    shell.pressed = '#000000';
+    expect(exceptions()).toEqual([rest, selected]);
+    shell.selected = { rest: shell.rest, pressed: shell.rest };
+    expect(exceptions()).toEqual([rest]);
+    shell.pressed = shell.rest;
+    shell.selected.pressed = '#000000';
+    expect(exceptions()).toEqual([selected]);
+    // Both shell fills stay subtle, but the translucent trigger crosses the threshold.
+    shell.rest = '#cccccc';
+    shell.pressed = '#aaaaaa';
+    shell.selected = undefined;
+    trigger.rest = '#00000033';
+    expect(exceptions()).toEqual([rest, selected]);
+    trigger.rest = '#00000000';
+    expect(exceptions()).toBeUndefined();
+    shell.pressed = 'var(--runtime-fill)';
+    expect(exceptions()).toEqual([rest, selected]);
+  });
+
   it('distinguishes an opaque selected chip, a transparent resting chip, and its sibling remove action', () => {
     const { components } = buildSurfaceContextsArtifact(preset);
     const regions = components.chip!.regions!;

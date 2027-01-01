@@ -49,7 +49,6 @@ type DensityContextValue = {
   densityMap: DensityScaleMapJSON | undefined;
   densityOverride: Density | undefined;
   activeDensity: FixedDensity;
-  resolveDensityFor: (map: DensityScaleMapJSON) => FixedDensity;
   setDensityOverride: (value: Density | undefined) => void;
 };
 const Context = createContext<DensityContextValue | null>(null);
@@ -68,18 +67,12 @@ export function ShowcaseDensityProvider({ children }: { children: ReactNode }) {
   }, [designSystem, requested, densityOverride]);
   const setDensityOverride = useCallback((value: Density | undefined) => setRequested(value), []);
   const width = useSyncExternalStore(subscribe, getWidth, getServerWidth);
-  // Each map defines its own adaptive bands. Core resolves a fixed override against that map.
-  const resolveDensityFor = (map: DensityScaleMapJSON) =>
-    densityOverride && densityOverride !== 'adaptive'
-      ? densityOverride
-      : resolveDisplayedDensity(map, width);
   return (
     <Context.Provider
       value={{
         densityMap,
         densityOverride,
         activeDensity: resolveDisplayedDensity(densityMap ?? {}, width, densityOverride),
-        resolveDensityFor,
         setDensityOverride
       }}
     >

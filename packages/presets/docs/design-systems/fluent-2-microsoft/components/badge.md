@@ -140,6 +140,16 @@ These measurements come from the sandbox, independently of the Fluent kit.
   the published 16 px instead of the study's 20 px. Vivid contexts keep the
   existing inverse Badge palette.
 
+#### Light warning marker contrast
+
+For both segments, the Light `onSubtle` field dot uses `e5` Alternative High
+with `badge.warning.v2`, Orange `yr.orange.v1` Vivid +2 (L28, `#e55900`).
+This is the first darker stop that reaches 3:1 against all three
+[Standard Outline Select fills](select.md#light-standard-interaction-feedback).
+The ratios are 3.52:1 at Rest, 3.37:1 on Hover and 3.26:1 while open.
+TextField shares this field ink. Standard Warning dots and text badges retain
+the original Vivid reference (L24, `#f7630c`).
+
 #### Dark field and list marker contrast
 
 **Kiskadee extension.** The [field studies](../../../../../../docs/definitions/form-field-indicators.md#fluent-2-design-decisions)

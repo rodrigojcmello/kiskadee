@@ -144,28 +144,20 @@ uses links, while the example bars switch local panels through the public Tabs c
 The file library and the smaller examples keep independent selections across variant routes.
 The file library uses local illustrations and has no persistence or external storage.
 
-**Emphasis** and **Size** live in the file library toolbar and affect only that preview.
-Both Selects use their own density and offer the active variant's published options.
-Keep the toolbar in place across variants. Disable a control with a single option and show
-**Unavailable** when it has none. The sidebar retains the other shared settings.
+**Emphasis** is the only control in the file library toolbar. It affects only the preview.
+The Select uses adaptive sequential navigation with looping. Cursor users can reveal the
+actions on hover or keyboard focus. The touch profile keeps the end actions visible.
+Keep the toolbar in place across variants. Disable the control with a single option and show
+**Unavailable** when it has none.
 
-The dropdown marks the effective default with the Select's `systemDefault` dot reference.
-The checkmark identifies the current selection. Presets without styled references use
-Select's accessible text fallback. Choosing the marked option clears the local override.
-Both controls use that same effective default as `fieldIndicator.initialValue`. Each field
-shows its own change dot while its value differs from the default. In Fluent the field dot
-is blue and the dropdown's default dot stays purple.
-There is no extra option for inheritance. See [field indicators](../../../../docs/definitions/form-field-indicators.md).
+Use the React Tabs default of Medium when published, falling back to the first supported
+Standard level of the neutral trigger for the current surface. All five Fluent 2 Microsoft
+variants offer Low and Medium. The dropdown marks the default with `systemDefault` and the
+current selection with a checkmark. The same default supplies `fieldIndicator.initialValue`.
+Choosing it clears the local override and the change dot. See [field indicators](../../../../docs/definitions/form-field-indicators.md).
 
-- Emphasis follows the React Tabs default of Medium when published, falling back to the
-  first supported Standard level of the neutral trigger for the current surface.
-  All five Fluent 2 Microsoft variants offer Low and Medium.
-- Size uses the component density map when present, otherwise the global map. Resolve the
-  automatic viewport band from that same map, even when the toolbar shows a different band.
-  Pass a fixed toolbar override to Core for fallback and apply the variant's size support.
-  Fluent 2 Microsoft Tabs supplies only a regular
-  Medium mapping, so Desktop and Mobile both resolve to Medium. Choosing Small changes only
-  the file library. The Sizes section keeps a separate bar for each supported size in scale order.
+The preview follows the component's density automatically. The **Sizes** section below it
+shows a separate interactive bar for each supported size in scale order.
 
 The [Interaction states preview](../../app/tabs/TabsExamples.tsx) and the smaller examples
 use the default emphasis and density-based size. The six state triggers show Rest, Hover, Pressed, Focus,

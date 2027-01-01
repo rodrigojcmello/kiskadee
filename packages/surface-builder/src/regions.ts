@@ -322,6 +322,41 @@ function resolvedBackground(paint: Paint, input: SurfaceContext): Background {
   return { surface: paint.output === 'inherit' ? input : paint.output, rgb: paint.rgb };
 }
 
+// Select projects Pressed only on the shell. The trigger still paints its stable
+// recipe against the host, but a translucent fill exposes the shell underneath.
+function selectPressChangesSurface(
+  env: CompileEnvironment,
+  sample: ParentSample,
+  shell: ElementPalettes<string>,
+  trigger: ElementPalettes<string> | undefined
+) {
+  const { segment, theme, input, variant, intent, emphasis, state } = sample;
+  const recipe = recipeAt(shell[segment]?.[theme]?.[input]?.[variant], intent, emphasis);
+  const pressed =
+    colorAt(state === 'selected' ? recipe?.selected?.pressed : undefined) ??
+    colorAt(recipe?.pressed);
+  const stable = effectivePaint(recipe, state);
+  if (pressed === undefined || pressed === stable) return false;
+
+  let unknown = false;
+  const paint = (color: Color | undefined, backing: Background) =>
+    resolvedBackground(
+      classify(color, backing, theme, 'inherit', () => {
+        unknown = true;
+      }),
+      backing.surface
+    );
+  const host = env.background(segment, theme, input);
+  const closed = paint(stable, host);
+  const open = paint(pressed, host);
+  if (unknown || closed.surface !== open.surface) return true;
+  const inner = effectivePaint(
+    recipeAt(trigger?.[segment]?.[theme]?.[input]?.[variant], intent, emphasis),
+    state
+  );
+  return paint(inner, closed).surface !== paint(inner, open).surface || unknown;
+}
+
 function sameLeaf(a: ContentSurfaceContextStateMap, b: ContentSurfaceContextStateMap) {
   return (
     a.rest === b.rest &&
@@ -572,6 +607,22 @@ export function compileSurfaceRegions(
         replaceWithOverlay: variantName === 'bridge'
       };
       const built = compileLayer(env, layer, spec.parent ? (samples.get(spec.parent) ?? []) : []);
+      if (component === 'select' && spec.element === 'e3') {
+        const trigger = palettes('e4');
+        for (const sample of built.samples) {
+          const { segment, theme, input, variant, intent, emphasis, state } = sample;
+          if (intent !== 'neutral' || emphasis !== 'medium' || state === 'disabled') continue;
+          if (!selectPressChangesSurface(env, sample, layer.colors, trigger)) continue;
+          result.transientPressed ??= [];
+          result.transientPressed.push({
+            segment,
+            theme,
+            input,
+            variant,
+            selected: state === 'selected'
+          });
+        }
+      }
       // Manual input may include coordinates with only geometry. Such a region has no
       // effective background, so it now passes its input on to its children.
       addUnpaintedLegacyCoordinates(built.surface.output, layer.legacy);

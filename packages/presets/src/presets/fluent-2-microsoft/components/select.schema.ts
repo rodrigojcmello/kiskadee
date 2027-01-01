@@ -1,5 +1,5 @@
 import type { Color, ColorVariant, Schema, SelectElements, SelectMode } from '@kiskadee/core';
-import type { Fluent2MicrosoftColorResolver } from '../fluent-2-microsoft.color.ts';
+import { exactColor, type Fluent2MicrosoftColorResolver } from '../fluent-2-microsoft.color.ts';
 import { badgeDotRelation } from './badge-dot-relation.ts';
 import {
   applyLightOutlineVariants,
@@ -63,9 +63,12 @@ export function createFluent2MicrosoftSelectSchema({
         ...(outline
           ? {
               hover: control.neutralControl.hoverBackground,
-              // Focus, Pressed and Disabled intentionally reset the simultaneous Hover surface.
+              // Focus and Disabled clear Hover. Only a solid Light Select deepens while open.
               focus: background,
-              pressed: background,
+              pressed:
+                solidOutline && theme === 'light'
+                  ? c.resolve('default', 'l', exactColor('card.neutral', 3, 'component.card'))
+                  : background,
               disabled: background
             }
           : {}),

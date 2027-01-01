@@ -277,6 +277,93 @@ describe('Select presentation and unstyled fallback', () => {
     expect(paint.classList.contains('-f')).toBe(false);
     expect(control.classList.contains('-f')).toBe(false);
   });
+  it('holds Pressed on the open shell independently of focus and confirmed selection', async () => {
+    const context = {
+      ...base,
+      classesMap: { select: { standard: { outline: { e3: {}, e4: {}, e7: {}, e8: {} } } } }
+    };
+    render(view(context, { defaultValue: null }));
+    const trigger = screen.getByRole('combobox');
+    const shell = trigger.closest('.k-sel-e3')!;
+    const check = (open: boolean, selected: boolean) => {
+      expect(trigger.getAttribute('aria-expanded')).toBe(String(open));
+      expect(trigger.hasAttribute('aria-pressed')).toBe(false);
+      expect(shell.classList.contains('-p')).toBe(open);
+      expect(shell.querySelector('.-p')).toBeNull();
+      for (const node of [shell, trigger]) expect(node.classList.contains('-s')).toBe(selected);
+    };
+    trigger.focus();
+    check(false, false);
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    await screen.findByRole('listbox');
+    check(true, false);
+    fireEvent.keyDown(trigger, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+    check(false, false);
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole('option', { name: 'Alpha' }));
+    check(false, true);
+    fireEvent.click(trigger);
+    check(true, true);
+    fireEvent.click(trigger);
+    check(false, true);
+    fireEvent.click(screen.getByRole('button', { name: 'Next option' }));
+    expect(trigger.textContent).toContain('Charlie');
+    check(false, true);
+  });
+
+  it('projects the controlled open state only when enabled, even if an open request is declined', () => {
+    const context = {
+      ...base,
+      classesMap: { select: { standard: { outline: { e3: {}, e4: {} } } } }
+    };
+    const onOpenChange = vi.fn();
+    const result = render(view(context, { open: false, onOpenChange }));
+    const trigger = screen.getByRole('combobox');
+    const shell = trigger.closest('.k-sel-e3')!;
+    fireEvent.click(trigger);
+    expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'trigger' }));
+    expect(shell.classList.contains('-p')).toBe(false);
+    result.rerender(view(context, { open: true, onOpenChange }));
+    expect(shell.classList.contains('-p')).toBe(true);
+    result.rerender(view(context, { open: true, onOpenChange, disabled: true }));
+    expect(shell.classList.contains('-p')).toBe(false);
+  });
+
+  it('keeps Pressed transient only for the published incompatible Select coordinate', () => {
+    const elements = { e3: {}, e4: {} };
+    const context = {
+      ...base,
+      classesMap: { select: { standard: { outline: elements, underline: elements } } },
+      componentArtifacts: {
+        select: {
+          formatVersion: 3,
+          component: 'select',
+          capabilities: {
+            transientPressed: [
+              { mode: 'outline', input: 'onSubtle', variant: 'standard', selected: true }
+            ]
+          }
+        }
+      }
+    };
+    const result = render(view(context, { value: 'a', open: true }));
+    const trigger = screen.getByRole('combobox');
+    const shell = trigger.closest('.k-sel-e3')!;
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(shell.classList.contains('-s')).toBe(true);
+    expect(shell.classList.contains('-p')).toBe(false);
+    for (const props of [
+      { value: null },
+      { mode: 'underline' },
+      { surfaceContext: 'onVivid' }
+    ] as const) {
+      result.rerender(view(context, { open: true, value: 'a', ...props }));
+      expect(shell.classList.contains('-p')).toBe(true);
+    }
+  });
+
   it('projects real selection, not a suggestion, and clears Selected via none', async () => {
     render(
       view(

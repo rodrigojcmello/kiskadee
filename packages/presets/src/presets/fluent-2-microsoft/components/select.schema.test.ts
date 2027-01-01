@@ -113,8 +113,15 @@ it('pairs solid Standard Outline surfaces with their own interior colors in both
         const background =
           elements.e3!.palettes![segment]![theme]![context]!.standard.boxColor!.neutral!.medium!;
         expect(background.rest).toBe(expectedSurface);
-        for (const state of ['focus', 'pressed', 'disabled'] as const)
+        for (const state of ['focus', 'disabled'] as const)
           expect(background[state]).toBe(background.rest);
+        if (theme === 'light') {
+          expect(background.pressed).toBe(
+            schema.components.container!.elements!.e1!.palettes![segment]!.light!.onSubtle!.standard
+              .boxColor!.neutral!.medium!.rest
+          );
+          expect(background.pressed).not.toBe(background.hover);
+        } else expect(background.pressed).toBe(background.rest);
         expect(background.hover).toBe(
           paint(
             field.e3!.palettes![segment]![theme]!.onSubtle!.standard.boxColor!.neutral!.medium!
@@ -149,15 +156,17 @@ it('keeps Light Outline fill, foreground and interaction ink aligned across fiel
         const fill = control.boxColor!.neutral!.medium!;
         expect(fill.rest).toBe(variant === 'standard' ? '#fbfbfb' : '#ffffff00');
         expect(fill.hover).not.toBe(fill.rest);
-        for (const state of ['focus', 'pressed', 'disabled'] as const) {
+        for (const state of ['focus', 'disabled'] as const) {
           expect(fill[state]).toBe(fill.rest);
         }
+        if (variant === 'alternative') expect(fill.pressed).toBe(fill.rest);
         for (const intent of ['neutral', 'error', 'warning'] as const) {
           const inputFill = input.boxColor![intent]!.medium!;
           expect(inputFill.rest).toBe(fill.rest);
-          for (const state of ['focus', 'pressed', 'hover'] as const) {
+          for (const state of ['focus', 'hover'] as const) {
             expect(inputFill[state]).toEqual({ ref: fill[state] });
           }
+          expect(inputFill.pressed).toEqual({ ref: inputFill.rest });
           if (intent === 'neutral') {
             expect(inputFill.disabled).toEqual({ ref: fill.rest });
             expect(inputFill.readOnly).toEqual(inputFill.disabled);

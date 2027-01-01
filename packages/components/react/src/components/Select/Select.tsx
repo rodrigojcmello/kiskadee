@@ -17,7 +17,11 @@ import {
   useSelectState
 } from '@kiskadee/react-headless/select';
 import { acquirePointerModality } from '@kiskadee/runtime/pointer-modality';
-import type { SelectComponentArtifactJSON, SurfaceRegions } from '@kiskadee/web-builder/types';
+import type {
+  ComponentResourceArtifact,
+  SelectComponentArtifactJSON,
+  SurfaceRegions
+} from '@kiskadee/web-builder/types';
 import { type ReactNode, useEffect, useId, useState } from 'react';
 import {
   joinClassNames,
@@ -219,6 +223,8 @@ type SelectControlProps = Pick<
 > & {
   surfaceContext: SurfaceContext;
   colorVariant: ColorVariant;
+  mode: SelectMode;
+  transientPressed?: NonNullable<ComponentResourceArtifact['capabilities']>['transientPressed'];
   regions?: SurfaceRegions;
   cls: (key: SelectElementName, paintSurface?: SurfaceContext) => string | undefined;
   styled: boolean;
@@ -238,6 +244,8 @@ type SelectControlProps = Pick<
 function SelectControl({
   surfaceContext,
   colorVariant,
+  mode,
+  transientPressed,
   regions,
   cls,
   styled,
@@ -298,6 +306,17 @@ function SelectControl({
   const interactive = joinClassNames(cn.activator, cn.interactive, cn.nativeInteraction);
   const projectedFocus = focused && (presentation.focusIndicator === 'underline' || focusVisible);
   const selectionClass = styled && state.hasSelection ? cn.selected : '';
+  const holdPressed =
+    styled &&
+    state.isOpen &&
+    !disabled &&
+    !transientPressed?.some(
+      (entry) =>
+        entry.mode === mode &&
+        entry.input === surfaceContext &&
+        entry.variant === colorVariant &&
+        entry.selected === state.hasSelection
+    );
   const profile = useInteractionProfile();
   const grouped = Boolean(compactStepClassName && profile === 'cursor' && previousIcon && nextIcon);
   useEffect(() => {
@@ -342,6 +361,7 @@ function SelectControl({
         cls('e3'),
         styled ? interactive : '',
         selectionClass,
+        holdPressed ? cn.pressed : '',
         styled
           ? `k-sel-e3${presentation.focusIndicator === 'underline' ? 'a' : presentation.focusIndicator === 'inner' ? 'b' : 'c'}`
           : '',
@@ -488,7 +508,9 @@ export function Select({
     'select',
     context.classesMap.select as SelectMap | undefined
   );
-  const config = artifact.currentArtifact as SelectComponentArtifactJSON | undefined;
+  const config = artifact.currentArtifact as
+    | (SelectComponentArtifactJSON & ComponentResourceArtifact)
+    | undefined;
   const mode = modeProp ?? config?.options?.mode ?? 'outline';
   const scale = useComponentScale('select', size, { variant: 'standard', mode });
   const radius = radiusProp ?? context.global?.radius ?? 'rounded';
@@ -581,6 +603,8 @@ export function Select({
       ) : null}
       <SelectControl
         regions={getSurfaceRegions(artifact.currentArtifact, 'standard', mode)}
+        mode={mode}
+        transientPressed={config?.capabilities?.transientPressed}
         surfaceContext={surfaceContext}
         colorVariant={colorVariant}
         cls={cls}

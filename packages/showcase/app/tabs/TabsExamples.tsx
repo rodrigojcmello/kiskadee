@@ -167,8 +167,6 @@ type Settings = Pick<
   ReturnType<typeof useTabsSettings>,
   | 'controls'
   | 'activationMode'
-  | 'previewSize'
-  | 'sizeControl'
   | 'sizes'
   | 'intent'
   | 'emphasis'
@@ -208,17 +206,7 @@ function FluentBridgePanel({ low, children }: { low: boolean; children: ReactNod
 export function TabsExamples({
   variant,
   tabs: Tabs,
-  settings: {
-    controls,
-    activationMode,
-    previewSize,
-    sizeControl,
-    sizes,
-    intent,
-    emphasis,
-    previewEmphasis,
-    emphasisControl
-  },
+  settings: { controls, activationMode, sizes, intent, emphasis, previewEmphasis, emphasisControl },
   renderRoot
 }: {
   variant: TabsVariant;
@@ -249,7 +237,7 @@ export function TabsExamples({
 
     return renderRoot({
       ...selection(typeof id === 'string' ? id : `size-${id.value}`, items[0].value),
-      size: typeof id !== 'string' ? id.value : id === 'library' ? previewSize : undefined,
+      size: typeof id === 'string' ? undefined : id.value,
       activationMode,
       intent,
       emphasis: level,
@@ -289,20 +277,14 @@ export function TabsExamples({
     <TabsShowcasePageShell title="Tabs" activeVariant={variant} controls={controls}>
       <ShowcaseExampleCard className={s.preview} padding={false} clipContent shadow={false}>
         <Container intent="neutralComplementary" emphasis="low">
-          <Layout padding="md" display="grid" gap="md" classNames={{ e2: s.previewControls }}>
+          <Layout padding="md" display="grid" classNames={{ e2: s.previewControls }}>
             <ShowcaseContentSelectControl
               label="Emphasis"
               placeholder="Unavailable"
               variant="sequential"
+              sequentialPresentation="adaptive"
               loop
               {...emphasisControl}
-            />
-            <ShowcaseContentSelectControl
-              label="Size"
-              placeholder="Unavailable"
-              variant="sequential"
-              loop
-              {...sizeControl}
             />
           </Layout>
         </Container>

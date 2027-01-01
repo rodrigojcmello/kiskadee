@@ -76,6 +76,12 @@ Absent fills, border-only recipes, fully transparent colors and unresolved runti
 omit this capability. Consumers can use the flag when applying their existing panel context
 policy. It carries no color or contrast classification.
 
+For Select, the descriptor includes `capabilities.transientPressed` only when the
+Surface Builder reports exceptions for this palette. Each entry identifies the
+mode, host `input`, color `variant` and `selected` flag. A matching field keeps
+native press feedback but does not hold Pressed throughout the open list.
+The runtime uses these coordinates without reading or recomputing colors.
+
 The compact surface configuration uses these fields in the selected palette resource:
 
 - A surface map uses `<s|v>.<s|a>.<intent>.<hh|h|m|l|ll>` for the context received, color variant,

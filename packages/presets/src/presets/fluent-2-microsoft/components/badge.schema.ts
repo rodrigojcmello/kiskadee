@@ -197,6 +197,9 @@ export function createFluent2MicrosoftBadgeSchema({ c }: CreateBadgeSchemaArgs):
             high: {
               rest: c.resolve('default', 'l', referenceColor('badge.neutral', 'vivid', 0, 32))
             }
+          },
+          warning: {
+            high: { rest: c.resolve('default', 'l', referenceColor(role('warning'), 'vivid', 2)) }
           }
         }
       : {
